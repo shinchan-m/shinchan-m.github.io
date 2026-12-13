@@ -19,7 +19,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="MJC no Gakushuu Note | Java 后端实习精进路线">
 <meta name="twitter:description" content="江南大学 211 计算机 · 源码级理解 + AI Agent 差异化 · 大二学年冲刺计划全公开">
-<link rel="stylesheet" href="style.css?v=20261101d">
+<link rel="stylesheet" href="style.css?v=20261213a">
 </head>
 <body>
 <canvas id="sakura-canvas"></canvas>
@@ -38,6 +38,7 @@
       <a href="#stack">技术栈</a>
       <a href="#data">数据</a>
       <a href="book/index.html">书店</a>
+      <a href="tank/index.html">坦克大战</a>
     </div>
   </div>
 </nav>
@@ -45,16 +46,64 @@
 <main>
 <!-- Hero -->
 <section class="hero animate-in" id="home">
-  <a class="store-entry animate-in" href="book/index.html" aria-label="走进 3D 樱花书店">
-    <span class="store-mark" aria-hidden="true">桜</span>
-    <span class="store-copy">
-      <span class="store-eyebrow">3D BOOKSTORE · WALK IN</span>
-      <span class="store-title">樱花书店 · 走进我的书架</span>
+  <div class="hero-showcases">
+    <a class="store-entry animate-in" href="book/index.html" aria-label="走进 3D 樱花书店">
+      <div class="entry-top">
+        <span class="store-mark" aria-hidden="true">桜</span>
+        <div class="entry-head">
+          <span class="store-eyebrow">3D BOOKSTORE · WALK IN</span>
+          <span class="store-title">樱花书店 · 走进我的书架</span>
+        </div>
+      </div>
       <span class="store-desc">一间会下雨、有天光的 3D 书店，博客文章是架上的书。走进去，抽一本，翻开来读。</span>
-      <span class="store-cta">走进书店 <i>↗</i></span>
-    </span>
-    <span class="store-shelf" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
-  </a>
+      <div class="entry-foot">
+        <span class="store-cta">走进书店 <i>↗</i></span>
+        <span class="store-shelf" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      </div>
+    </a>
+
+    <div class="tank-entry animate-in" role="region" aria-label="AI 坦克动荡迷宫反弹大战">
+      <div class="entry-top">
+        <span class="tank-mark" aria-hidden="true">
+          <svg width="34" height="24" viewBox="0 0 36 24" xmlns="http://www.w3.org/2000/svg">
+            <rect x="4" y="2" width="22" height="5" rx="1.5" fill="#701a75"/>
+            <rect x="4" y="17" width="22" height="5" rx="1.5" fill="#701a75"/>
+            <rect x="6" y="4.5" width="18" height="15" rx="2.5" fill="#e879f9" stroke="#f5d0fe" stroke-width="1.2"/>
+            <rect x="19" y="10" width="15" height="4" rx="1.2" fill="#f0abfc" stroke="#fdf4ff" stroke-width="1"/>
+            <circle cx="15" cy="12" r="5.5" fill="#fae8ff" stroke="#86198f" stroke-width="1.2"/>
+            <circle cx="15" cy="12" r="2.7" fill="#c026d3"/>
+          </svg>
+        </span>
+        <div class="entry-head">
+          <span class="tank-eyebrow">AI TANK ARENA · WATCH OR PLAY</span>
+          <span class="tank-title">AI 坦克动荡 · 五厂十雄</span>
+        </div>
+      </div>
+      <p class="tank-desc">10 位大模型 AI 同场混战的迷宫反弹坦克大战，一枪毙命、炮弹连弹 10+ 次。可直接观战，也能按 WASD + 空格亲自下场挑战。</p>
+      <div class="entry-foot">
+        <div class="tank-actions">
+          <a class="tank-cta primary" href="tank/index.html?mode=play">🎮 亲自参战 <i>↗</i></a>
+          <a class="tank-cta secondary" href="tank/index.html?mode=watch">👀 观战 AI <i>↗</i></a>
+        </div>
+        <span class="tank-mini-maze" aria-hidden="true">
+          <svg width="112" height="68" viewBox="0 0 112 68" xmlns="http://www.w3.org/2000/svg">
+            <rect x="2" y="2" width="108" height="64" rx="6" fill="rgba(255,255,255,0.04)" stroke="rgba(148,163,184,0.45)" stroke-width="2"/>
+            <path d="M36 2 V38 M74 26 V66 M36 48 H64" stroke="rgba(226,232,240,0.65)" stroke-width="2.5" stroke-linecap="round"/>
+            <polyline class="tank-laser" points="22,48 56,6 92,40" fill="none" stroke="#fb7185" stroke-width="2" stroke-dasharray="5 3" stroke-linecap="round"/>
+            <circle cx="56" cy="6" r="2.6" fill="#fde047"/>
+            <g transform="translate(18,50) rotate(-42)">
+              <rect x="-7" y="-5" width="14" height="10" rx="2" fill="#d946ef" stroke="#f5d0fe" stroke-width="1"/>
+              <rect x="4" y="-1.5" width="8" height="3" rx="1" fill="#f0abfc"/>
+            </g>
+            <g transform="translate(92,42) rotate(145)">
+              <rect x="-7" y="-5" width="14" height="10" rx="2" fill="#22c55e" stroke="#bbf7d0" stroke-width="1"/>
+              <rect x="4" y="-1.5" width="8" height="3" rx="1" fill="#86efac"/>
+            </g>
+          </svg>
+        </span>
+      </div>
+    </div>
+  </div>
   <div class="hero-meta">
   <h1>Java 后端实习<br>精进路线</h1>
   <p class="subtitle">江南大学（211）· 计算机 2025 级 · 大二在读 · 目标 2027 年日常实习</p>
