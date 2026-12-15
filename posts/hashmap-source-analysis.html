@@ -5,66 +5,69 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HashMap 源码深度解析：从 put 到 resize | MJC no Gakushuu Note</title>
 <meta name="description" content="面试必考题！逐行分析 HashMap 的 put 方法、哈希冲突解决、红黑树转换和扩容机制——不只是背八股，而是真正看懂源码。">
-<!-- 首屏前定好主题，暗色模式下不会闪一下白 -->
-<script>(function(){try{var s=localStorage.getItem('mjc-theme');var d=s==='dark'||(s!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',d?'dark':'light')}catch(e){document.documentElement.setAttribute('data-theme','light')}})()</script>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B8%3C/text%3E%3C/svg%3E">
-<meta name="theme-color" content="#FFF0F5">
+<script>(function(){try{var s=localStorage.getItem('mjc-theme');var mode=s==='light'?'light':'dark';document.documentElement.setAttribute('data-theme',mode);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})()</script>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0A0A0A">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="MJC no Gakushuu Note">
 <meta property="og:title" content="HashMap 源码深度解析：从 put 到 resize">
-<meta property="og:description" content="扰动函数为什么右移 16 位、(n-1)&amp;hash 为什么能代替取模、链表什么时候转红黑树、JDK 1.8 扩容为什么不用重算 hash——逐行讲清。">
+<meta property="og:description" content="面试必考题！逐行分析 HashMap 的 put 方法、哈希冲突解决、红黑树转换和扩容机制——不只是背八股，而是真正看懂源码。">
 <meta property="og:url" content="https://shinchan-m.github.io/posts/hashmap-source-analysis.html">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2026-07-01">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="HashMap 源码深度解析：从 put 到 resize">
-<meta name="twitter:description" content="数组 + 链表 + 红黑树、put 七步流程、resize 的高位判断技巧，以及四个高频追问。">
-<link rel="stylesheet" href="../style.css?v=20261213a">
-<style>
-  .post-header { text-align:center; padding:80px 20px 30px; }
-  .post-header h1 { font-size:2em; color:var(--text); margin-bottom:16px; }
-  .post-meta { color:var(--text-light); font-size:0.9em; margin-bottom:12px; }
-  .post-content { max-width:800px; margin:0 auto; padding:20px; }
-  .post-content h2 { font-size:1.4em; color:var(--sakura-dark); margin:32px 0 12px; padding-left:12px; border-left:4px solid var(--sakura); }
-  .post-content h3 { font-size:1.1em; margin:24px 0 8px; color:var(--text); }
-  .post-content p { margin-bottom:16px; font-size:1.05em; line-height:2; }
-  .post-content ul, .post-content ol { margin:12px 0 20px 24px; }
-  .post-content li { margin-bottom:8px; line-height:1.8; }
-  .post-content code { background:rgba(255,158,197,0.12); padding:2px 8px; border-radius:4px; font-size:0.9em; font-family:"Cascadia Code","Fira Code",monospace; }
-  .post-content pre { background:#2d2438; color:#f5eef8; padding:16px 18px; border-radius:8px; overflow-x:auto; margin:16px 0; line-height:1.7; }
-  .post-content pre code { background:none; padding:0; color:inherit; font-size:0.9em; }
-  .post-content table { width:100%; border-collapse:collapse; margin:20px 0; }
-  .post-content th { background:linear-gradient(135deg,rgba(255,158,197,0.2),rgba(200,112,232,0.15)); padding:10px 12px; text-align:left; }
-  .post-content td { padding:10px 12px; border-bottom:1px solid var(--card-border); }
-  .post-content strong { color:var(--sakura-dark); }
-  .post-content blockquote { border-left:4px solid var(--sky); margin:16px 0; padding:8px 16px; color:var(--text-light); background:rgba(168,216,234,0.1); border-radius:0 8px 8px 0; }
-  .back-link { display:inline-block; margin:40px 0; color:var(--sakura-dark); text-decoration:none; font-size:0.95em; }
-  .back-link:hover { text-decoration:underline; }
-  @media(max-width:768px){ .post-content { padding:16px; } .post-header h1 { font-size:1.4em; } }
-</style>
+<meta name="twitter:description" content="面试必考题！逐行分析 HashMap 的 put 方法、哈希冲突解决、红黑树转换和扩容机制——不只是背八股，而是真正看懂源码。">
+<link rel="canonical" href="https://shinchan-m.github.io/posts/hashmap-source-analysis.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=20261216v3b">
 </head>
-<body>
-<canvas id="sakura-canvas"></canvas>
-<nav>
+<body class="post-page">
+
+<header class="site-nav">
   <div class="nav-inner">
-    <span class="nav-logo">🌸 MJC no Gakushuu Note</span>
-    <div class="nav-links">
-      <a href="../index.html">Home</a>
-      <a href="../index.html#blog">Blog</a>
-      <a href="../book/index.html">书店</a>
-      <a href="../tank/index.html">坦克大战</a>
+    <a class="nav-brand" href="../index.html">
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span class="brand-text">
+        <span class="brand-title">MJC NOTE</span>
+        <span class="brand-sub">ARCHIVE · ARTICLE</span>
+      </span>
+    </a>
+
+    <nav class="nav-links" aria-label="文章导航">
+      <a href="../index.html#blog">封面流</a>
+      <a href="../index.html#roadmap">路线图</a>
+      <a href="../index.html#skills">技能树</a>
+      <a href="../book/index.html" class="nav-accent">3D 书店 ↗</a>
+      <a href="../tank/index.html" class="nav-accent">AI 坦克 ↗</a>
+    </nav>
+
+    <div class="nav-controls">
+      <button type="button" class="ctrl-btn" data-theme-toggle aria-label="切换曜石黑与陶瓷白">
+        <span class="ctrl-dot" aria-hidden="true"></span>
+        <span data-theme-label>OBSIDIAN</span>
+      </button>
+      <a class="ctrl-btn" href="../index.html#blog">← INDEX</a>
     </div>
   </div>
-</nav>
-<main>
-  <article>
-    <div class="post-header">
-      <h1>HashMap 源码深度解析：从 put 到 resize</h1>
-      <div class="post-meta">📅 2026-07-01 &nbsp;|&nbsp; <span class="tag t-java">Java</span> <span class="tag t-java">源码分析</span> <span class="tag t-java">面试</span></div>
-      <p style="color:var(--text-light);max-width:600px;margin:12px auto;font-size:0.95em">面试必考题！逐行分析 HashMap 的 put 方法、哈希冲突解决、红黑树转换和扩容机制——不只是背八股，而是真正看懂源码。</p>
-    </div>
-    <div class="post-content card">
+</header>
 
+<main>
+  <article class="post-shell">
+    <div class="post-breadcrumb">
+      <span><a href="../index.html">MJC NOTE</a> / <a href="../index.html#blog">ARCHIVE</a> / ARTICLE</span>
+      <span>PUBLISHED · 2026-07-01</span>
+    </div>
+
+    <header class="post-header">
+      <h1>HashMap 源码深度解析：从 put 到 resize</h1>
+      <div class="post-meta"><span class="tag">Java</span> <span class="tag">源码分析</span> <span class="tag">面试</span></div>
+      <p class="post-summary">面试必考题！逐行分析 HashMap 的 put 方法、哈希冲突解决、红黑树转换和扩容机制——不只是背八股，而是真正看懂源码。</p>
+    </header>
+
+    <div class="post-content card">
 <h2>面试为什么爱问 HashMap 源码而不是背八股</h2>
 <p>因为它一道题能考出四层东西：<strong>数组 + 链表 + 红黑树的组合设计、哈希扰动函数的用意、扩容时避免重算 hash 的技巧，以及 JDK 1.7 到 1.8 的改动动机</strong>。把这四层讲通，等于当场证明你真的打开过 <code>java.util.HashMap</code> 这个文件，而不是背了一份面经。</p>
 
@@ -118,16 +121,32 @@ else
 <blockquote>顺带一提：HashMap 本身不是线程安全的。上面第 3 条讲的死循环只是 1.7 的表现，1.8 改成尾插后不会再成环，但并发下依然会丢数据——要并发就用 <code>ConcurrentHashMap</code>。</blockquote>
 
 <p><strong>能把「结构 → put → resize」这三层串起来讲清楚，HashMap 这道题就稳了。</strong></p>
-
       <div style="text-align:center">
-        <a href="../index.html#blog" class="back-link">← Back to Blog</a>
+        <a href="../index.html#blog" class="back-link">← RETURN TO COVER FLOW</a>
       </div>
     </div>
   </article>
 </main>
-<footer>
-  <p>🌸 <a href="https://shinchan-m.github.io">shinchan-m.github.io</a> · <a href="https://github.com/shinchan-m" target="_blank" rel="noopener">GitHub ↗</a> · 江南大学 2025 · Java Backend</p>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-left">
+      <div class="footer-links">
+        <a href="https://shinchan-m.github.io">shinchan-m.github.io</a>
+        <a href="https://github.com/shinchan-m" target="_blank" rel="noopener">GitHub ↗</a>
+        <a href="../feed.xml">RSS 2.0 ↗</a>
+        <a href="../book/index.html">3D 书店 ↗</a>
+        <a href="../tank/index.html">AI 坦克 ↗</a>
+      </div>
+      <div class="footer-tagline">「深度优先 · 源码级理解 · AI Agent 差异化」 · 江南大学 2025 · Java Backend</div>
+    </div>
+    <div class="footer-right">
+      MJC NO GAKUSHUU NOTE<br>
+      EDITION V3 · COVER FLOW
+    </div>
+  </div>
 </footer>
-<script src="../app.js?v=20261101d"></script>
+
+<script src="../app.js?v=20261216v3b"></script>
 </body>
 </html>

@@ -5,10 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>AstrBot + NapCat + DeepSeek 通用 QQ 机器人接入教程 | MJC no Gakushuu Note</title>
 <meta name="description" content="按 27 个章节讲清环境准备、NapCat 登录、OneBot 连接、DeepSeek 模型、安全设置、人格、插件、长期记忆、语音和故障排查，并提供可点击目录。">
-<!-- 首屏前定好主题，暗色模式下不会闪一下白 -->
-<script>(function(){try{var s=localStorage.getItem('mjc-theme');var d=s==='dark'||(s!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',d?'dark':'light')}catch(e){document.documentElement.setAttribute('data-theme','light')}})()</script>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B8%3C/text%3E%3C/svg%3E">
-<meta name="theme-color" content="#FFF0F5">
+<script>(function(){try{var s=localStorage.getItem('mjc-theme');var mode=s==='light'?'light':'dark';document.documentElement.setAttribute('data-theme',mode);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})()</script>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0A0A0A">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="MJC no Gakushuu Note">
 <meta property="og:title" content="AstrBot + NapCat + DeepSeek 通用 QQ 机器人接入教程">
@@ -19,53 +18,57 @@
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="AstrBot + NapCat + DeepSeek 通用 QQ 机器人接入教程">
 <meta name="twitter:description" content="按 27 个章节讲清环境准备、NapCat 登录、OneBot 连接、DeepSeek 模型、安全设置、人格、插件、长期记忆、语音和故障排查，并提供可点击目录。">
-<link rel="stylesheet" href="../style.css?v=20261213a">
-<style>
-  html { scroll-padding-top: 0; }
-  .post-header { text-align:center; padding:80px 20px 30px; }
-  .post-header h1 { font-size:2em; color:var(--text); margin-bottom:16px; }
-  .post-meta { color:var(--text-light); font-size:0.9em; margin-bottom:12px; }
-  .post-content { max-width:800px; margin:0 auto; padding:20px; }
-  .post-content h2 { font-size:1.4em; color:var(--sakura-dark); margin:32px 0 12px; padding-left:12px; border-left:4px solid var(--sakura); scroll-margin-top:76px; }
-  .post-content h3 { font-size:1.1em; margin:24px 0 8px; color:var(--text); scroll-margin-top:76px; }
-  .post-content p { margin-bottom:16px; font-size:1.05em; line-height:2; }
-  .post-content ul, .post-content ol { margin:12px 0 20px 24px; }
-  .post-content li { margin-bottom:8px; line-height:1.8; }
-  .post-content code { background:rgba(255,158,197,0.12); padding:2px 8px; border-radius:4px; font-size:0.9em; font-family:"Cascadia Code","Fira Code",monospace; }
-  .post-content pre { background:#2d2438; color:#f5eef8; padding:16px 18px; border-radius:8px; overflow-x:auto; margin:16px 0; line-height:1.7; }
-  .post-content pre code { background:none; padding:0; color:inherit; font-size:0.9em; }
-  .post-content table { width:100%; border-collapse:collapse; margin:20px 0; }
-  .post-content th { background:linear-gradient(135deg,rgba(255,158,197,0.2),rgba(200,112,232,0.15)); padding:10px 12px; text-align:left; }
-  .post-content td { padding:10px 12px; border-bottom:1px solid var(--card-border); }
-  .post-content strong { color:var(--sakura-dark); }
-  .post-content blockquote { border-left:4px solid var(--sky); margin:16px 0; padding:8px 16px; color:var(--text-light); background:rgba(168,216,234,0.1); border-radius:0 8px 8px 0; }
-  .back-link { display:inline-block; margin:40px 0; color:var(--sakura-dark); text-decoration:none; font-size:0.95em; }
-  .back-link:hover { text-decoration:underline; }
-  @media(max-width:768px){ .post-content { padding:16px; } .post-header h1 { font-size:1.4em; } .post-content h2, .post-content h3 { scroll-margin-top:120px; } }
-</style>
+<link rel="canonical" href="https://shinchan-m.github.io/posts/deepseek-qq-astrbot-napcat-guide.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=20261216v3b">
 </head>
-<body>
-<canvas id="sakura-canvas"></canvas>
-<nav>
+<body class="post-page">
+
+<header class="site-nav">
   <div class="nav-inner">
-    <span class="nav-logo">🌸 MJC no Gakushuu Note</span>
-    <div class="nav-links">
-      <a href="../index.html">Home</a>
-      <a href="../index.html#blog">Blog</a>
-      <a href="../book/index.html">书店</a>
-      <a href="../tank/index.html">坦克大战</a>
+    <a class="nav-brand" href="../index.html">
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span class="brand-text">
+        <span class="brand-title">MJC NOTE</span>
+        <span class="brand-sub">ARCHIVE · ARTICLE</span>
+      </span>
+    </a>
+
+    <nav class="nav-links" aria-label="文章导航">
+      <a href="../index.html#blog">封面流</a>
+      <a href="../index.html#roadmap">路线图</a>
+      <a href="../index.html#skills">技能树</a>
+      <a href="../book/index.html" class="nav-accent">3D 书店 ↗</a>
+      <a href="../tank/index.html" class="nav-accent">AI 坦克 ↗</a>
+    </nav>
+
+    <div class="nav-controls">
+      <button type="button" class="ctrl-btn" data-theme-toggle aria-label="切换曜石黑与陶瓷白">
+        <span class="ctrl-dot" aria-hidden="true"></span>
+        <span data-theme-label>OBSIDIAN</span>
+      </button>
+      <a class="ctrl-btn" href="../index.html#blog">← INDEX</a>
     </div>
   </div>
-</nav>
+</header>
+
 <main>
-  <article>
-    <div class="post-header">
-      <h1>AstrBot + NapCat + DeepSeek 通用 QQ 机器人接入教程</h1>
-      <div class="post-meta">📅 2026-10-28 &nbsp;|&nbsp; <span class="tag t-java">AstrBot</span> <span class="tag t-java">NapCat</span> <span class="tag t-java">DeepSeek</span> <span class="tag t-java">QQ机器人</span> <span class="tag t-java">技术手册</span></div>
-      <p style="color:var(--text-light);max-width:600px;margin:12px auto;font-size:0.95em">按 27 个章节讲清环境准备、NapCat 登录、OneBot 连接、DeepSeek 模型、安全设置、人格、插件、长期记忆、语音和故障排查，并提供可点击目录。</p>
+  <article class="post-shell">
+    <div class="post-breadcrumb">
+      <span><a href="../index.html">MJC NOTE</a> / <a href="../index.html#blog">ARCHIVE</a> / ARTICLE</span>
+      <span>PUBLISHED · 2026-10-28</span>
     </div>
+
+    <header class="post-header">
+      <h1>AstrBot + NapCat + DeepSeek 通用 QQ 机器人接入教程</h1>
+      <div class="post-meta"><span class="tag">AstrBot</span> <span class="tag">NapCat</span> <span class="tag">DeepSeek</span> <span class="tag">QQ机器人</span> <span class="tag">技术手册</span></div>
+      <p class="post-summary">按 27 个章节讲清环境准备、NapCat 登录、OneBot 连接、DeepSeek 模型、安全设置、人格、插件、长期记忆、语音和故障排查，并提供可点击目录。</p>
+    </header>
+
     <div class="post-content card">
-      <h2 id="_1">摘要</h2>
+<h2 id="_1">摘要</h2>
       <p>这篇教程面向第一次在 Windows 上搭建 QQ 机器人的读者。完成后，电脑上会运行一套本地机器人服务。你的主 QQ 号可以私聊机器人小号，也可以把它拉进群，让它调用 DeepSeek 生成回复。</p>
       <p>教程不依赖某个固定人格或配置包。基础聊天、人格、群聊、表情、长期记忆和语音分别讲清楚，你可以只做基础部分，也可以按需要继续加功能。</p>
       <p>开始前要先接受一个边界。NapCat 通过非腾讯官方客户端登录 QQ，腾讯可能踢下线、要求安全验证，也可能限制账号功能。QQ 用户协议对第三方登录和自动化消息有约束。准备尝试时使用小号，不要拿常用号做实验。</p>
@@ -880,14 +883,31 @@
       </ul>
       <p><a href="#contents">↑ 返回目录</a></p>
       <div style="text-align:center">
-        <a href="../index.html#blog" class="back-link">← Back to Blog</a>
+        <a href="../index.html#blog" class="back-link">← RETURN TO COVER FLOW</a>
       </div>
     </div>
   </article>
 </main>
-<footer>
-  <p>🌸 <a href="https://shinchan-m.github.io">shinchan-m.github.io</a> · <a href="https://github.com/shinchan-m" target="_blank" rel="noopener">GitHub ↗</a> · 江南大学 2025 · Java Backend</p>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-left">
+      <div class="footer-links">
+        <a href="https://shinchan-m.github.io">shinchan-m.github.io</a>
+        <a href="https://github.com/shinchan-m" target="_blank" rel="noopener">GitHub ↗</a>
+        <a href="../feed.xml">RSS 2.0 ↗</a>
+        <a href="../book/index.html">3D 书店 ↗</a>
+        <a href="../tank/index.html">AI 坦克 ↗</a>
+      </div>
+      <div class="footer-tagline">「深度优先 · 源码级理解 · AI Agent 差异化」 · 江南大学 2025 · Java Backend</div>
+    </div>
+    <div class="footer-right">
+      MJC NO GAKUSHUU NOTE<br>
+      EDITION V3 · COVER FLOW
+    </div>
+  </div>
 </footer>
-<script src="../app.js?v=20261101d"></script>
+
+<script src="../app.js?v=20261216v3b"></script>
 </body>
 </html>

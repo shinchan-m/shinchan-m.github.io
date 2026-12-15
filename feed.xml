@@ -5,7 +5,7 @@
     <link>https://shinchan-m.github.io/</link>
     <description>Java 后端实习精进路线 · 源码级理解 + AI Agent 差异化 · 二次元樱花主题</description>
     <language>zh-cn</language>
-    <lastBuildDate>Wed, 18 Nov 2026 14:56:25 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 15 Dec 2026 17:07:04 GMT</lastBuildDate>
     <ttl>60</ttl>
     <atom:link href="https://shinchan-m.github.io/feed.xml" rel="self" type="application/rss+xml"/>
   <item>
@@ -959,9 +959,8 @@
 我好像又开始说胡话了。</p>
 </div>
 <div class="story-source"><p>本文按所提供的 PDF 转录排版，保留原文内容，仅清理分页断行和混入的广告文字。</p></div>
-<div style="text-align:center"><a href="../index.html#blog" class="back-link">← Back to Blog</a></div>
       <div style="text-align:center">
-        <a href="../index.html#blog" class="back-link">← Back to Blog</a>
+        <a href="../index.html#blog" class="back-link">← RETURN TO COVER FLOW</a>
       </div>]]></content:encoded>
   </item>
   <item>
@@ -1057,7 +1056,7 @@
       <li><a href="https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/api/ai-services/chat/copilotroot-post-conversations">微软 Chat API 权限表</a>与<a href="https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/api/ai-services/chat/overview">许可要求</a></li>
       </ol>
       <div style="text-align:center">
-        <a href="../index.html#blog" class="back-link">← Back to Blog</a>
+        <a href="../index.html#blog" class="back-link">← RETURN TO COVER FLOW</a>
       </div>]]></content:encoded>
   </item>
   <item>
@@ -1132,8 +1131,7 @@
       </tr>
       </tbody>
       </table>
-      <p><a id="contents"></a></p>
-      <h2 id="_4">目录</h2>
+      <h2 id="contents">目录</h2>
       <p>章节名称可以点击跳转，章节末尾可以返回这里。</p>
       <p><strong>快捷入口</strong></p>
       <table>
@@ -1273,8 +1271,7 @@
       </tbody>
       </table>
       <hr />
-      <p><a id="sec-01"></a></p>
-      <h2 id="01">01 完成后会得到什么</h2>
+      <h2 id="sec-01">01 完成后会得到什么</h2>
       <p>最基础的版本包括四个结果。</p>
       <ol>
       <li>AstrBot 在本机运行，能打开管理后台。</li>
@@ -1285,8 +1282,7 @@
       <p>可选功能包括长期记忆、语音、表情包、群聊插话、主动聊天、QQ 空间和资料修改。它们不是基础接入的前置条件。第一次搭建先完成这四项，后面每加一个插件就单独测试一次。</p>
       <p><a href="#contents">↑ 返回目录</a></p>
       <hr />
-      <p><a id="sec-02"></a></p>
-      <h2 id="02">02 适用环境和准备工作</h2>
+      <h2 id="sec-02">02 适用环境和准备工作</h2>
       <p>Windows 10 和 Windows 11 都可以。基础聊天用 8 GB 内存能跑，16 GB 会更宽松。长期记忆如果选本机 Ollama，还要预留几 GB 磁盘和额外内存。</p>
       <p>需要一个 QQ 小号。小号最好已经绑定手机号，并能正常登录手机 QQ。新注册的号风控概率更高，遇到验证时也更麻烦。</p>
       <p>需要一个 DeepSeek 开放平台账号。注册后在平台里创建 API Key，并先充少量余额。Key 只在创建时显示一次，复制后放进密码管理器，不要写进公开仓库。</p>
@@ -1298,8 +1294,7 @@
       <p>如果电脑会自动睡眠，需要关闭睡眠和休眠。机器人依赖本机在线，电脑合盖休眠以后，AstrBot、NapCat 和 QQ 都会停止工作。</p>
       <p><a href="#contents">↑ 返回目录</a></p>
       <hr />
-      <p><a id="sec-03"></a></p>
-      <h2 id="03">03 方案选择</h2>
+      <h2 id="sec-03">03 方案选择</h2>
       <p>先把需求缩小，不要一开始把所有插件都装上。</p>
       <table>
       <thead>
@@ -1340,8 +1335,7 @@
       <p>这里的“插件”可以由 AstrBot 插件市场安装。不同版本的插件配置项可能变化，安装前要先确认它支持的 AstrBot 版本。</p>
       <p><a href="#contents">↑ 返回目录</a></p>
       <hr />
-      <p><a id="sec-04"></a></p>
-      <h2 id="04">04 成本、内存和磁盘怎么估</h2>
+      <h2 id="sec-04">04 成本、内存和磁盘怎么估</h2>
       <p>DeepSeek 按 token 计费，输入和输出分别计算。私聊里每次发送的上下文越长，费用越高。群聊通常还要经过“是否回复”的判断，模型调用次数会比私聊多。</p>
       <p>第一次测试只充少量余额就够。平台价格会调整，文章里不写死具体价格，创建 Key 之前先看 DeepSeek 控制台的当前价格页。</p>
       <p>长期记忆也需要模型调用。记忆插件定期把聊天内容总结成短文，总结请求同样会消耗 DeepSeek 额度。嵌入模型负责把文本转成向量，本机 Ollama 不需要按次付费，云端嵌入接口的价格和免费额度要看服务商页面。</p>
@@ -1380,8 +1374,7 @@
       <p>安装前至少留出 10 GB 空间。长期记忆和大表情包全部安装时，留出 15 GB 更稳妥。</p>
       <p><a href="#contents">↑ 返回目录</a></p>
       <hr />
-      <p><a id="sec-05"></a></p>
-      <h2 id="05">05 组件分工和端口</h2>
+      <h2 id="sec-05">05 组件分工和端口</h2>
       <p>理解消息从哪里经过，排错会快很多。</p>
       <pre><code class="language-text">主号 QQ
         ↓ 发送消息
@@ -1425,8 +1418,7 @@
       <p>WebUI 的随机端口每次部署可能变化，<code>6199</code> 和 <code>6099</code> 通常固定。看到后台端口变化时，不要去改 OneBot 的 <code>6199</code>。</p>
       <p><a href="#contents">↑ 返回目录</a></p>
       <hr />
-      <p><a id="sec-06"></a></p>
-      <h2 id="06">06 一次完整搭建的顺序</h2>
+      <h2 id="sec-06">06 一次完整搭建的顺序</h2>
       <p>新手容易把插件、语音和记忆一起装，出错以后不知道是哪一层停了。下面这个顺序能让每一步都有明确的成功标志。</p>
       <ol>
       <li>安装 AstrBot 并进入 WebUI。</li>
@@ -1441,8 +1433,7 @@
       <p>每一步测试通过再继续。基础聊天没有跑通时，不要先排查豆包语音或本地记忆。</p>
       <p><a href="#contents">↑ 返回目录</a></p>
       <hr />
-      <p><a id="sec-07"></a></p>
-      <h2 id="07-astrbot-launcher">07 安装 AstrBot Launcher</h2>
+      <h2 id="sec-07">07 安装 AstrBot Launcher</h2>
       <p>浏览器打开 AstrBot Launcher 的 GitHub Releases 页面，下载 Windows x64 安装包。文件名里通常会带有版本号，以页面最新稳定版为准。</p>
       <p>安装时选择前面准备好的英文目录，例如 <code>D:\AstrBot</code>。Windows 可能弹出 SmartScreen 提示，确认安装包来自官方 Release 后再运行。</p>
       <p>第一次打开启动器以后，先处理组件管理。</p>
@@ -1491,8 +1482,7 @@
       <p>不要把整台电脑上的 Python 环境随意删除。启动器自己的 Python、uv 和实例虚拟环境是分开的，手动删除容易让实例无法恢复。</p>
       <p><a href="#contents">↑ 返回目录</a></p>
       <hr />
-      <p><a id="sec-08"></a></p>
-      <h2 id="08-astrbot">08 AstrBot 文件放在哪里</h2>
+      <h2 id="sec-08">08 AstrBot 文件放在哪里</h2>
       <p>启动器会把公共组件和实例分开保存。</p>
       <pre><code class="language-text">启动器安装目录
         程序本体和卸载器
@@ -1515,8 +1505,7 @@
       <p>API Key 和 Token 可能也保存在配置中。备份文件不要上传到公开仓库，不要发给别人。</p>
       <p><a href="#contents">↑ 返回目录</a></p>
       <hr />
-      <p><a id="sec-09"></a></p>
-      <h2 id="09-napcat">09 安装 NapCat</h2>
+      <h2 id="sec-09">09 安装 NapCat</h2>
       <p>从 NapNeko/NapCatQQ 的 Releases 页面下载 Windows Shell 一键包。解压到 <code>D:\NapCat</code>，不要直接放在浏览器的临时下载目录。</p>
       <p>运行 <code>NapCatInstaller.exe</code>。安装器会下载 QQ 内核和 NapCat 本体，下载过程中可能切换到其他镜像。安装完成后会多出一个类似 <code>NapCat.52230.Shell</code> 的目录。</p>
       <p>QQ 内核大约几百 MB，NapCat 本体通常小很多。安装器会先尝试腾讯官方下载源，失败时再尝试备用仓库。整个过程受网络影响，卡在下载阶段时先看当前文件名和日志，不要连续启动多个安装器。</p>
@@ -1532,8 +1521,7 @@
       <p>安装完成后，先确认 <code>NapCatWinBootMain.exe</code> 和目标版本目录都存在，再开始登录。缺少主程序或 <code>versions</code> 目录，说明安装没有真正结束。</p>
       <p><a href="#contents">↑ 返回目录</a></p>
       <hr />
-      <p><a id="sec-10"></a></p>
-      <h2 id="10-napcat">10 启动 NapCat</h2>
+      <h2 id="sec-10">10 启动 NapCat</h2>
       <p>目录里有批处理时，双击启动批处理最简单。批处理通常会设置 UTF-8 代码页，然后调用主程序。</p>
       <p>不用批处理也可以手动启动。打开 PowerShell，先切换控制台编码，再进入实际目录。</p>
       <pre><code class="language-powershell">chcp 65001
@@ -1554,15 +1542,13 @@
       <p>如果系统终端仍然显示异常，可以换用 Windows Terminal，或在启动批处理里保留编码设置。不要因为乱码反复重装 NapCat。</p>
       <p><a href="#contents">↑ 返回目录</a></p>
       <hr />
-      <p><a id="sec-11"></a></p>
-      <h2 id="11-windows">11 Windows 权限和杀毒软件</h2>
+      <h2 id="sec-11">11 Windows 权限和杀毒软件</h2>
       <p>日常运行 AstrBot 和 NapCat 通常不需要管理员权限。安装器请求管理员权限时确认来源，之后不要为了省事让所有程序永久以管理员身份运行。</p>
       <p>第一次启动可能弹出 Windows SmartScreen 或防火墙提示。SmartScreen 只对可信安装包放行。Firewall 询问是否允许程序访问网络时，只在本机使用就保留私网范围，不要开放公网。</p>
       <p>杀毒软件可能扫描刚解压的 QQ 内核和 Node 模块，导致安装器短暂显示“拒绝访问”。先等扫描结束再重试。反复失败时，可以只为明确的安装目录添加排除项，不要关闭整台电脑的实时保护。</p>
       <p><a href="#contents">↑ 返回目录</a></p>
       <hr />
-      <p><a id="sec-12"></a></p>
-      <h2 id="12-qq">12 登录 QQ 小号</h2>
+      <h2 id="sec-12">12 登录 QQ 小号</h2>
       <p>NapCat WebUI 提供扫码登录和快速登录。快速登录依赖之前的登录状态，状态失效时会提示重新登录。扫码登录需要使用手机 QQ。</p>
       <p>扫码前先确认手机登录的是机器人小号。扫码以后，在手机上点允许登录或确认登录。二维码通常两分钟内有效，过期会生成新的二维码。</p>
       <p>登录成功后，控制台会出现账号在线、网络已连接一类信息。快速登录列表里可能同时保存主号和小号，选择时不要点错。</p>
@@ -1579,8 +1565,7 @@
       <p>先确认只有一份 NapCat 实例，再检查手机端是否把电脑踢下线。不要连续生成十几张二维码。必要时关闭 NapCat，清理残留 QQ 进程，重新启动一份再登录。</p>
       <p><a href="#contents">↑ 返回目录</a></p>
       <hr />
-      <p><a id="sec-13"></a></p>
-      <h2 id="13-onebot-v11">13 创建 OneBot v11 机器人</h2>
+      <h2 id="sec-13">13 创建 OneBot v11 机器人</h2>
       <p>登录 AstrBot 后台，进入“机器人”，新建机器人。消息平台类别选择 OneBot v11。</p>
       <p>填写下面几项后保存。</p>
       <pre><code class="language-text">机器人名称        可以自定义，例如 MyBot
@@ -1591,8 +1576,7 @@
       <p>机器人名称会影响会话 ID。后面设置白名单时，ID 开头的名称要和这里一致。</p>
       <p><a href="#contents">↑ 返回目录</a></p>
       <hr />
-      <p><a id="sec-14"></a></p>
-      <h2 id="14-napcat-websocket">14 配置 NapCat 的 WebSocket 客户端</h2>
+      <h2 id="sec-14">14 配置 NapCat 的 WebSocket 客户端</h2>
       <p>打开 NapCat WebUI，进入网络配置，新建 WebSocket 客户端。方向一定要选客户端，让 NapCat 主动连接 AstrBot。</p>
       <pre><code class="language-text">URL       ws://127.0.0.1:6199/ws
       Token     与 AstrBot 中的 Token 完全一致
@@ -1612,8 +1596,7 @@
       <p>第三，对比两边 Token。多一个空格、大小写不同或者引用了旧值，连接都会被拒绝。</p>
       <p><a href="#contents">↑ 返回目录</a></p>
       <hr />
-      <p><a id="sec-15"></a></p>
-      <h2 id="15-deepseek">15 接入 DeepSeek</h2>
+      <h2 id="sec-15">15 接入 DeepSeek</h2>
       <p>打开 DeepSeek 开放平台，充值少量余额，创建 API Key。Key 不要贴在文章中，也不要上传到公开仓库。</p>
       <p>注册平台账号后，先完成充值或查看当前赠送额度。进入 API Key 页面，创建一把给 AstrBot 专用的钥匙，名称可以写机器人的用途。复制后先验证有没有多余空格，再粘贴到 AstrBot。</p>
       <p>不要购买所谓“无限额度”的共享 Key。第三方中转站可能记录聊天内容和密钥，价格也不透明。使用官方平台时，至少可以从用量页面看到每次调用的消耗。</p>
@@ -1632,8 +1615,7 @@
       <p>可以在 DeepSeek 控制台设置自己的充值上限。第一次接入不需要一次充很多钱，确认模型可用后再按使用量补充。</p>
       <p><a href="#contents">↑ 返回目录</a></p>
       <hr />
-      <p><a id="sec-16"></a></p>
-      <h2 id="16">16 先做安全设置</h2>
+      <h2 id="sec-16">16 先做安全设置</h2>
       <p>机器人能回复以后，马上设置访问控制。否则陌生人或群友可能消耗你的余额，也可能触发管理指令。</p>
       <p>用主号私聊机器人，发送下面的命令。</p>
       <pre><code class="language-text">/sid
@@ -1644,8 +1626,7 @@
       <p>最后检查“使用电脑能力”。普通聊天选择“不允许任何环境”。允许执行命令或读写文件后，模型输出的风险会从聊天内容扩大到整台电脑。</p>
       <p><a href="#contents">↑ 返回目录</a></p>
       <hr />
-      <p><a id="sec-17"></a></p>
-      <h2 id="17">17 创建人格</h2>
+      <h2 id="sec-17">17 创建人格</h2>
       <p>人格可以直接在 AstrBot 后台创建，不需要导入某个固定配置包。</p>
       <p>新建人格时至少写清四个方面。</p>
       <pre><code class="language-text">身份        它叫什么，是朋友、助手还是某个角色
@@ -1660,8 +1641,7 @@
       <p>第一次使用可以试 1.5 到 3.5 秒。间隔太长会让聊天变慢，太短则像连续刷屏。群聊和私聊的建议值不同，最好分别测试。</p>
       <p><a href="#contents">↑ 返回目录</a></p>
       <hr />
-      <p><a id="sec-18"></a></p>
-      <h2 id="18">18 安装插件</h2>
+      <h2 id="sec-18">18 安装插件</h2>
       <p>插件可以从 AstrBot 插件市场安装，也可以从 GitHub 仓库安装。插件市场通常会记录兼容版本和下载地址。GitHub 安装更适合开发者，需要自己确认仓库可信度和版本要求。</p>
       <p>装插件前先看三个信息。</p>
       <ol>
@@ -1688,8 +1668,7 @@
       <p>自动发说说和自动改资料容易产生意外内容。第一次使用时关闭自动任务，只测试手动命令。</p>
       <p><a href="#contents">↑ 返回目录</a></p>
       <hr />
-      <p><a id="sec-19"></a></p>
-      <h2 id="19">19 长期记忆</h2>
+      <h2 id="sec-19">19 长期记忆</h2>
       <p>普通模型对话只接收有限长度的上下文。聊天轮数很多以后，早期内容会从当前窗口里消失。<code>/reset</code> 也会清空当前会话。</p>
       <p>长期记忆插件会定期总结聊天内容，再把总结转成向量保存。之后聊到相关话题时，它会检索以前的记忆，把少量内容加入模型上下文。</p>
       <h3 id="191-ollama">19.1 方案一，本机 Ollama</h3>
@@ -1715,8 +1694,7 @@
       <p>记忆作用域一旦改变，旧记忆不一定自动迁移。长期使用前先确定是私聊记忆、群聊记忆还是统一作用域。</p>
       <p><a href="#contents">↑ 返回目录</a></p>
       <hr />
-      <p><a id="sec-20"></a></p>
-      <h2 id="20">20 语音</h2>
+      <h2 id="sec-20">20 语音</h2>
       <p>语音属于可选功能。先决定是否接受费用和等待时间，再安装对应插件。</p>
       <table>
       <thead>
@@ -1760,8 +1738,7 @@
       <p>语音插件配置完成后，明确让机器人发一条语音测试。能收到音频，再调整发送概率。语音生成失败时先看 TTS 鉴权，再看 ffmpeg，最后再看 QQ 发送能力。</p>
       <p><a href="#contents">↑ 返回目录</a></p>
       <hr />
-      <p><a id="sec-21"></a></p>
-      <h2 id="21">21 每天启动和关闭</h2>
+      <h2 id="sec-21">21 每天启动和关闭</h2>
       <p>正常运行时只需要两个主要程序。</p>
       <table>
       <thead>
@@ -1795,8 +1772,7 @@
       <p>想设置开机自启动，可以在启动器里打开实例自启动，再用 Windows 任务计划程序启动 NapCat。不要同时保留多个手工启动入口，否则可能出现两份 NapCat。</p>
       <p><a href="#contents">↑ 返回目录</a></p>
       <hr />
-      <p><a id="sec-22"></a></p>
-      <h2 id="22">22 日志应该怎么看</h2>
+      <h2 id="sec-22">22 日志应该怎么看</h2>
       <p>排错时先找第一条错误，不要只看最后一行。一个模型鉴权失败可能让后面的插件初始化连续报错，真正的起因仍在最前面。</p>
       <p>日志一般有三处来源。</p>
       <table>
@@ -1829,8 +1805,7 @@
       <p><code>Listen</code> 表示 AstrBot 已准备接收连接，<code>Established</code> 才表示 NapCat 已经连上。只有前者时，不要怀疑模型，先检查 NapCat。</p>
       <p><a href="#contents">↑ 返回目录</a></p>
       <hr />
-      <p><a id="sec-23"></a></p>
-      <h2 id="23">23 常见错误排查</h2>
+      <h2 id="sec-23">23 常见错误排查</h2>
       <h3 id="231">23.1 后台打不开</h3>
       <p>先确认 AstrBot 实例显示运行中。端口变化以后使用启动器的“打开 WebUI”，不要一直尝试旧端口。</p>
       <h3 id="232-econnrefused-1270016199">23.2 <code>ECONNREFUSED 127.0.0.1:6199</code></h3>
@@ -1855,8 +1830,7 @@
       <p>检查是否开了两份 NapCat，是否在另一台电脑登录了同一个小号，手机端是否主动退出了电脑设备。新小号还可能触发腾讯安全验证。</p>
       <p><a href="#contents">↑ 返回目录</a></p>
       <hr />
-      <p><a id="sec-24"></a></p>
-      <h2 id="24">24 安全和隐私</h2>
+      <h2 id="sec-24">24 安全和隐私</h2>
       <p>使用小号登录第三方客户端。主号里有联系人、群聊和重要资料，不适合做隔离测试。</p>
       <p>不要把后台、NapCat WebUI 和 OneBot 端口暴露到公网。默认只绑定 <code>127.0.0.1</code>，不要在路由器上做端口转发。</p>
       <p>DeepSeek Key、OneBot Token、NapCat WebUI Token、TTS 凭证和后台密码都要单独保管。发布截图前遮挡二维码、Token、账号和设备名。</p>
@@ -1865,8 +1839,7 @@
       <p>QQ 对第三方登录和自动化消息存在风控。掉线后先看日志和账号状态，连续重试只会增加异常记录。账号被限制时停止自动化操作，按平台要求完成验证。</p>
       <p><a href="#contents">↑ 返回目录</a></p>
       <hr />
-      <p><a id="sec-25"></a></p>
-      <h2 id="25">25 备份、迁移和重装</h2>
+      <h2 id="sec-25">25 备份、迁移和重装</h2>
       <p>AstrBot 的后台配置、人格、插件和聊天数据库都在实例数据目录里。换电脑或重装启动器之前，先停止实例，再把实例目录完整复制出来。</p>
       <p>只备份 <code>data/plugins</code> 不够。插件配置、插件运行数据、人格和数据库分别在 <code>data</code> 下不同目录，漏掉以后会出现“插件在但配置没了”的情况。</p>
       <p>迁移到新电脑时，先安装相同或兼容的 AstrBot 版本，再恢复实例数据。版本跨得太大时，先在一份副本上测试，不要直接覆盖唯一的数据库。</p>
@@ -1875,8 +1848,7 @@
       <p>准备彻底卸载时，先在启动器里停止实例并卸载 AstrBot。NapCat 目录和 AstrBot 数据目录是否删除要分别确认。卸载程序不等于删除用户数据，反过来，直接删目录也可能留下后台服务和开机项。</p>
       <p><a href="#contents">↑ 返回目录</a></p>
       <hr />
-      <p><a id="sec-26"></a></p>
-      <h2 id="26">26 最终检查表</h2>
+      <h2 id="sec-26">26 最终检查表</h2>
       <ul>
       <li>AstrBot 实例能够启动并打开 WebUI</li>
       <li>NapCat 只运行一份，登录的是小号</li>
@@ -1894,8 +1866,7 @@
       </ul>
       <p><a href="#contents">↑ 返回目录</a></p>
       <hr />
-      <p><a id="sec-27"></a></p>
-      <h2 id="27">27 参考资料</h2>
+      <h2 id="sec-27">27 参考资料</h2>
       <ul>
       <li><a href="https://github.com/AstrBotDevs/AstrBot">AstrBot</a></li>
       <li><a href="https://docs.astrbot.app/">AstrBot 官方文档</a></li>
@@ -1907,7 +1878,10 @@
       <li><a href="https://ollama.com/">Ollama</a></li>
       <li><a href="https://siliconflow.cn/">硅基流动</a></li>
       </ul>
-      <p><a href="#contents">↑ 返回目录</a></p>]]></content:encoded>
+      <p><a href="#contents">↑ 返回目录</a></p>
+      <div style="text-align:center">
+        <a href="../index.html#blog" class="back-link">← RETURN TO COVER FLOW</a>
+      </div>]]></content:encoded>
   </item>
   <item>
     <title>在 Windows 上用 Docker 跑 Linux 版 MySQL 的完整过程</title>
@@ -2018,7 +1992,7 @@
       </code></pre>
       <p>到这里环境就配好了。整个方案适合不想装虚拟机的人，如果你也在跟这门课，学到 Linux 部分的时候可以参考。</p>
       <div style="text-align:center">
-        <a href="../index.html#blog" class="back-link">← Back to Blog</a>
+        <a href="../index.html#blog" class="back-link">← RETURN TO COVER FLOW</a>
       </div>]]></content:encoded>
   </item>
   <item>
@@ -2080,9 +2054,8 @@ else
 <blockquote>顺带一提：HashMap 本身不是线程安全的。上面第 3 条讲的死循环只是 1.7 的表现，1.8 改成尾插后不会再成环，但并发下依然会丢数据——要并发就用 <code>ConcurrentHashMap</code>。</blockquote>
 
 <p><strong>能把「结构 → put → resize」这三层串起来讲清楚，HashMap 这道题就稳了。</strong></p>
-
       <div style="text-align:center">
-        <a href="../index.html#blog" class="back-link">← Back to Blog</a>
+        <a href="../index.html#blog" class="back-link">← RETURN TO COVER FLOW</a>
       </div>]]></content:encoded>
   </item>
   <item>
@@ -2136,9 +2109,8 @@ else
 </ul>
 
 <p><strong>面试官问「你这算不算 AI 套壳」的时候，你能把上面五条一条条答出来，这题就过了。</strong></p>
-
       <div style="text-align:center">
-        <a href="../index.html#blog" class="back-link">← Back to Blog</a>
+        <a href="../index.html#blog" class="back-link">← RETURN TO COVER FLOW</a>
       </div>]]></content:encoded>
   </item>
   <item>
@@ -2180,9 +2152,8 @@ else
   <li>AI-Native 架构设计</li>
 </ul>
 <p><strong>这些词两年前一个都搜不到，现在出现在八成的岗位描述里。</strong>换句话说，市场已经把「要不要学 AI」这道选择题改成了「什么时候开始学」。</p>
-
       <div style="text-align:center">
-        <a href="../index.html#blog" class="back-link">← Back to Blog</a>
+        <a href="../index.html#blog" class="back-link">← RETURN TO COVER FLOW</a>
       </div>]]></content:encoded>
   </item>
   <item>
@@ -2210,7 +2181,7 @@ else
 <p>09:00-11:50 学习理论，13:30-16:20 敲代码，16:30-17:30 运动，22:30 睡觉。周日休息——<strong>可持续才是王道</strong>。</p>
 <p>这篇文章会持续更新，记录每一天的进度和踩坑。</p>
       <div style="text-align:center">
-        <a href="../index.html#blog" class="back-link">← Back to Blog</a>
+        <a href="../index.html#blog" class="back-link">← RETURN TO COVER FLOW</a>
       </div>]]></content:encoded>
   </item>
   </channel>

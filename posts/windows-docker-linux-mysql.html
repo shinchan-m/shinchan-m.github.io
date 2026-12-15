@@ -5,10 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>在 Windows 上用 Docker 跑 Linux 版 MySQL 的完整过程 | MJC no Gakushuu Note</title>
 <meta name="description" content="不想装虚拟机？用 WSL2 + Docker Desktop 在 Windows 里跑一个 Linux 版 MySQL 8.0.26，程序和所有数据都放 D 盘，开机自动启动。">
-<!-- 首屏前定好主题，暗色模式下不会闪一下白 -->
-<script>(function(){try{var s=localStorage.getItem('mjc-theme');var d=s==='dark'||(s!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',d?'dark':'light')}catch(e){document.documentElement.setAttribute('data-theme','light')}})()</script>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B8%3C/text%3E%3C/svg%3E">
-<meta name="theme-color" content="#FFF0F5">
+<script>(function(){try{var s=localStorage.getItem('mjc-theme');var mode=s==='light'?'light':'dark';document.documentElement.setAttribute('data-theme',mode);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})()</script>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0A0A0A">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="MJC no Gakushuu Note">
 <meta property="og:title" content="在 Windows 上用 Docker 跑 Linux 版 MySQL 的完整过程">
@@ -18,53 +17,58 @@
 <meta property="article:published_time" content="2026-10-10">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="在 Windows 上用 Docker 跑 Linux 版 MySQL 的完整过程">
-<meta name="twitter:description" content="WSL2 + Docker Desktop 全流程：镜像加速、数据卷放 D 盘、开机自启、常见报错排查。">
-<link rel="stylesheet" href="../style.css?v=20261213a">
-<style>
-  .post-header { text-align:center; padding:80px 20px 30px; }
-  .post-header h1 { font-size:2em; color:var(--text); margin-bottom:16px; }
-  .post-meta { color:var(--text-light); font-size:0.9em; margin-bottom:12px; }
-  .post-content { max-width:800px; margin:0 auto; padding:20px; }
-  .post-content h2 { font-size:1.4em; color:var(--sakura-dark); margin:32px 0 12px; padding-left:12px; border-left:4px solid var(--sakura); }
-  .post-content h3 { font-size:1.1em; margin:24px 0 8px; color:var(--text); }
-  .post-content p { margin-bottom:16px; font-size:1.05em; line-height:2; }
-  .post-content ul, .post-content ol { margin:12px 0 20px 24px; }
-  .post-content li { margin-bottom:8px; line-height:1.8; }
-  .post-content code { background:rgba(255,158,197,0.12); padding:2px 8px; border-radius:4px; font-size:0.9em; font-family:"Cascadia Code","Fira Code",monospace; }
-  .post-content pre { background:#2d2438; color:#f5eef8; padding:16px 18px; border-radius:8px; overflow-x:auto; margin:16px 0; line-height:1.7; }
-  .post-content pre code { background:none; padding:0; color:inherit; font-size:0.9em; }
-  .post-content table { width:100%; border-collapse:collapse; margin:20px 0; }
-  .post-content th { background:linear-gradient(135deg,rgba(255,158,197,0.2),rgba(200,112,232,0.15)); padding:10px 12px; text-align:left; }
-  .post-content td { padding:10px 12px; border-bottom:1px solid var(--card-border); }
-  .post-content strong { color:var(--sakura-dark); }
-  .post-content blockquote { border-left:4px solid var(--sky); margin:16px 0; padding:8px 16px; color:var(--text-light); background:rgba(168,216,234,0.1); border-radius:0 8px 8px 0; }
-  .back-link { display:inline-block; margin:40px 0; color:var(--sakura-dark); text-decoration:none; font-size:0.95em; }
-  .back-link:hover { text-decoration:underline; }
-  @media(max-width:768px){ .post-content { padding:16px; } .post-header h1 { font-size:1.4em; } }
-</style>
+<meta name="twitter:description" content="不想装虚拟机？用 WSL2 + Docker Desktop 在 Windows 里跑一个 Linux 版 MySQL 8.0.26，程序和所有数据都放 D 盘，开机自动启动。">
+<link rel="canonical" href="https://shinchan-m.github.io/posts/windows-docker-linux-mysql.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=20261216v3b">
 </head>
-<body>
-<canvas id="sakura-canvas"></canvas>
-<nav>
+<body class="post-page">
+
+<header class="site-nav">
   <div class="nav-inner">
-    <span class="nav-logo">🌸 MJC no Gakushuu Note</span>
-    <div class="nav-links">
-      <a href="../index.html">Home</a>
-      <a href="../index.html#blog">Blog</a>
-      <a href="../book/index.html">书店</a>
-      <a href="../tank/index.html">坦克大战</a>
+    <a class="nav-brand" href="../index.html">
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span class="brand-text">
+        <span class="brand-title">MJC NOTE</span>
+        <span class="brand-sub">ARCHIVE · ARTICLE</span>
+      </span>
+    </a>
+
+    <nav class="nav-links" aria-label="文章导航">
+      <a href="../index.html#blog">封面流</a>
+      <a href="../index.html#roadmap">路线图</a>
+      <a href="../index.html#skills">技能树</a>
+      <a href="../book/index.html" class="nav-accent">3D 书店 ↗</a>
+      <a href="../tank/index.html" class="nav-accent">AI 坦克 ↗</a>
+    </nav>
+
+    <div class="nav-controls">
+      <button type="button" class="ctrl-btn" data-theme-toggle aria-label="切换曜石黑与陶瓷白">
+        <span class="ctrl-dot" aria-hidden="true"></span>
+        <span data-theme-label>OBSIDIAN</span>
+      </button>
+      <a class="ctrl-btn" href="../index.html#blog">← INDEX</a>
     </div>
   </div>
-</nav>
+</header>
+
 <main>
-  <article>
-    <div class="post-header">
-      <h1>在 Windows 上用 Docker 跑 Linux 版 MySQL 的完整过程</h1>
-      <div class="post-meta">📅 2026-10-10 &nbsp;|&nbsp; <span class="tag t-docker">Docker</span> <span class="tag t-mysql">MySQL</span> <span class="tag t-java">环境搭建</span></div>
-      <p style="color:var(--text-light);max-width:600px;margin:12px auto;font-size:0.95em">不想装虚拟机？用 WSL2 + Docker Desktop 在 Windows 里跑一个 Linux 版 MySQL 8.0.26，程序和所有数据都放 D 盘，开机自动启动。</p>
+  <article class="post-shell">
+    <div class="post-breadcrumb">
+      <span><a href="../index.html">MJC NOTE</a> / <a href="../index.html#blog">ARCHIVE</a> / ARTICLE</span>
+      <span>PUBLISHED · 2026-10-10</span>
     </div>
+
+    <header class="post-header">
+      <h1>在 Windows 上用 Docker 跑 Linux 版 MySQL 的完整过程</h1>
+      <div class="post-meta"><span class="tag">Docker</span> <span class="tag">MySQL</span> <span class="tag">环境搭建</span></div>
+      <p class="post-summary">不想装虚拟机？用 WSL2 + Docker Desktop 在 Windows 里跑一个 Linux 版 MySQL 8.0.26，程序和所有数据都放 D 盘，开机自动启动。</p>
+    </header>
+
     <div class="post-content card">
-      <p>学 MySQL 的时候，课程一路讲到最后，索引那部分突然换到了 Linux 环境演示。老师建议装虚拟机或者买台云服务器，我电脑上本来就有 Windows 版 MySQL，不想为了几节课再背一个虚拟机，就试着用 Docker 在 Windows 里跑一个 Linux 版 MySQL。</p>
+<p>学 MySQL 的时候，课程一路讲到最后，索引那部分突然换到了 Linux 环境演示。老师建议装虚拟机或者买台云服务器，我电脑上本来就有 Windows 版 MySQL，不想为了几节课再背一个虚拟机，就试着用 Docker 在 Windows 里跑一个 Linux 版 MySQL。</p>
       <p>中间踩了几个坑，写下来给同样卡住的人。做完之后的效果是这样的，开机后 Docker 和 MySQL 自动启动，打开 DataGrip 连 <code>localhost:3307</code> 就能用，程序和所有数据都放在 D 盘，平时完全不用管。</p>
       <h2>需要准备什么</h2>
       <p>Windows 11 就行，家庭版也没问题，我用的就是家庭版。内存 8GB 能跑，16GB 会宽松一些。D 盘留出 10GB 左右，后面镜像和数据都放这里。另外下载 WSL 组件和 Docker 安装包需要网络通畅，这一步耐心一点。</p>
@@ -167,14 +171,31 @@
       </code></pre>
       <p>到这里环境就配好了。整个方案适合不想装虚拟机的人，如果你也在跟这门课，学到 Linux 部分的时候可以参考。</p>
       <div style="text-align:center">
-        <a href="../index.html#blog" class="back-link">← Back to Blog</a>
+        <a href="../index.html#blog" class="back-link">← RETURN TO COVER FLOW</a>
       </div>
     </div>
   </article>
 </main>
-<footer>
-  <p>🌸 <a href="https://shinchan-m.github.io">shinchan-m.github.io</a> · <a href="https://github.com/shinchan-m" target="_blank" rel="noopener">GitHub ↗</a> · 江南大学 2025 · Java Backend</p>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-left">
+      <div class="footer-links">
+        <a href="https://shinchan-m.github.io">shinchan-m.github.io</a>
+        <a href="https://github.com/shinchan-m" target="_blank" rel="noopener">GitHub ↗</a>
+        <a href="../feed.xml">RSS 2.0 ↗</a>
+        <a href="../book/index.html">3D 书店 ↗</a>
+        <a href="../tank/index.html">AI 坦克 ↗</a>
+      </div>
+      <div class="footer-tagline">「深度优先 · 源码级理解 · AI Agent 差异化」 · 江南大学 2025 · Java Backend</div>
+    </div>
+    <div class="footer-right">
+      MJC NO GAKUSHUU NOTE<br>
+      EDITION V3 · COVER FLOW
+    </div>
+  </div>
 </footer>
-<script src="../app.js?v=20261101d"></script>
+
+<script src="../app.js?v=20261216v3b"></script>
 </body>
 </html>

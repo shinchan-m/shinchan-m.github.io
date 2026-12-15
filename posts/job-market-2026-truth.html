@@ -5,66 +5,69 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>2026 就业市场真相：Java 没死，但 CRUD 的窗口已经关闭 | MJC no Gakushuu Note</title>
 <meta name="description" content="全国 Java 岗位 42000 个，但初级岗竞争比 1:35+。阿里系 Java 岗位中 80% 要求 AI 技能。用真实数据告诉大二生该怎么准备。">
-<!-- 首屏前定好主题，暗色模式下不会闪一下白 -->
-<script>(function(){try{var s=localStorage.getItem('mjc-theme');var d=s==='dark'||(s!=='light'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.setAttribute('data-theme',d?'dark':'light')}catch(e){document.documentElement.setAttribute('data-theme','light')}})()</script>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B8%3C/text%3E%3C/svg%3E">
-<meta name="theme-color" content="#FFF0F5">
+<script>(function(){try{var s=localStorage.getItem('mjc-theme');var mode=s==='light'?'light':'dark';document.documentElement.setAttribute('data-theme',mode);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})()</script>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0A0A0A">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="MJC no Gakushuu Note">
 <meta property="og:title" content="2026 就业市场真相：Java 没死，但 CRUD 的窗口已经关闭">
-<meta property="og:description" content="全国 Java 在招岗位约 42000 个、初级岗竞争比 1:35+、Java+AI 复合岗薪资溢价 30-50%。数据摆出来，再讲大二学生该怎么打。">
+<meta property="og:description" content="全国 Java 岗位 42000 个，但初级岗竞争比 1:35+。阿里系 Java 岗位中 80% 要求 AI 技能。用真实数据告诉大二生该怎么准备。">
 <meta property="og:url" content="https://shinchan-m.github.io/posts/job-market-2026-truth.html">
 <meta property="og:locale" content="zh_CN">
 <meta property="article:published_time" content="2026-06-24">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="2026 就业市场真相：Java 没死，但 CRUD 的窗口已经关闭">
-<meta name="twitter:description" content="42000 个岗位、1:35+ 的竞争比、80% 要求 AI 技能——五条给大二学生的可执行建议。">
-<link rel="stylesheet" href="../style.css?v=20261213a">
-<style>
-  .post-header { text-align:center; padding:80px 20px 30px; }
-  .post-header h1 { font-size:2em; color:var(--text); margin-bottom:16px; }
-  .post-meta { color:var(--text-light); font-size:0.9em; margin-bottom:12px; }
-  .post-content { max-width:800px; margin:0 auto; padding:20px; }
-  .post-content h2 { font-size:1.4em; color:var(--sakura-dark); margin:32px 0 12px; padding-left:12px; border-left:4px solid var(--sakura); }
-  .post-content h3 { font-size:1.1em; margin:24px 0 8px; color:var(--text); }
-  .post-content p { margin-bottom:16px; font-size:1.05em; line-height:2; }
-  .post-content ul, .post-content ol { margin:12px 0 20px 24px; }
-  .post-content li { margin-bottom:8px; line-height:1.8; }
-  .post-content code { background:rgba(255,158,197,0.12); padding:2px 8px; border-radius:4px; font-size:0.9em; font-family:"Cascadia Code","Fira Code",monospace; }
-  .post-content pre { background:#2d2438; color:#f5eef8; padding:16px 18px; border-radius:8px; overflow-x:auto; margin:16px 0; line-height:1.7; }
-  .post-content pre code { background:none; padding:0; color:inherit; font-size:0.9em; }
-  .post-content table { width:100%; border-collapse:collapse; margin:20px 0; }
-  .post-content th { background:linear-gradient(135deg,rgba(255,158,197,0.2),rgba(200,112,232,0.15)); padding:10px 12px; text-align:left; }
-  .post-content td { padding:10px 12px; border-bottom:1px solid var(--card-border); }
-  .post-content strong { color:var(--sakura-dark); }
-  .post-content blockquote { border-left:4px solid var(--sky); margin:16px 0; padding:8px 16px; color:var(--text-light); background:rgba(168,216,234,0.1); border-radius:0 8px 8px 0; }
-  .back-link { display:inline-block; margin:40px 0; color:var(--sakura-dark); text-decoration:none; font-size:0.95em; }
-  .back-link:hover { text-decoration:underline; }
-  @media(max-width:768px){ .post-content { padding:16px; } .post-header h1 { font-size:1.4em; } }
-</style>
+<meta name="twitter:description" content="全国 Java 岗位 42000 个，但初级岗竞争比 1:35+。阿里系 Java 岗位中 80% 要求 AI 技能。用真实数据告诉大二生该怎么准备。">
+<link rel="canonical" href="https://shinchan-m.github.io/posts/job-market-2026-truth.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=20261216v3b">
 </head>
-<body>
-<canvas id="sakura-canvas"></canvas>
-<nav>
+<body class="post-page">
+
+<header class="site-nav">
   <div class="nav-inner">
-    <span class="nav-logo">🌸 MJC no Gakushuu Note</span>
-    <div class="nav-links">
-      <a href="../index.html">Home</a>
-      <a href="../index.html#blog">Blog</a>
-      <a href="../book/index.html">书店</a>
-      <a href="../tank/index.html">坦克大战</a>
+    <a class="nav-brand" href="../index.html">
+      <span class="brand-mark" aria-hidden="true">M</span>
+      <span class="brand-text">
+        <span class="brand-title">MJC NOTE</span>
+        <span class="brand-sub">ARCHIVE · ARTICLE</span>
+      </span>
+    </a>
+
+    <nav class="nav-links" aria-label="文章导航">
+      <a href="../index.html#blog">封面流</a>
+      <a href="../index.html#roadmap">路线图</a>
+      <a href="../index.html#skills">技能树</a>
+      <a href="../book/index.html" class="nav-accent">3D 书店 ↗</a>
+      <a href="../tank/index.html" class="nav-accent">AI 坦克 ↗</a>
+    </nav>
+
+    <div class="nav-controls">
+      <button type="button" class="ctrl-btn" data-theme-toggle aria-label="切换曜石黑与陶瓷白">
+        <span class="ctrl-dot" aria-hidden="true"></span>
+        <span data-theme-label>OBSIDIAN</span>
+      </button>
+      <a class="ctrl-btn" href="../index.html#blog">← INDEX</a>
     </div>
   </div>
-</nav>
-<main>
-  <article>
-    <div class="post-header">
-      <h1>2026 就业市场真相：Java 没死，但 CRUD 的窗口已经关闭</h1>
-      <div class="post-meta">📅 2026-06-24 &nbsp;|&nbsp; <span class="tag t-java">就业市场</span> <span class="tag t-java">职业规划</span> <span class="tag t-java">数据分析</span></div>
-      <p style="color:var(--text-light);max-width:600px;margin:12px auto;font-size:0.95em">全国 Java 岗位 42000 个，但初级岗竞争比 1:35+。阿里系 Java 岗位中 80% 要求 AI 技能。用真实数据告诉大二生该怎么准备。</p>
-    </div>
-    <div class="post-content card">
+</header>
 
+<main>
+  <article class="post-shell">
+    <div class="post-breadcrumb">
+      <span><a href="../index.html">MJC NOTE</a> / <a href="../index.html#blog">ARCHIVE</a> / ARTICLE</span>
+      <span>PUBLISHED · 2026-06-24</span>
+    </div>
+
+    <header class="post-header">
+      <h1>2026 就业市场真相：Java 没死，但 CRUD 的窗口已经关闭</h1>
+      <div class="post-meta"><span class="tag">就业市场</span> <span class="tag">职业规划</span> <span class="tag">数据分析</span></div>
+      <p class="post-summary">全国 Java 岗位 42000 个，但初级岗竞争比 1:35+。阿里系 Java 岗位中 80% 要求 AI 技能。用真实数据告诉大二生该怎么准备。</p>
+    </header>
+
+    <div class="post-content card">
 <h2>先说三句结论</h2>
 <p><strong>Java 没死，死的是「只会 Java 写 CRUD」的竞争力。</strong></p>
 <p>基础扎实 + 有 AI 工程能力的复合型人才，缺口还有 2-3 年的窗口期；而纯 CRUD 岗位正在被低代码和 AI 编码工具快速压缩。焦虑没有用，看清楚数据再决定怎么打才有用。</p>
@@ -98,16 +101,32 @@
   <li>AI-Native 架构设计</li>
 </ul>
 <p><strong>这些词两年前一个都搜不到，现在出现在八成的岗位描述里。</strong>换句话说，市场已经把「要不要学 AI」这道选择题改成了「什么时候开始学」。</p>
-
       <div style="text-align:center">
-        <a href="../index.html#blog" class="back-link">← Back to Blog</a>
+        <a href="../index.html#blog" class="back-link">← RETURN TO COVER FLOW</a>
       </div>
     </div>
   </article>
 </main>
-<footer>
-  <p>🌸 <a href="https://shinchan-m.github.io">shinchan-m.github.io</a> · <a href="https://github.com/shinchan-m" target="_blank" rel="noopener">GitHub ↗</a> · 江南大学 2025 · Java Backend</p>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div class="footer-left">
+      <div class="footer-links">
+        <a href="https://shinchan-m.github.io">shinchan-m.github.io</a>
+        <a href="https://github.com/shinchan-m" target="_blank" rel="noopener">GitHub ↗</a>
+        <a href="../feed.xml">RSS 2.0 ↗</a>
+        <a href="../book/index.html">3D 书店 ↗</a>
+        <a href="../tank/index.html">AI 坦克 ↗</a>
+      </div>
+      <div class="footer-tagline">「深度优先 · 源码级理解 · AI Agent 差异化」 · 江南大学 2025 · Java Backend</div>
+    </div>
+    <div class="footer-right">
+      MJC NO GAKUSHUU NOTE<br>
+      EDITION V3 · COVER FLOW
+    </div>
+  </div>
 </footer>
-<script src="../app.js?v=20261101d"></script>
+
+<script src="../app.js?v=20261216v3b"></script>
 </body>
 </html>

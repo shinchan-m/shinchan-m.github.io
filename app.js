@@ -1,963 +1,1093 @@
 /**
- * 🌸 MJC no Gakushuu Note — Anime Sakura Theme
- * 站点交互与特效总控。index.html 和 posts/*.html 都会加载本文件。
- *
- * 设计原则：
- *   · 零第三方依赖（不引 jQuery / anime.js / CDN），全部原生实现
- *   · 尊重 prefers-reduced-motion，尊重触屏设备
- *   · 标签页隐藏时暂停所有 rAF 循环，省电省 CPU
- *   · 所有特效都能在下面 FX 里单独开关，互不影响
- *   · 需要的 DOM（画布、按钮、进度条）由 JS 自建，
- *     所以以后新增文章页只要照常引 app.js 就自动生效，不用改 HTML
+ * MJC no Gakushuu Note — v3 Industrial Tech Minimalism × 3D Cover Flow
+ * Zero external dependencies · GPU-only 60fps rAF spring physics
  */
 (function () {
   "use strict";
 
-  /* ==========================================================
-   * 0. 特效开关 —— 不想要哪个，改成 false 即可
-   * ========================================================== */
-  var FX = {
-    sakura:      true,   // 背景樱花飘落
-    clickBurst:  true,   // 点击爱心 + 樱花瓣迸发
-    fireworks:   true,   // 点击烟花粒子（樱花配色）
-    cursor:      true,   // 自定义樱花鼠标指针
-    typewriter:  true,   // hero 座右铭打字机
-    funnyTitle:  true,   // 切走标签页时标题恶搞 + favicon 变🥀
-    tilt:        true,   // 卡片 3D 倾斜跟随鼠标
-    backToTop:   true,   // 回到顶部按钮（外圈=阅读进度环）
-    readingBar:  true,   // 文章页顶部阅读进度条
-    codeCopy:    true,   // 代码块一键复制
-    themeToggle: true,   // 导航栏暗色模式切换按钮
-    easterEgg:   true,   // 彩蛋：键盘敲 sakura 触发樱花暴雨
-    comments:    true,   // 全站评论/留言板（giscus / GitHub Discussions，/book/ 除外），配置见下面 GISCUS
-    waifu:       false   // 看板娘 live2d —— 需联网拉 CDN，默认关，说明见文件末尾
-  };
-
-  /* ---------- 评论区配置（giscus）----------
-   * 已于 2026-11-01 配置完成：Discussions 已开启、giscus app 已装、
-   * 分类用仓库默认的 General，四个值抄自 giscus.app 生成的 script。
-   * 想换独立分类：Discussions 里新建分类 → giscus.app 重抄 category / categoryId。
-   * repoId / categoryId 为空时本模块自动跳过，不影响任何现有功能。
-   */
   var GISCUS = {
-    repo:       "shinchan-m/shinchan-m.github.io",
-    repoId:     "R_kgDOTLjBZw",          // 2026-11-01 由 giscus.app 生成填入
-    category:   "General",               // 仓库 Discussions 默认分类
-    categoryId: "DIC_kwDOTLjBZ84DKJP3"   // 同上
+    repo: "shinchan-m/shinchan-m.github.io",
+    repoId: "R_kgDOTLjBZw",
+    category: "General",
+    categoryId: "DIC_kwDOTLjBZ84DKJP3"
   };
 
-  /* ---------- 公共环境判断 ---------- */
   var mqReduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-  var mqTouch  = window.matchMedia("(hover: none), (pointer: coarse)");
   var reduceMotion = mqReduce.matches;
-  var isTouch = mqTouch.matches;
-  var hidden = document.hidden;
-  var DPR = Math.min(window.devicePixelRatio || 1, 2);
-
-  document.addEventListener("visibilitychange", function () {
-    hidden = document.hidden;
-  });
-
-  var SAKURA_PALETTE = [
-    "#FF9EC5", "#FFB3D1", "#E8709A", "#FFC8E1",
-    "#C870E8", "#E8C170", "#A8D8EA", "#FFFFFF"
-  ];
-
-  function rand(min, max) { return Math.random() * (max - min) + min; }
-  function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
-
-  /** 画一片五瓣樱花 */
-  function drawSakura(ctx, x, y, r, angle, color, alpha) {
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(angle);
-    ctx.globalAlpha = alpha == null ? 1 : alpha;
-    ctx.fillStyle = color;
-    ctx.beginPath();
-    for (var i = 0; i < 5; i++) {
-      var a = (i * Math.PI * 2) / 5 - Math.PI / 2;
-      var px = Math.cos(a) * r * 0.62;
-      var py = Math.sin(a) * r * 0.62;
-      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-      var notch = ((i + 0.5) * Math.PI * 2) / 5 - Math.PI / 2;
-      ctx.lineTo(Math.cos(notch) * r * 0.26, Math.sin(notch) * r * 0.26);
-    }
-    ctx.closePath();
-    ctx.fill();
-    ctx.restore();
-  }
 
   /* ==========================================================
-   * 1. 主题（暗色模式）
-   *    <head> 里有一段内联脚本在首屏前就设好 data-theme，
-   *    这里负责运行时切换、持久化和跟随系统。
+   * 1. Theme Controller (Obsidian Dark default / Ceramic White)
    * ========================================================== */
   var THEME_KEY = "mjc-theme";
-  var mqDark = window.matchMedia("(prefers-color-scheme: dark)");
 
-  function storedTheme() {
-    try { return localStorage.getItem(THEME_KEY); } catch (e) { return null; }
+  function currentTheme() {
+    return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
   }
-  function isDarkNow() {
-    return document.documentElement.getAttribute("data-theme") === "dark";
+
+  function giscusThemeUrl() {
+    var dark = currentTheme() === "dark";
+    if (location.protocol === "https:") {
+      return "https://shinchan-m.github.io/" + (dark ? "giscus-dark.css" : "giscus-light.css");
+    }
+    return dark ? "dark_dimmed" : "light";
   }
-  function applyTheme(mode) {
-    var dark = mode === "dark" || (mode !== "light" && mqDark.matches);
-    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+
+  function syncGiscusTheme() {
+    var iframe = document.querySelector("iframe.giscus-frame");
+    if (!iframe || !iframe.contentWindow) return;
+    iframe.contentWindow.postMessage(
+      { giscus: { setConfig: { theme: giscusThemeUrl() } } },
+      "https://giscus.app"
+    );
+  }
+
+  function syncThemeUI() {
+    var dark = currentTheme() === "dark";
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", dark ? "#17111D" : "#FFF0F5");
-    syncToggleButton();
-  }
-  function setTheme(mode) {
-    try {
-      if (mode === "auto") localStorage.removeItem(THEME_KEY);
-      else localStorage.setItem(THEME_KEY, mode);
-    } catch (e) { /* 隐私模式下 localStorage 会抛错，忽略即可 */ }
-    applyTheme(mode);
-  }
-
-  // 系统主题变化时，若用户没手动指定过，则跟随
-  function onSystemThemeChange() {
-    var s = storedTheme();
-    if (s !== "light" && s !== "dark") applyTheme("auto");
-  }
-  if (mqDark.addEventListener) mqDark.addEventListener("change", onSystemThemeChange);
-  else if (mqDark.addListener) mqDark.addListener(onSystemThemeChange);
-
-  /* ---------- 导航栏主题切换按钮（JS 注入，文章页也自动有） ---------- */
-  var toggleBtn = null;
-  function syncToggleButton() {
-    if (!toggleBtn) return;
-    var mode = storedTheme() || "auto";
-    var icon = mode === "dark" ? "🌙" : mode === "light" ? "☀️" : "🌸";
-    var label = mode === "dark" ? "暗色（点击切亮色）"
-              : mode === "light" ? "亮色（点击切跟随系统）"
-              : "跟随系统（点击切暗色）";
-    toggleBtn.textContent = icon;
-    toggleBtn.title = label;
-    toggleBtn.setAttribute("aria-label", label);
-  }
-  function buildThemeToggle() {
-    var nav = document.querySelector(".nav-links");
-    if (!nav) return;
-    toggleBtn = document.createElement("button");
-    toggleBtn.type = "button";
-    toggleBtn.className = "theme-toggle";
-    toggleBtn.addEventListener("click", function () {
-      var mode = storedTheme() || "auto";
-      setTheme(mode === "light" ? "dark" : mode === "dark" ? "auto" : "light");
+    if (meta) meta.setAttribute("content", dark ? "#0A0A0A" : "#FFFFFF");
+    document.querySelectorAll("[data-theme-label]").forEach(function (el) {
+      el.textContent = dark ? "OBSIDIAN" : "CERAMIC";
     });
-    nav.appendChild(toggleBtn);
-    syncToggleButton();
+    document.querySelectorAll("[data-theme-toggle]").forEach(function (btn) {
+      btn.setAttribute("title", dark ? "当前：曜石黑（点击切换陶瓷白）" : "当前：陶瓷白（点击切换曜石黑）");
+    });
+  }
+
+  function toggleTheme() {
+    var next = currentTheme() === "dark" ? "light" : "dark";
+    document.documentElement.setAttribute("data-theme", next);
+    try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+    syncThemeUI();
+    syncGiscusTheme();
+  }
+
+  document.querySelectorAll("[data-theme-toggle]").forEach(function (btn) {
+    btn.addEventListener("click", toggleTheme);
+  });
+  syncThemeUI();
+
+  /* ==========================================================
+   * 2. Real Blog Articles + 3D Bookstore Dataset (1:1 Cover Flow)
+   *    Add a `cover: "assets/..."` URL on any item to display a
+   *    1:1 cropped photo; empty `cover` uses the bespoke industrial
+   *    matte-obsidian + champagne-gold graphic sleeve automatically.
+   * ========================================================== */
+  var GALLERY_ITEMS = [
+    {
+      id: "mai-sui-yu-yang",
+      no: "01",
+      catno: "MJC—01",
+      edition: "109P · PDF",
+      title: "麦穗与羊",
+      shortTitle: "麦穗与羊",
+      subtitle: "YOUTH FICTION · FULL TEXT",
+      category: "青春文学",
+      cats: ["青春文学"],
+      date: "2026.11.18",
+      cover: "",
+      url: "posts/mai-sui-yu-yang.html",
+      cta: "READ ARTICLE →",
+      glow: "#D4A359",
+      tint: "rgba(212, 163, 89, 0.24)",
+      motif: "wheat",
+      summary: "一段关于杨沫与宋穗的青春故事，从九年级的同桌开始。含 109 页网页精排阅读版、快速章节跳转与原版 PDF。",
+      tags: ["青春故事", "长篇阅读", "原版PDF"]
+    },
+    {
+      id: "copilot-personal-agent-research",
+      no: "02",
+      catno: "MJC—02",
+      edition: "4 LABS",
+      title: "个人版 Microsoft Copilot 的编程 Agent 接入研究",
+      shortTitle: "Copilot Agent 接入研究",
+      subtitle: "TOOL CALLING · RESEARCH",
+      category: "AI Agent",
+      cats: ["AI Agent"],
+      date: "2026.11.11",
+      cover: "",
+      url: "posts/copilot-personal-agent-research.html",
+      cta: "READ ARTICLE →",
+      glow: "#4F8EF7",
+      tint: "rgba(79, 142, 247, 0.24)",
+      motif: "protocol",
+      summary: "检查消费者 Copilot 与三个代理项目，用四组离线实验区分普通聊天兼容、模型标签与真正的工具调用。附固定提交与可复现脚本。",
+      tags: ["AI Agent", "Copilot", "源码研究"]
+    },
+    {
+      id: "deepseek-qq-astrbot-napcat-guide",
+      no: "03",
+      catno: "MJC—03",
+      edition: "27 CHAPTERS",
+      title: "AstrBot + NapCat + DeepSeek 通用 QQ 机器人接入教程",
+      shortTitle: "QQ 机器人 27 章手册",
+      subtitle: "ONEBOT · DEEPSEEK · GUIDE",
+      category: "AI Agent",
+      cats: ["AI Agent", "踩坑实录"],
+      date: "2026.10.28",
+      cover: "",
+      url: "posts/deepseek-qq-astrbot-napcat-guide.html",
+      cta: "READ ARTICLE →",
+      glow: "#9D7BFF",
+      tint: "rgba(157, 123, 255, 0.24)",
+      motif: "nodes",
+      summary: "按 27 个章节讲清环境准备、NapCat 登录、OneBot 连接、DeepSeek 模型、安全设置、人格、长期记忆、语音与故障排查。",
+      tags: ["AstrBot", "NapCat", "DeepSeek"]
+    },
+    {
+      id: "windows-docker-linux-mysql",
+      no: "04",
+      catno: "MJC—04",
+      edition: "WSL2 · 8.0.26",
+      title: "在 Windows 上用 Docker 跑 Linux 版 MySQL 的完整过程",
+      shortTitle: "Docker 跑 Linux MySQL",
+      subtitle: "WSL2 · D-DRIVE · AUTOSTART",
+      category: "踩坑实录",
+      cats: ["踩坑实录"],
+      date: "2026.10.10",
+      cover: "",
+      url: "posts/windows-docker-linux-mysql.html",
+      cta: "READ ARTICLE →",
+      glow: "#22B8CF",
+      tint: "rgba(34, 184, 207, 0.24)",
+      motif: "container",
+      summary: "不用装虚拟机：用 WSL2 + Docker Desktop 在 Windows 里跑 Linux 版 MySQL 8.0.26，程序与数据全部放 D 盘并开机自启。",
+      tags: ["Docker", "MySQL", "WSL2"]
+    },
+    {
+      id: "hashmap-source-analysis",
+      no: "05",
+      catno: "MJC—05",
+      edition: "JDK 1.8 CORE",
+      title: "HashMap 源码深度解析：从 put 到 resize",
+      shortTitle: "HashMap 源码深度解析",
+      subtitle: "PUT · RBTREE · BITWISE RESIZE",
+      category: "Java核心",
+      cats: ["Java核心"],
+      date: "2026.07.01",
+      cover: "",
+      url: "posts/hashmap-source-analysis.html",
+      cta: "READ ARTICLE →",
+      glow: "#C5A059",
+      tint: "rgba(197, 160, 89, 0.26)",
+      motif: "hashmap",
+      summary: "逐行分析扰动函数、哈希冲突解决、链表转红黑树阈值与 JDK 1.8 位运算扩容机制——不只是背八股，而是真正看懂源码。",
+      tags: ["源码", "面试", "数据结构"]
+    },
+    {
+      id: "ai-agent-differentiation",
+      no: "06",
+      catno: "MJC—06",
+      edition: "SPRING · MCP",
+      title: "AI Agent + Java：大二生的差异化竞争策略",
+      shortTitle: "AI Agent + Java 差异化",
+      subtitle: "LANGCHAIN4J · FUNCTION CALL",
+      category: "AI Agent",
+      cats: ["AI Agent", "Java核心"],
+      date: "2026.06.25",
+      cover: "",
+      url: "posts/ai-agent-differentiation.html",
+      cta: "READ ARTICLE →",
+      glow: "#2FB380",
+      tint: "rgba(47, 179, 128, 0.24)",
+      motif: "agent",
+      summary: "95% 的候选人简历上没有 AI 项目。用 Spring Boot + LangChain4j + DeepSeek 打造完整 Agent 系统——完整架构拆解。",
+      tags: ["AI Agent", "LangChain4j", "Spring"]
+    },
+    {
+      id: "job-market-2026-truth",
+      no: "07",
+      catno: "MJC—07",
+      edition: "42,000 · 1:35+",
+      title: "2026 就业市场真相：Java 没死，但 CRUD 的窗口已经关闭",
+      shortTitle: "2026 就业市场真相",
+      subtitle: "MARKET DATA · 80% AI SKILL",
+      category: "就业真相",
+      cats: ["就业真相"],
+      date: "2026.06.24",
+      cover: "",
+      url: "posts/job-market-2026-truth.html",
+      cta: "READ ARTICLE →",
+      glow: "#E06C4A",
+      tint: "rgba(224, 108, 74, 0.24)",
+      motif: "telemetry",
+      summary: "全国 Java 岗位 ~42,000 个，初级岗竞争比 1:35+，阿里系 Java 岗超 80% 要求 AI 技能。用真实数据拆解破局路线。",
+      tags: ["就业分析", "数据", "求职"]
+    },
+    {
+      id: "java-roadmap-14-weeks",
+      no: "08",
+      catno: "MJC—08",
+      edition: "14W SPRINT",
+      title: "Java 后端实习路线：从 0 到 Offer 的 14 周冲刺计划",
+      shortTitle: "14 周从 0 到 Offer",
+      subtitle: "DAY-BY-DAY · 2027 INTERN",
+      category: "Java核心",
+      cats: ["Java核心", "就业真相"],
+      date: "2026.06.23",
+      cover: "",
+      url: "posts/java-roadmap-14-weeks.html",
+      cta: "READ ARTICLE →",
+      glow: "#7C8CF8",
+      tint: "rgba(124, 140, 248, 0.24)",
+      motif: "compass",
+      summary: "江南大学 211 计算机大一升大二，目标 2027 年拿到第一份日常实习，逐天拆解 14 周核心模块——从 Java 基础到 AI Agent 部署。",
+      tags: ["Java", "路线图", "2027实习"]
+    },
+    {
+      id: "bookstore-3d",
+      no: "09",
+      catno: "MJC—3D",
+      edition: "WEBGL · LIVE",
+      title: "樱花书店 · 走进我的 3D 书架（实时同步 RSS 全文）",
+      shortTitle: "樱花 3D 博客书店",
+      subtitle: "INTERACTIVE SPACE · WALK IN",
+      category: "青春文学",
+      cats: ["AI Agent", "青春文学"],
+      date: "LIVE · 3D",
+      cover: "",
+      url: "book/index.html",
+      cta: "ENTER 3D BOOKSHOP →",
+      glow: "#D68C9E",
+      tint: "rgba(214, 140, 158, 0.24)",
+      motif: "hallway",
+      summary: "一间会下雨、有天光的 3D 书店，博客文章实时同步为架上的书。走进去，抽一本，翻开来读。",
+      tags: ["WebGL 3D", "RSS联动", "站内交互"]
+    }
+  ];
+
+  /* Precision 1px geometric technical SVG artworks (Swiss / Leica / Nanfu aesthetic) */
+  function motifSvg(key, stroke) {
+    var s = stroke || "#C5A059";
+    var w = "rgba(255,255,255,0.62)";
+    var d = "rgba(255,255,255,0.18)";
+    switch (key) {
+      case "wheat":
+        return '<svg viewBox="0 0 180 140" fill="none">' +
+          '<circle cx="90" cy="70" r="54" stroke="' + d + '" stroke-width="1"/>' +
+          '<circle cx="90" cy="70" r="36" stroke="' + s + '" stroke-width="1" stroke-dasharray="3 4"/>' +
+          '<path d="M90 122 C90 88 90 52 90 20" stroke="' + w + '" stroke-width="1.2"/>' +
+          '<path d="M90 94 C72 86 64 74 68 62 C78 68 86 78 90 94Z" stroke="' + s + '" stroke-width="1.2"/>' +
+          '<path d="M90 76 C108 68 116 56 112 44 C102 50 94 60 90 76Z" stroke="' + s + '" stroke-width="1.2"/>' +
+          '<path d="M90 58 C74 50 68 39 72 28 C81 34 87 44 90 58Z" stroke="' + w + '" stroke-width="1"/>' +
+          '<line x1="22" y1="70" x2="158" y2="70" stroke="' + d + '" stroke-width="0.8"/>' +
+          '<circle cx="90" cy="20" r="2.5" fill="' + s + '"/>' +
+          '</svg>';
+      case "protocol":
+        return '<svg viewBox="0 0 180 140" fill="none">' +
+          '<rect x="24" y="24" width="44" height="36" stroke="' + w + '" stroke-width="1.1"/>' +
+          '<rect x="112" y="24" width="44" height="36" stroke="' + s + '" stroke-width="1.2"/>' +
+          '<rect x="24" y="80" width="44" height="36" stroke="' + d + '" stroke-width="1.1"/>' +
+          '<rect x="112" y="80" width="44" height="36" stroke="' + w + '" stroke-width="1.1"/>' +
+          '<path d="M68 42 H112 M68 98 H112 M46 60 V80 M134 60 V80" stroke="' + s + '" stroke-width="1" stroke-dasharray="3 3"/>' +
+          '<circle cx="90" cy="70" r="16" fill="#0b0b0e" stroke="' + s + '" stroke-width="1.3"/>' +
+          '<circle cx="90" cy="70" r="4" fill="' + s + '"/>' +
+          '<path d="M68 42 L78 58 M112 42 L102 58 M68 98 L78 82 M112 98 L102 82" stroke="' + w + '" stroke-width="0.9"/>' +
+          '</svg>';
+      case "nodes":
+        return '<svg viewBox="0 0 180 140" fill="none">' +
+          '<circle cx="90" cy="70" r="56" stroke="' + d + '" stroke-width="1"/>' +
+          '<circle cx="90" cy="70" r="38" stroke="' + w + '" stroke-width="1" stroke-dasharray="2 4"/>' +
+          '<circle cx="90" cy="70" r="20" stroke="' + s + '" stroke-width="1.3"/>' +
+          '<line x1="90" y1="14" x2="90" y2="126" stroke="' + d + '" stroke-width="0.8"/>' +
+          '<line x1="34" y1="70" x2="146" y2="70" stroke="' + d + '" stroke-width="0.8"/>' +
+          '<circle cx="90" cy="32" r="3.5" fill="' + s + '"/>' +
+          '<circle cx="128" cy="70" r="3.5" fill="' + w + '"/>' +
+          '<circle cx="90" cy="108" r="3.5" fill="' + w + '"/>' +
+          '<circle cx="52" cy="70" r="3.5" fill="' + s + '"/>' +
+          '<circle cx="90" cy="70" r="4" fill="#ffffff"/>' +
+          '</svg>';
+      case "container":
+        return '<svg viewBox="0 0 180 140" fill="none">' +
+          '<polygon points="90,16 144,44 144,98 90,126 36,98 36,44" stroke="' + w + '" stroke-width="1.2"/>' +
+          '<polyline points="36,44 90,72 144,44" stroke="' + s + '" stroke-width="1.2"/>' +
+          '<line x1="90" y1="72" x2="90" y2="126" stroke="' + s + '" stroke-width="1.2"/>' +
+          '<polygon points="90,34 122,50 90,66 58,50" stroke="' + s + '" stroke-width="1" stroke-dasharray="3 3"/>' +
+          '<line x1="52" y1="76" x2="78" y2="90" stroke="' + d + '" stroke-width="1"/>' +
+          '<line x1="52" y1="88" x2="78" y2="102" stroke="' + d + '" stroke-width="1"/>' +
+          '<circle cx="90" cy="72" r="3" fill="' + s + '"/>' +
+          '</svg>';
+      case "hashmap":
+        return '<svg viewBox="0 0 180 140" fill="none">' +
+          '<rect x="18" y="20" width="22" height="100" stroke="' + w + '" stroke-width="1.1"/>' +
+          '<line x1="18" y1="40" x2="40" y2="40" stroke="' + d + '" stroke-width="1"/>' +
+          '<line x1="18" y1="60" x2="40" y2="60" stroke="' + d + '" stroke-width="1"/>' +
+          '<line x1="18" y1="80" x2="40" y2="80" stroke="' + d + '" stroke-width="1"/>' +
+          '<line x1="18" y1="100" x2="40" y2="100" stroke="' + d + '" stroke-width="1"/>' +
+          '<rect x="18" y="40" width="22" height="20" fill="rgba(197,160,89,0.22)" stroke="' + s + '" stroke-width="1.2"/>' +
+          '<path d="M40 50 H72 M72 50 L108 32 M72 50 L108 68 M108 32 L144 22 M108 32 L144 42 M108 68 L144 58 M108 68 L144 82" stroke="' + s + '" stroke-width="1.1"/>' +
+          '<path d="M40 90 H86 H128" stroke="' + w + '" stroke-width="1" stroke-dasharray="3 3"/>' +
+          '<circle cx="72" cy="50" r="4" fill="' + s + '"/>' +
+          '<circle cx="108" cy="32" r="4" fill="#0b0b0e" stroke="' + w + '" stroke-width="1.3"/>' +
+          '<circle cx="108" cy="68" r="4" fill="' + s + '"/>' +
+          '<circle cx="144" cy="22" r="3" fill="' + w + '"/>' +
+          '<circle cx="144" cy="42" r="3" fill="' + s + '"/>' +
+          '<circle cx="144" cy="58" r="3" fill="' + w + '"/>' +
+          '<circle cx="144" cy="82" r="3" fill="' + s + '"/>' +
+          '<rect x="82" y="86" width="12" height="8" stroke="' + w + '" stroke-width="1"/>' +
+          '<rect x="122" y="86" width="12" height="8" stroke="' + w + '" stroke-width="1"/>' +
+          '</svg>';
+      case "agent":
+        return '<svg viewBox="0 0 180 140" fill="none">' +
+          '<polygon points="90,18 136,44 136,96 90,122 44,96 44,44" stroke="' + d + '" stroke-width="1"/>' +
+          '<circle cx="90" cy="70" r="34" stroke="' + s + '" stroke-width="1.2" stroke-dasharray="18 6"/>' +
+          '<rect x="74" y="54" width="32" height="32" transform="rotate(45 90 70)" stroke="' + w + '" stroke-width="1.1"/>' +
+          '<circle cx="90" cy="70" r="5" fill="' + s + '"/>' +
+          '<line x1="90" y1="18" x2="90" y2="36" stroke="' + s + '" stroke-width="1.2"/>' +
+          '<line x1="90" y1="104" x2="90" y2="122" stroke="' + s + '" stroke-width="1.2"/>' +
+          '<line x1="34" y1="70" x2="56" y2="70" stroke="' + w + '" stroke-width="1"/>' +
+          '<line x1="124" y1="70" x2="146" y2="70" stroke="' + w + '" stroke-width="1"/>' +
+          '</svg>';
+      case "telemetry":
+        return '<svg viewBox="0 0 180 140" fill="none">' +
+          '<line x1="20" y1="112" x2="160" y2="112" stroke="' + w + '" stroke-width="1.1"/>' +
+          '<line x1="20" y1="22" x2="20" y2="112" stroke="' + w + '" stroke-width="1.1"/>' +
+          '<line x1="20" y1="82" x2="160" y2="82" stroke="' + d + '" stroke-width="0.8" stroke-dasharray="3 3"/>' +
+          '<line x1="20" y1="52" x2="160" y2="52" stroke="' + d + '" stroke-width="0.8" stroke-dasharray="3 3"/>' +
+          '<polyline points="26,96 54,90 82,80 110,56 138,34 156,24" stroke="' + s + '" stroke-width="1.6"/>' +
+          '<polyline points="26,64 58,72 90,82 122,92 156,100" stroke="' + w + '" stroke-width="1" stroke-dasharray="4 3"/>' +
+          '<circle cx="110" cy="56" r="3.5" fill="' + s + '"/>' +
+          '<circle cx="156" cy="24" r="4" fill="' + s + '"/>' +
+          '</svg>';
+      case "compass":
+        return '<svg viewBox="0 0 180 140" fill="none">' +
+          '<circle cx="90" cy="70" r="52" stroke="' + w + '" stroke-width="1"/>' +
+          '<circle cx="90" cy="70" r="42" stroke="' + s + '" stroke-width="1" stroke-dasharray="4 5"/>' +
+          '<circle cx="90" cy="70" r="14" stroke="' + d + '" stroke-width="1"/>' +
+          '<polygon points="90,26 97,70 90,82 83,70" stroke="' + s + '" stroke-width="1.2" fill="rgba(197,160,89,0.22)"/>' +
+          '<polygon points="90,114 95,70 90,58 85,70" stroke="' + w + '" stroke-width="0.9"/>' +
+          '<line x1="30" y1="70" x2="150" y2="70" stroke="' + d + '" stroke-width="0.8"/>' +
+          '<circle cx="90" cy="70" r="3" fill="#ffffff"/>' +
+          '</svg>';
+      default: /* hallway */
+        return '<svg viewBox="0 0 180 140" fill="none">' +
+          '<rect x="20" y="18" width="140" height="104" stroke="' + w + '" stroke-width="1.1"/>' +
+          '<rect x="44" y="34" width="92" height="72" stroke="' + s + '" stroke-width="1.1"/>' +
+          '<rect x="66" y="48" width="48" height="44" stroke="' + w + '" stroke-width="1"/>' +
+          '<line x1="20" y1="18" x2="66" y2="48" stroke="' + d + '" stroke-width="0.9"/>' +
+          '<line x1="160" y1="18" x2="114" y2="48" stroke="' + d + '" stroke-width="0.9"/>' +
+          '<line x1="20" y1="122" x2="66" y2="92" stroke="' + d + '" stroke-width="0.9"/>' +
+          '<line x1="160" y1="122" x2="114" y2="92" stroke="' + d + '" stroke-width="0.9"/>' +
+          '<line x1="90" y1="48" x2="90" y2="92" stroke="' + s + '" stroke-width="1" stroke-dasharray="2 3"/>' +
+          '<circle cx="90" cy="70" r="3" fill="' + s + '"/>' +
+          '</svg>';
+    }
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function buildSleeveMarkup(item) {
+    return (
+      '<div class="sleeve-art" style="--art-tint:' + item.tint + '">' +
+        '<div class="sleeve-top">' +
+          '<span class="sleeve-catno">' + escapeHtml(item.catno) + '</span>' +
+          '<span class="sleeve-edition">' + escapeHtml(item.edition) + '</span>' +
+        '</div>' +
+        '<div class="sleeve-visual">' + motifSvg(item.motif, item.glow) + '</div>' +
+        '<div class="sleeve-foot">' +
+          '<div class="sleeve-title">' + escapeHtml(item.shortTitle) + '</div>' +
+          '<div class="sleeve-sub-row">' +
+            '<span>' + escapeHtml(item.subtitle) + '</span>' +
+            '<span class="sleeve-open-cue">OPEN ↗</span>' +
+          '</div>' +
+        '</div>' +
+      '</div>'
+    );
   }
 
   /* ==========================================================
-   * 2. 背景樱花飘落（原有功能，做了性能与清晰度优化）
+   * 3. 3D Cover Flow Continuous Spring Physics Engine
    * ========================================================== */
-  var sakuraApi = (function () {
-    var canvas = document.getElementById("sakura-canvas");
-    if (!canvas || !FX.sakura || reduceMotion) return { storm: function () {} };
-    var ctx = canvas.getContext("2d");
-    var petals = [];
-    var w = 0, h = 0;
-    var boostUntil = 0;
+  (function initCoverFlow() {
+    var stage = document.getElementById("cf-stage");
+    var track = document.getElementById("cf-track");
+    var glowEl = document.getElementById("cf-ambient-glow");
+    var prevBtn = document.getElementById("cf-prev");
+    var nextBtn = document.getElementById("cf-next");
+    var metaInner = document.getElementById("cf-meta-inner");
+    var metaKicker = document.getElementById("cf-meta-kicker");
+    var metaTitle = document.getElementById("cf-meta-title");
+    var metaDesc = document.getElementById("cf-meta-desc");
+    var metaTags = document.getElementById("cf-meta-tags");
+    var readBtn = document.getElementById("cf-read-btn");
+    var scrubber = document.getElementById("cf-scrubber");
+    if (!stage || !track) return;
 
-    function resize() {
-      w = window.innerWidth;
-      h = window.innerHeight;
-      canvas.width = w * DPR;
-      canvas.height = h * DPR;
-      canvas.style.width = w + "px";
-      canvas.style.height = h + "px";
-      ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-      seed();
+    var activeItems = GALLERY_ITEMS.slice();
+    var nodes = [];
+    var currentPos = 4;   // Continuous floating-point camera index
+    var targetPos = 4;    // Target index (float during drag, integer on snap)
+    var velocity = 0;
+    var activeIndex = -1;
+    var rafId = null;
+    var swapTimer = null;
+
+    var cardSize = 336;
+    var stageW = 1200;
+
+    function measure() {
+      var cs = getComputedStyle(document.documentElement);
+      var parsed = parseFloat(cs.getPropertyValue("--cf-size"));
+      cardSize = isFinite(parsed) && parsed > 100 ? parsed : 300;
+      stageW = stage.clientWidth || window.innerWidth;
     }
 
-    function Petal(init) { this.reset(init); }
-    Petal.prototype.reset = function (init) {
-      this.x = Math.random() * w;
-      this.y = init ? Math.random() * h : -30;
-      this.size = rand(8, 22);
-      this.speed = rand(0.5, 2);
-      this.wobble = rand(-1, 1);
-      this.opacity = rand(0.2, 0.8);
-      this.angle = Math.random() * Math.PI * 2;
-      this.spin = rand(-0.015, 0.015);
-      this.color = Math.random() > 0.25 ? "rgba(255,158,197,1)" : "rgba(255,200,225,1)";
-    };
-    Petal.prototype.update = function () {
-      this.y += this.speed;
-      this.x += Math.sin(this.angle) * 0.5 + this.wobble * 0.3;
-      this.angle += this.spin;
-      if (this.y > h + 40) this.reset(false);
-    };
+    function pad2(n) { return n < 10 ? "0" + n : String(n); }
 
-    function seed() {
-      // 根据视口宽度决定花瓣数量，resize 时重新计算（原来只在加载时算一次）
-      var target = Math.min(Math.floor(w / 22), 70);
-      if (Date.now() < boostUntil) target = Math.min(target * 4, 260);
-      while (petals.length < target) petals.push(new Petal(true));
-      if (petals.length > target) petals.length = target;
-    }
+    function createCoverNode(item, idx) {
+      var el = document.createElement("div");
+      el.className = "cf-item";
+      el.setAttribute("role", "button");
+      el.setAttribute("tabindex", "-1");
+      el.setAttribute("aria-label", item.title);
 
-    var queued = false;
-    var boosting = false;
-    function frame() {
-      queued = false;
-      if (hidden) return;                       // 标签页切走就停，回来再续
-      ctx.clearRect(0, 0, w, h);
-      for (var i = 0; i < petals.length; i++) {
-        petals[i].update();
-        drawSakura(ctx, petals[i].x, petals[i].y, petals[i].size / 2,
-                   petals[i].angle, petals[i].color, petals[i].opacity);
+      var sleeveHtml = buildSleeveMarkup(item);
+      var frontContent = sleeveHtml;
+      if (item.cover) {
+        frontContent =
+          '<img class="cf-cover-img" src="' + escapeHtml(item.cover) + '" alt="' + escapeHtml(item.title) + '" loading="eager">' +
+          '<div class="cf-fallback-wrap" style="display:none;width:100%;height:100%">' + sleeveHtml + '</div>';
       }
-      // 暴雨开始/结束时重新计算花瓣数量，结束后自动缩回正常密度
-      var nowBoost = Date.now() < boostUntil;
-      if (nowBoost !== boosting) { boosting = nowBoost; seed(); }
-      request();
-    }
-    function request() {
-      if (!queued) { queued = true; requestAnimationFrame(frame); }
-    }
 
-    var resizeTimer = null;
-    window.addEventListener("resize", function () {
-      clearTimeout(resizeTimer);
-      resizeTimer = setTimeout(function () { DPR = Math.min(window.devicePixelRatio || 1, 2); resize(); request(); }, 200);
-    });
-    document.addEventListener("visibilitychange", function () { if (!hidden) request(); });
+      el.innerHTML =
+        '<div class="cf-slab">' +
+          '<div class="cf-face-front">' +
+            frontContent +
+            '<div class="cf-sheen" aria-hidden="true"></div>' +
+            '<div class="cf-shade" aria-hidden="true"></div>' +
+          '</div>' +
+          '<div class="cf-face-back" aria-hidden="true"></div>' +
+          '<div class="cf-edge cf-edge-left" aria-hidden="true"><span class="cf-spine-tick"></span><span class="cf-spine-tick bottom"></span></div>' +
+          '<div class="cf-edge cf-edge-right" aria-hidden="true"><span class="cf-spine-tick"></span><span class="cf-spine-tick bottom"></span></div>' +
+          '<div class="cf-edge cf-edge-top" aria-hidden="true"></div>' +
+          '<div class="cf-edge cf-edge-bottom" aria-hidden="true"></div>' +
+          '<div class="cf-reflection" aria-hidden="true">' +
+            '<div class="cf-reflection-inner">' + sleeveHtml + '</div>' +
+          '</div>' +
+        '</div>';
 
-    resize();
-    request();
-
-    return {
-      /** 彩蛋用：短时间制造樱花暴雨 */
-      storm: function (ms) {
-        boostUntil = Date.now() + (ms || 4000);
-        seed();
-        request();
-      }
-    };
-  })();
-
-  /* ==========================================================
-   * 3. 点击特效层：爱心 + 樱花瓣 + 烟花粒子
-   *    爱心用 DOM + CSS 动画（GPU 合成，比 rAF 逐帧改样式省），
-   *    火花/花瓣用一个全屏 canvas 画。
-   * ========================================================== */
-  var fxCtx = null;
-  (function () {
-    if ((!FX.clickBurst && !FX.fireworks) || reduceMotion) return;
-
-    var canvas = document.createElement("canvas");
-    canvas.id = "fx-canvas";
-    canvas.setAttribute("aria-hidden", "true");
-    document.body.appendChild(canvas);
-    fxCtx = canvas.getContext("2d");
-
-    var w = 0, h = 0;
-    var parts = [];
-    var running = false;
-
-    function resize() {
-      w = window.innerWidth;
-      h = window.innerHeight;
-      canvas.width = w * DPR;
-      canvas.height = h * DPR;
-      canvas.style.width = w + "px";
-      canvas.style.height = h + "px";
-      fxCtx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    }
-    resize();
-    window.addEventListener("resize", resize);
-
-    function Spark(x, y, color, power) {
-      var a = Math.random() * Math.PI * 2;
-      var v = rand(1, 5) * power;
-      this.x = x; this.y = y;
-      this.vx = Math.cos(a) * v;
-      this.vy = Math.sin(a) * v - rand(0, 1.5);
-      this.life = 1;
-      this.decay = rand(0.012, 0.026);
-      this.r = rand(1.4, 3.4);
-      this.color = color;
-      this.kind = "spark";
-    }
-    function FlyPetal(x, y, color, power) {
-      var a = rand(-Math.PI * 0.9, -Math.PI * 0.1);
-      var v = rand(2, 6) * power;
-      this.x = x; this.y = y;
-      this.vx = Math.cos(a) * v;
-      this.vy = Math.sin(a) * v;
-      this.life = 1;
-      this.decay = rand(0.008, 0.016);
-      this.r = rand(4, 8);
-      this.angle = Math.random() * Math.PI * 2;
-      this.spin = rand(-0.14, 0.14);
-      this.color = color;
-      this.kind = "petal";
-    }
-
-    function step() {
-      if (hidden || parts.length === 0) { running = false; return; }
-      fxCtx.clearRect(0, 0, w, h);
-      for (var i = parts.length - 1; i >= 0; i--) {
-        var p = parts[i];
-        p.vy += 0.075;          // 重力
-        p.vx *= 0.985;          // 空气阻力
-        p.vy *= 0.985;
-        p.x += p.vx;
-        p.y += p.vy;
-        p.life -= p.decay;
-        if (p.life <= 0) { parts.splice(i, 1); continue; }
-        if (p.kind === "spark") {
-          fxCtx.save();
-          fxCtx.globalAlpha = Math.max(0, p.life);
-          fxCtx.shadowBlur = 8;
-          fxCtx.shadowColor = p.color;
-          fxCtx.fillStyle = p.color;
-          fxCtx.beginPath();
-          fxCtx.arc(p.x, p.y, p.r * p.life, 0, Math.PI * 2);
-          fxCtx.fill();
-          fxCtx.restore();
-        } else {
-          p.angle += p.spin;
-          drawSakura(fxCtx, p.x, p.y, p.r, p.angle, p.color, Math.max(0, p.life));
-        }
-      }
-      requestAnimationFrame(step);
-    }
-    function kick() {
-      if (!running) { running = true; requestAnimationFrame(step); }
-    }
-
-    /** 在 (x,y) 炸开一朵樱花烟花 */
-    function burst(x, y, power) {
-      var n = Math.round((isTouch ? 12 : 20) * power);
-      for (var i = 0; i < n; i++) parts.push(new Spark(x, y, pick(SAKURA_PALETTE), power));
-      var m = Math.round((isTouch ? 3 : 6) * power);
-      for (var j = 0; j < m; j++) parts.push(new FlyPetal(x, y, pick(SAKURA_PALETTE), power));
-      if (parts.length > 600) parts.splice(0, parts.length - 600);
-      kick();
-    }
-
-    /* ---------- DOM 爱心 / emoji ---------- */
-    var liveNodes = 0;
-    var MAX_NODES = 140;
-    var HEART_COLORS = ["#FF9EC5", "#FFB3D1", "#E8709A", "#FFC8E1", "#C870E8"];
-    var BURST_EMOJI = ["🌸", "✨", "🩷", "💮", "🌸"];
-
-    function spawnNode(cls, x, y, setup) {
-      if (liveNodes > MAX_NODES) return;
-      var el = document.createElement("span");
-      el.className = cls;
-      el.style.left = x + "px";
-      el.style.top = y + "px";
-      setup(el);
-      liveNodes++;
-      document.body.appendChild(el);
-      el.addEventListener("animationend", function () {
-        if (el.parentNode) el.parentNode.removeChild(el);
-        liveNodes--;
-      });
-    }
-
-    function clickFx(e) {
-      var x = e.clientX, y = e.clientY;
-      if (x == null || y == null) return;
-
-      if (FX.clickBurst) {
-        // 主爱心：直直往上飘
-        spawnNode("fx-heart", x, y, function (el) {
-          el.style.setProperty("--c", pick(HEART_COLORS));
-          el.style.setProperty("--dx", rand(-14, 14) + "px");
-          el.style.setProperty("--dy", rand(-70, -45) + "px");
-        });
-        // 四散的小爱心
-        var n = isTouch ? 3 : 5;
-        for (var i = 0; i < n; i++) {
-          (function () {
-            var ox = x + rand(-10, 10), oy = y + rand(-10, 10);
-            spawnNode("fx-heart", ox, oy, function (el) {
-              el.style.setProperty("--c", pick(HEART_COLORS));
-              el.style.setProperty("--dx", rand(-55, 55) + "px");
-              el.style.setProperty("--dy", rand(-95, -35) + "px");
-              el.style.width = el.style.height = "7px";
-              el.style.animationDuration = rand(700, 1050) + "ms";
-            });
-          })();
-        }
-        // 偶尔蹦出 emoji
-        if (Math.random() < 0.55) {
-          spawnNode("fx-emoji", x, y, function (el) {
-            el.textContent = pick(BURST_EMOJI);
-            el.style.setProperty("--dx", rand(-45, 45) + "px");
-            el.style.setProperty("--dy", rand(-110, -60) + "px");
-            el.style.setProperty("--rot", rand(-140, 140) + "deg");
-            el.style.fontSize = rand(13, 21) + "px";
+      if (item.cover) {
+        var img = el.querySelector(".cf-cover-img");
+        var fb = el.querySelector(".cf-fallback-wrap");
+        if (img && fb) {
+          img.addEventListener("error", function () {
+            img.style.display = "none";
+            fb.style.display = "block";
           });
         }
       }
 
-      if (FX.fireworks && fxCtx) burst(x, y, 1);
-    }
+      var shade = el.querySelector(".cf-shade");
+      var front = el.querySelector(".cf-face-front");
+      var refl = el.querySelector(".cf-reflection");
+      var edges = el.querySelectorAll(".cf-edge");
 
-    document.addEventListener("pointerdown", clickFx, { passive: true });
-
-    // 切走标签页时粒子循环会停；回来若还有残留粒子就续上
-    document.addEventListener("visibilitychange", function () {
-      if (!hidden && parts.length) kick();
-    });
-
-    // 暴露给彩蛋用
-    window.__sakuraBurst = function (x, y, power) {
-      if (fxCtx) burst(x, y, power || 2.2);
-    };
-  })();
-
-  /* ==========================================================
-   * 4. 自定义樱花鼠标指针
-   *    SVG 现场生成 + encodeURIComponent，不用下载 .cur 文件，
-   *    也避免了原文里那种外链 CDN 挂了就变默认箭头的问题。
-   * ========================================================== */
-  (function () {
-    if (!FX.cursor || isTouch) return;
-
-    function svg(petalFill, stroke, core, scale) {
-      var s = "";
-      for (var i = 0; i < 5; i++) {
-        s += "<ellipse cx='16' cy='" + (16 - 7.5 * scale) + "' rx='" + (4.3 * scale) +
-             "' ry='" + (6.2 * scale) + "' transform='rotate(" + (i * 72) + " 16 16)'/>";
-      }
-      return "<svg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'>" +
-             "<g fill='" + petalFill + "' stroke='" + stroke + "' stroke-width='1.1'>" + s + "</g>" +
-             "<circle cx='16' cy='16' r='" + (2.8 * scale) + "' fill='" + core + "'/></svg>";
-    }
-    function cur(markup) {
-      return "url(\"data:image/svg+xml," + encodeURIComponent(markup) + "\") 16 16";
-    }
-
-    var normal = cur(svg("#FFB3D1", "#E8709A", "#E8C170", 1));
-    var pointer = cur(svg("#FF9EC5", "#C94F7C", "#FFFFFF", 1.12));
-
-    var st = document.createElement("style");
-    st.textContent =
-      "body, body *:not(a):not(button):not(summary):not([role='button']):not(.code-copy):not(.theme-toggle):not(.to-top)" +
-      "{cursor:" + normal + ",auto}" +
-      "a, button, summary, [role='button'], .code-copy, .theme-toggle, .to-top, .blog-card" +
-      "{cursor:" + pointer + ",pointer}";
-    document.head.appendChild(st);
-  })();
-
-  /* ==========================================================
-   * 5. Hero 打字机（彩色滚动变换字体）
-   *    原文的 binft 是压缩过的一坨，这里重写成语雀能读懂的版本，
-   *    配色改成樱花→紫→天蓝渐变，和站点主题一致。
-   * ========================================================== */
-  (function () {
-    var host = document.getElementById("binft");
-    if (!host || !FX.typewriter) return;
-
-    var phrases = (host.getAttribute("data-phrases") || "").split("|");
-    if (phrases.length < 2) {
-      phrases = [
-        "源码级理解 + AI Agent 差异化",
-        "深度优先 · 不追广度追深度",
-        "Java 后端 · 江南大学 211",
-        "每 50 分钟起身，这不是可选项",
-        "青青陵上柏，磊磊涧中石",
-        "人生天地间，忽如远行客"
-      ];
-    }
-
-    if (reduceMotion) { host.textContent = phrases[0]; return; }
-
-    var TAIL_COLORS = [
-      "rgb(255,158,197)", "rgb(232,112,154)", "rgb(200,112,232)",
-      "rgb(155,109,255)", "rgb(168,216,234)", "rgb(232,193,112)",
-      "rgb(255,200,225)", "rgb(109,213,216)"
-    ];
-    var TAIL = 5;
-    var TYPE_MS = 78, DEL_MS = 34, HOLD_MS = 1900, GAP_MS = 340;
-    var idx = 0, pos = 0, deleting = false, timer = null;
-
-    function tail(n) {
-      var frag = document.createDocumentFragment();
-      for (var i = 0; i < n; i++) {
-        var s = document.createElement("span");
-        s.className = "binft-tail";
-        s.textContent = String.fromCharCode(33 + Math.floor(Math.random() * 94));
-        s.style.color = pick(TAIL_COLORS);
-        frag.appendChild(s);
-      }
-      return frag;
-    }
-
-    function frame() {
-      var full = phrases[idx];
-      host.textContent = full.slice(0, pos);
-      var n = deleting ? Math.min(TAIL, pos) : Math.min(TAIL, full.length - pos + 2);
-      if (n > 0) host.appendChild(tail(n));
-
-      var delay;
-      if (!deleting) {
-        if (pos < full.length) { pos++; delay = TYPE_MS + Math.random() * 55; }
-        else { deleting = true; delay = HOLD_MS; }
-      } else {
-        if (pos > 0) { pos--; delay = DEL_MS; }
-        else { deleting = false; idx = (idx + 1) % phrases.length; delay = GAP_MS; }
-      }
-      timer = setTimeout(frame, delay);
-    }
-
-    // 标签页切走时停表，回来再续，避免后台空转
-    document.addEventListener("visibilitychange", function () {
-      if (hidden) { clearTimeout(timer); timer = null; }
-      else if (!timer) frame();
-    });
-
-    frame();
-  })();
-
-  /* ==========================================================
-   * 6. 浏览器标题恶搞 + favicon 切换
-   * ========================================================== */
-  var FAVICON_SAKURA = "data:image/svg+xml," + encodeURIComponent(
-    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌸</text></svg>");
-  var FAVICON_WILT = "data:image/svg+xml," + encodeURIComponent(
-    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🥀</text></svg>");
-
-  (function () {
-    if (!FX.funnyTitle) return;
-    var link = document.querySelector('link[rel~="icon"]');
-    var originTitle = document.title;
-    var restoreTimer = null;
-
-    function setFavicon(href) { if (link) link.setAttribute("href", href); }
-
-    document.addEventListener("visibilitychange", function () {
-      if (hidden) {
-        clearTimeout(restoreTimer);
-        setFavicon(FAVICON_WILT);
-        document.title = "🥀 樱花都谢了…你去哪了";
-      } else {
-        setFavicon(FAVICON_SAKURA);
-        document.title = "🌸 欢迎回来！ " + originTitle;
-        clearTimeout(restoreTimer);
-        restoreTimer = setTimeout(function () { document.title = originTitle; }, 2500);
-      }
-    });
-  })();
-
-  /* ==========================================================
-   * 7. 回到顶部 + 阅读进度环 + 文章页顶部进度条
-   * ========================================================== */
-  (function () {
-    if (!FX.backToTop && !FX.readingBar) return;
-
-    var btn = null, ring = null, bar = null;
-    var R = 23, CIRC = 2 * Math.PI * R;
-    var isPost = !!document.querySelector(".post-content");
-
-    if (FX.backToTop) {
-      btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "to-top";
-      btn.id = "toTop";
-      btn.title = "回到顶部";
-      btn.setAttribute("aria-label", "回到顶部");
-      btn.innerHTML =
-        '<svg viewBox="0 0 52 52" aria-hidden="true">' +
-          '<defs><linearGradient id="toTopGrad" x1="0" y1="0" x2="1" y2="1">' +
-            '<stop offset="0%" style="stop-color:var(--sakura)"/>' +
-            '<stop offset="100%" style="stop-color:var(--violet)"/>' +
-          '</linearGradient></defs>' +
-          '<circle class="ring-bg" cx="26" cy="26" r="' + R + '"/>' +
-          '<circle class="ring-fg" cx="26" cy="26" r="' + R + '"/>' +
-        '</svg>' +
-        '<span class="to-top-icon" aria-hidden="true">🌸</span>';
-      document.body.appendChild(btn);
-      ring = btn.querySelector(".ring-fg");
-      ring.style.strokeDasharray = CIRC;
-      ring.style.strokeDashoffset = CIRC;
-      btn.addEventListener("click", function () {
-        window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
-      });
-    }
-
-    if (FX.readingBar && isPost) {
-      bar = document.createElement("div");
-      bar.id = "read-bar";
-      bar.setAttribute("aria-hidden", "true");
-      bar.innerHTML = "<i></i>";
-      document.body.appendChild(bar);
-      bar = bar.firstChild;
-    }
-
-    var ticking = false;
-    function update() {
-      ticking = false;
-      var doc = document.documentElement;
-      var max = doc.scrollHeight - window.innerHeight;
-      var p = max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)) : 0;
-      if (ring) ring.style.strokeDashoffset = CIRC * (1 - p);
-      if (bar) bar.style.width = (p * 100).toFixed(2) + "%";
-      if (btn) {
-        if (window.scrollY > 500) btn.classList.add("show");
-        else btn.classList.remove("show");
-      }
-    }
-    function onScroll() {
-      if (!ticking) { ticking = true; requestAnimationFrame(update); }
-    }
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    update();
-  })();
-
-  /* ==========================================================
-   * 8. 代码块一键复制（文章页）
-   * ========================================================== */
-  (function () {
-    if (!FX.codeCopy) return;
-    var blocks = document.querySelectorAll(".post-content pre");
-    if (!blocks.length) return;
-
-    Array.prototype.forEach.call(blocks, function (pre) {
-      if (pre.parentNode.classList.contains("code-wrap")) return;
-      var wrap = document.createElement("div");
-      wrap.className = "code-wrap";
-      pre.parentNode.insertBefore(wrap, pre);
-      wrap.appendChild(pre);
-
-      var btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "code-copy";
-      btn.textContent = "复制";
-      btn.addEventListener("click", function () {
-        var text = pre.innerText;
-        function done(ok) {
-          btn.textContent = ok ? "已复制 🌸" : "复制失败";
-          btn.classList.add("done");
-          setTimeout(function () {
-            btn.textContent = "复制";
-            btn.classList.remove("done");
-          }, 1800);
+      el.addEventListener("click", function (e) {
+        if (wasDrag) {
+          e.preventDefault();
+          return;
         }
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(text).then(function () { done(true); },
-                                                  function () { done(false); });
+        var nearest = clampIndex(Math.round(targetPos));
+        if (idx === nearest) {
+          window.location.href = item.url;
         } else {
-          // http 环境或老浏览器的兜底方案
-          var ta = document.createElement("textarea");
-          ta.value = text;
-          ta.style.position = "fixed";
-          ta.style.opacity = "0";
-          document.body.appendChild(ta);
-          ta.select();
-          var ok = false;
-          try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
-          document.body.removeChild(ta);
-          done(ok);
+          goTo(idx);
         }
       });
-      wrap.appendChild(btn);
-    });
-  })();
 
-  /* ==========================================================
-   * 9. 卡片 3D 倾斜跟随鼠标
-   * ========================================================== */
-  (function () {
-    if (!FX.tilt || isTouch || reduceMotion) return;
-    var cards = document.querySelectorAll(".skill-card, .data-card, .flow-item, .blog-card, .hero-stat");
-    if (!cards.length) return;
-    var MAX = 7;
-
-    Array.prototype.forEach.call(cards, function (el) {
-      el.addEventListener("mousemove", function (e) {
-        var r = el.getBoundingClientRect();
-        if (!r.width || !r.height) return;
-        var px = (e.clientX - r.left) / r.width - 0.5;
-        var py = (e.clientY - r.top) / r.height - 0.5;
-        el.classList.add("tilt-on");
-        el.style.transform =
-          "perspective(760px) translateY(-4px) scale(1.02) " +
-          "rotateX(" + (-py * MAX).toFixed(2) + "deg) " +
-          "rotateY(" + (px * MAX).toFixed(2) + "deg)";
-      });
-      el.addEventListener("mouseleave", function () {
-        el.classList.remove("tilt-on");
-        el.style.transform = "";
-      });
-    });
-  })();
-
-  /* ==========================================================
-   * 10. 滚动进入视口时淡入（原有功能）
-   * ========================================================== */
-  (function () {
-    var targets = document.querySelectorAll(".animate-in");
-    if (!targets.length) return;
-
-    if (reduceMotion || !("IntersectionObserver" in window)) {
-      Array.prototype.forEach.call(targets, function (el) { el.classList.add("visible"); });
-      return;
+      return {
+        el: el,
+        item: item,
+        index: idx,
+        shade: shade,
+        front: front,
+        refl: refl,
+        edges: edges
+      };
     }
 
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add("visible");
-          io.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.08, rootMargin: "0px 0px -40px 0px" });
+    function clampIndex(i) {
+      if (activeItems.length === 0) return 0;
+      return Math.max(0, Math.min(activeItems.length - 1, i));
+    }
 
-    Array.prototype.forEach.call(targets, function (el) { io.observe(el); });
-
-    // 首屏元素立刻显示，不要等滚动
-    setTimeout(function () {
-      Array.prototype.forEach.call(targets, function (el) {
-        if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add("visible");
-      });
-    }, 120);
-  })();
-
-  /* ==========================================================
-   * 11. 锚点平滑滚动（原有功能）
-   *     CSS 里已加 scroll-padding-top，这里负责兼容旧行为
-   * ========================================================== */
-  (function () {
-    var links = document.querySelectorAll('a[href^="#"]');
-    Array.prototype.forEach.call(links, function (a) {
-      a.addEventListener("click", function (e) {
-        var href = a.getAttribute("href");
-        if (!href || href === "#") return;
-        var target = document.querySelector(href);
-        if (!target) return;
-        e.preventDefault();
-        target.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
-        // 用 file:// 直接打开页面时 replaceState 会抛 SecurityError，包一层
-        try { if (history.replaceState) history.replaceState(null, "", href); } catch (err) { /* 忽略 */ }
-      });
-    });
-  })();
-
-  /* ==========================================================
-   * 12. 导航高亮（原有功能，改成 rAF 节流 + 只在变化时写样式）
-   * ========================================================== */
-  (function () {
-    var sections = document.querySelectorAll("section[id]");
-    var navLinks = document.querySelectorAll(".nav-links a");
-    if (!sections.length || !navLinks.length) return;
-
-    var current = null, ticking = false;
-
-    function paint(id) {
-      if (id === current) return;
-      current = id;
-      Array.prototype.forEach.call(navLinks, function (link) {
-        var on = link.getAttribute("href") === "#" + id;
-        link.style.color = on ? "var(--sakura-dark)" : "";
-        link.style.borderColor = on ? "var(--sakura)" : "transparent";
-        link.style.background = on ? "rgba(255,158,197,0.08)" : "none";
+    function buildScrubber() {
+      if (!scrubber) return;
+      scrubber.innerHTML = "";
+      activeItems.forEach(function (item, idx) {
+        var dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "cf-dot";
+        dot.setAttribute("aria-label", "跳转到第 " + (idx + 1) + " 篇：" + item.shortTitle);
+        dot.addEventListener("click", function () { goTo(idx); });
+        scrubber.appendChild(dot);
       });
     }
 
-    function update() {
-      ticking = false;
-      var y = window.scrollY + 110;
-      var found = null;
-      Array.prototype.forEach.call(sections, function (sec) {
-        if (sec.offsetTop <= y && sec.offsetTop + sec.offsetHeight > y) found = sec.id;
-      });
-      paint(found);
-    }
+    function syncMeta(idx, immediate) {
+      if (idx === activeIndex || !activeItems[idx]) return;
+      activeIndex = idx;
+      var item = activeItems[idx];
 
-    window.addEventListener("scroll", function () {
-      if (!ticking) { ticking = true; requestAnimationFrame(update); }
-    }, { passive: true });
-    update();
-  })();
-
-  /* ==========================================================
-   * 13. 技能进度条入场动画（原有功能）
-   * ========================================================== */
-  (function () {
-    var cards = document.querySelectorAll(".card");
-    if (!("IntersectionObserver" in window)) return;
-
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        var fills = entry.target.querySelectorAll(".progress-fill");
-        Array.prototype.forEach.call(fills, function (fill) {
-          var target = fill.style.width;
-          fill.style.width = "0%";
-          setTimeout(function () { fill.style.width = target; }, 180);
-        });
-        io.unobserve(entry.target);
-      });
-    }, { threshold: 0.2 });
-
-    Array.prototype.forEach.call(cards, function (card) {
-      if (card.querySelector(".progress-fill")) io.observe(card);
-    });
-  })();
-
-  /* ==========================================================
-   * 14. 彩蛋：键盘敲下 sakura → 樱花暴雨 + 全屏烟花
-   * ========================================================== */
-  (function () {
-    if (!FX.easterEgg || reduceMotion) return;
-    var buf = "";
-    document.addEventListener("keydown", function (e) {
-      var t = e.target;
-      if (t && (/^(input|textarea|select)$/i.test(t.tagName) || t.isContentEditable)) return;
-      if (!e.key || e.key.length !== 1) return;
-      buf = (buf + e.key.toLowerCase()).slice(-6);
-      if (buf !== "sakura") return;
-      buf = "";
-
-      sakuraApi.storm(5000);
-
-      if (window.__sakuraBurst) {
-        var w = window.innerWidth, h = window.innerHeight;
-        var shots = 0;
-        var iv = setInterval(function () {
-          window.__sakuraBurst(rand(w * 0.1, w * 0.9), rand(h * 0.15, h * 0.7), rand(1.6, 2.8));
-          if (++shots > 14) clearInterval(iv);
-        }, 260);
+      if (glowEl) {
+        glowEl.style.setProperty("--cf-glow", item.glow);
       }
 
-      var tip = document.createElement("div");
-      tip.textContent = "🌸 樱花暴雨！";
-      // 用 CSS 的 translate 属性做居中，这样动画里的 transform 不会把它顶跑
-      tip.setAttribute("style",
-        "position:fixed;left:50%;top:38%;translate:-50% -50%;z-index:10000;" +
-        "font-size:2em;font-weight:800;color:var(--sakura-dark);pointer-events:none;" +
-        "text-shadow:0 2px 16px rgba(255,158,197,.6);white-space:nowrap;" +
-        "animation:fxEmojiFly 1.6s ease-out forwards");
-      tip.style.setProperty("--dx", "0px");
-      tip.style.setProperty("--dy", "-60px");
-      tip.style.setProperty("--rot", "0deg");
-      document.body.appendChild(tip);
-      setTimeout(function () { if (tip.parentNode) tip.parentNode.removeChild(tip); }, 1700);
-    });
-  })();
+      if (prevBtn) prevBtn.disabled = idx <= 0;
+      if (nextBtn) nextBtn.disabled = idx >= activeItems.length - 1;
 
-  /* ==========================================================
-   * 15. 看板娘（live2d）—— 默认关闭
-   *
-   * 原文那套是 Hexo 插件（hexo-helper-live2d），本站不是 Hexo，装不了。
-   * 想用得走 CDN 版 live2d-widget，代价是：
-   *   · 引入外部依赖，违背本站「零依赖」原则
-   *   · jsdelivr 在国内时通时不通，挂了就是控制台报错
-   *   · 模型 JSON + 贴图约 500KB~2MB，首屏变慢
-   *   · 它自带的对话框/工具按钮样式会和樱花主题打架
-   * 想开就把上面 FX.waifu 改成 true，下面的 CDN 地址可自行替换。
-   * ========================================================== */
-  (function () {
-    if (!FX.waifu) return;
-    window.L2Dwidget = undefined;
-    var s = document.createElement("script");
-    s.src = "https://cdn.jsdelivr.net/npm/live2d-widget@3.1.4/lib/L2Dwidget.min.js";
-    s.async = true;
-    s.onload = function () {
-      if (!window.L2Dwidget) return;
-      window.L2Dwidget.init({
-        pluginRootPath: "lib/",
-        pluginJsPath: "lib/",
-        pluginModelPath: "assets/",
-        tagMode: false,
-        debug: false,
-        model: { jsonPath: "https://cdn.jsdelivr.net/npm/live2d-widget-model-haruto@1.0.5/assets/haruto.model.json" },
-        display: { position: "right", width: 150, height: 300, hOffset: 0, vOffset: -20 },
-        mobile: { show: false },
-        log: false,
-        dialog: { enable: false }
-      });
-    };
-    s.onerror = function () {
-      console.warn("🌸 看板娘加载失败（CDN 不可达），已跳过，不影响其他功能。");
-    };
-    document.head.appendChild(s);
-  })();
+      if (scrubber) {
+        var dots = scrubber.querySelectorAll(".cf-dot");
+        dots.forEach(function (d, i) {
+          d.classList.toggle("is-active", i === idx);
+        });
+      }
 
-  /* ==========================================================
-   * 评论区 / 留言板（giscus）—— 全站 https 页面都挂，/book/ 除外
-   *    每页按 pathname 对应一条独立 Discussion：文章页=评论区，首页=留言板。
-   *    主题跟站点暗色模式联动。
-   * ========================================================== */
-  function giscusTheme() {
-    // 自定义樱花配色主题（仓库根目录两个 CSS）；比 giscus 自带 light/dark 更贴本站
-    return "https://shinchan-m.github.io/giscus-" + (isDarkNow() ? "dark" : "light") + ".css";
-  }
-  (function initGiscus() {
-    if (!FX.comments) return;
-    if (!/^https?:$/.test(location.protocol)) return;      // file:// 本地预览不加载
-    if (/\/book\//.test(location.pathname)) return;        // 3D 书店是全屏沉浸场景，不挂评论
-    if (!GISCUS.repoId || !GISCUS.categoryId) {
-      console.info("🌸 评论区未启用：app.js 顶部 GISCUS.repoId / categoryId 还是空的（填好即亮）。");
-      return;
-    }
-
-    // 文章页 = 评论区；其余页面（首页等）= 全站留言板。每页按 pathname 对应独立 discussion。
-    var isPost = !!document.querySelector(".post-content");
-    var box = document.createElement("section");
-    box.className = "comments card";   // 注意：不能带 animate-in——淡入观察器只登记加载时已存在的元素，后插的会永远 opacity:0
-    if (!isPost) box.classList.add("comments-wide");  // 首页等宽卡片页跟其它卡片同宽，文章页保持 800px 正文宽
-    box.id = "comments";
-    box.innerHTML =
-      '<h2><span class="icon">' + (isPost ? "💬" : "📮") + "</span> " + (isPost ? "评论区" : "留言板") + "</h2>" +
-      '<p class="comments-hint">' + (isPost
-        ? "用 GitHub 账号登录后就能留言；讨论按文章一一对应，存放在本仓库的 Discussions 里。"
-        : "全站留言板：聊什么都行。用 GitHub 账号登录后即可留言，讨论存放在本仓库的 Discussions 里。") + "</p>" +
-      '<div class="giscus-box"></div>';
-    var footer = document.querySelector("footer");
-    if (footer) footer.parentNode.insertBefore(box, footer);
-    else document.body.appendChild(box);
-
-    var s = document.createElement("script");
-    s.src = "https://giscus.app/client.js";
-    s.async = true;
-    s.crossOrigin = "anonymous";
-    s.setAttribute("data-repo", GISCUS.repo);
-    s.setAttribute("data-repo-id", GISCUS.repoId);
-    s.setAttribute("data-category", GISCUS.category);
-    s.setAttribute("data-category-id", GISCUS.categoryId);
-    s.setAttribute("data-mapping", "pathname");   // 一篇文章 = 一条 discussion
-    s.setAttribute("data-strict", "0");
-    s.setAttribute("data-reactions-enabled", "1");
-    s.setAttribute("data-emit-metadata", "0");
-    s.setAttribute("data-input-position", "top");
-    s.setAttribute("data-theme", giscusTheme());
-    s.setAttribute("data-lang", "zh-CN");
-    s.setAttribute("data-loading", "lazy");
-    box.querySelector(".giscus-box").appendChild(s);
-
-    // 站点切主题时，通知 giscus iframe 跟着换（MutationObserver，和切换逻辑零耦合）
-    if (window.MutationObserver) {
-      new MutationObserver(function () {
-        var frame = box.querySelector("iframe.giscus-frame") || box.querySelector("iframe");
-        if (frame && frame.contentWindow) {
-          frame.contentWindow.postMessage(
-            { giscus: { setConfig: { theme: giscusTheme() } } },
-            "https://giscus.app"
-          );
+      function applyText() {
+        if (metaKicker) {
+          metaKicker.textContent =
+            pad2(idx + 1) + " / " + pad2(activeItems.length) +
+            " · " + item.date + " · " + item.category;
         }
-      }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+        if (metaTitle) metaTitle.textContent = item.title;
+        if (metaDesc) metaDesc.textContent = item.summary;
+        if (readBtn) {
+          readBtn.textContent = item.cta;
+          readBtn.setAttribute("href", item.url);
+        }
+        if (metaTags) {
+          metaTags.innerHTML = item.tags.map(function (t) {
+            return '<span class="cf-tag">' + escapeHtml(t) + '</span>';
+          }).join("");
+        }
+      }
+
+      if (immediate || reduceMotion || !metaInner) {
+        applyText();
+        return;
+      }
+
+      clearTimeout(swapTimer);
+      metaInner.classList.add("is-swapping");
+      swapTimer = setTimeout(function () {
+        applyText();
+        metaInner.classList.remove("is-swapping");
+      }, 135);
+    }
+
+    function renderFrame(pos) {
+      var narrow = stageW < 640;
+      var centerGap = cardSize * (narrow ? 0.56 : 0.72);
+      var stackStep = cardSize * (narrow ? 0.19 : 0.27);
+      var maxAngle = narrow ? 42 : 46;
+      var activeZ = narrow ? 38 : 68;
+      var nearest = clampIndex(Math.round(pos));
+
+      for (var i = 0; i < nodes.length; i++) {
+        var n = nodes[i];
+        var d = i - pos;
+        var absD = Math.abs(d);
+        var sign = d === 0 ? 0 : (d > 0 ? 1 : -1);
+
+        if (absD > 4.6) {
+          n.el.style.visibility = "hidden";
+          n.el.style.pointerEvents = "none";
+          continue;
+        }
+
+        n.el.style.visibility = "visible";
+        n.el.style.pointerEvents = "auto";
+
+        var step1 = Math.min(absD, 1);
+        var stepRest = Math.max(absD - 1, 0);
+
+        var x = sign * (step1 * centerGap + stepRest * stackStep);
+        var rotY = -sign * (step1 * maxAngle + Math.min(stepRest, 3.2) * 2.6);
+        var z = activeZ - step1 * 158 - stepRest * 54;
+        var scale = 1.07 - step1 * 0.21 - Math.min(stepRest, 4) * 0.052;
+        var shadeAlpha = Math.min(0.56, step1 * 0.26 + stepRest * 0.12);
+        var zIdx = Math.round(100 - absD * 12);
+
+        n.el.style.transform =
+          "translate3d(" + x.toFixed(2) + "px, 0px, " + z.toFixed(2) + "px) " +
+          "rotateY(" + rotY.toFixed(2) + "deg) " +
+          "scale(" + scale.toFixed(4) + ")";
+        n.el.style.zIndex = String(zIdx);
+        n.el.classList.toggle("is-active", i === nearest && absD < 0.35);
+
+        if (n.shade) {
+          n.shade.style.opacity = shadeAlpha.toFixed(3);
+        }
+
+        var edgeFade = absD > 4.15 ? Math.max(0, 1 - (absD - 4.15) / 0.55) : 1;
+        if (n.front) n.front.style.opacity = edgeFade.toFixed(3);
+        if (n.refl) n.refl.style.opacity = (edgeFade * (currentTheme() === "light" ? 0.20 : 0.36)).toFixed(3);
+        for (var e = 0; e < n.edges.length; e++) {
+          n.edges[e].style.opacity = edgeFade.toFixed(3);
+        }
+      }
+
+      syncMeta(nearest, false);
+    }
+
+    function tick() {
+      rafId = null;
+      if (isDragging) {
+        currentPos += (targetPos - currentPos) * 0.38;
+        renderFrame(currentPos);
+        if (Math.abs(targetPos - currentPos) > 0.0008) {
+          rafId = requestAnimationFrame(tick);
+        }
+        return;
+      }
+
+      var force = (targetPos - currentPos) * 0.135;
+      velocity = (velocity + force) * 0.76;
+      currentPos += velocity;
+
+      if (Math.abs(targetPos - currentPos) < 0.0006 && Math.abs(velocity) < 0.0006) {
+        currentPos = targetPos;
+        velocity = 0;
+        renderFrame(currentPos);
+        return;
+      }
+
+      renderFrame(currentPos);
+      rafId = requestAnimationFrame(tick);
+    }
+
+    function ensureLoop() {
+      if (!rafId) rafId = requestAnimationFrame(tick);
+    }
+
+    function goTo(idx) {
+      targetPos = clampIndex(idx);
+      if (reduceMotion) {
+        currentPos = targetPos;
+        velocity = 0;
+        renderFrame(currentPos);
+      } else {
+        ensureLoop();
+      }
+    }
+
+    function mountDeck(items, startIdx) {
+      activeItems = items.slice();
+      track.innerHTML = "";
+      nodes = activeItems.map(function (item, idx) {
+        var n = createCoverNode(item, idx);
+        track.appendChild(n.el);
+        return n;
+      });
+      buildScrubber();
+      var initIdx = startIdx != null ? clampIndex(startIdx) : Math.floor(activeItems.length / 2);
+      currentPos = initIdx;
+      targetPos = initIdx;
+      velocity = 0;
+      activeIndex = -1;
+      renderFrame(currentPos);
+      syncMeta(initIdx, true);
+    }
+
+    /* ---- Pointer Drag (Mouse + Touch with vertical-scroll yield) ---- */
+    var isDragging = false;
+    var pointerId = null;
+    var dragStartX = 0;
+    var dragStartY = 0;
+    var dragStartPos = 0;
+    var lastX = 0;
+    var lastTime = 0;
+    var dragVelX = 0;
+    var wasDrag = false;
+    var gestureLock = null; // null | "x" | "y"
+
+    function startDrag(clientX, clientY) {
+      isDragging = true;
+      gestureLock = null;
+      wasDrag = false;
+      dragStartX = clientX;
+      dragStartY = clientY;
+      dragStartPos = currentPos;
+      lastX = clientX;
+      lastTime = performance.now();
+      dragVelX = 0;
+      velocity = 0;
+    }
+
+    function moveDrag(clientX, clientY) {
+      if (!isDragging) return false;
+      var dx = clientX - dragStartX;
+      var dy = clientY - dragStartY;
+
+      if (!gestureLock) {
+        if (Math.abs(dx) < 5 && Math.abs(dy) < 5) return false;
+        gestureLock = Math.abs(dx) >= Math.abs(dy) ? "x" : "y";
+        if (gestureLock === "x") stage.classList.add("is-dragging");
+      }
+      if (gestureLock === "y") return false;
+
+      if (Math.abs(dx) > 7) wasDrag = true;
+
+      var now = performance.now();
+      var dt = Math.max(8, now - lastTime);
+      dragVelX = (clientX - lastX) / dt;
+      lastX = clientX;
+      lastTime = now;
+
+      var dragScale = Math.max(150, cardSize * 0.68);
+      var raw = dragStartPos - dx / dragScale;
+      var maxIdx = Math.max(0, activeItems.length - 1);
+      // Rubber-band edge resistance beyond 0 or maxIdx
+      if (raw < 0) raw = raw * 0.28;
+      else if (raw > maxIdx) raw = maxIdx + (raw - maxIdx) * 0.28;
+
+      targetPos = raw;
+      ensureLoop();
+      return true;
+    }
+
+    function endDrag() {
+      if (!isDragging) return;
+      isDragging = false;
+      stage.classList.remove("is-dragging");
+      if (gestureLock === "x") {
+        // Momentum flick projection + snap to nearest cover
+        var flick = -dragVelX * 0.62;
+        var projected = targetPos + Math.max(-1.6, Math.min(1.6, flick));
+        targetPos = clampIndex(Math.round(projected));
+        ensureLoop();
+        setTimeout(function () { wasDrag = false; }, 60);
+      } else {
+        wasDrag = false;
+      }
+      gestureLock = null;
+    }
+
+    stage.addEventListener("pointerdown", function (e) {
+      if (e.button !== 0 && e.pointerType === "mouse") return;
+      pointerId = e.pointerId;
+      startDrag(e.clientX, e.clientY);
+    });
+
+    window.addEventListener("pointermove", function (e) {
+      if (!isDragging || (pointerId !== null && e.pointerId !== pointerId)) return;
+      var consumed = moveDrag(e.clientX, e.clientY);
+      if (consumed && e.cancelable) e.preventDefault();
+    }, { passive: false });
+
+    window.addEventListener("pointerup", function (e) {
+      if (pointerId !== null && e.pointerId !== pointerId) return;
+      pointerId = null;
+      endDrag();
+    });
+    window.addEventListener("pointercancel", function () {
+      pointerId = null;
+      endDrag();
+    });
+
+    /* ---- Horizontal Trackpad & Shift+Wheel Control ---- */
+    var wheelSnapTimer = null;
+    stage.addEventListener("wheel", function (e) {
+      var horizontal = Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 2;
+      var shifted = e.shiftKey && Math.abs(e.deltaY) > 2;
+      if (!horizontal && !shifted) return;
+
+      e.preventDefault();
+      var delta = horizontal ? e.deltaX : e.deltaY;
+      var maxIdx = Math.max(0, activeItems.length - 1);
+      targetPos = Math.max(-0.25, Math.min(maxIdx + 0.25, targetPos + delta / 260));
+      ensureLoop();
+
+      clearTimeout(wheelSnapTimer);
+      wheelSnapTimer = setTimeout(function () {
+        targetPos = clampIndex(Math.round(targetPos));
+        ensureLoop();
+      }, 130);
+    }, { passive: false });
+
+    /* ---- Keyboard & Arrow Controls ---- */
+    if (prevBtn) prevBtn.addEventListener("click", function () { goTo(Math.round(targetPos) - 1); });
+    if (nextBtn) nextBtn.addEventListener("click", function () { goTo(Math.round(targetPos) + 1); });
+
+    document.addEventListener("keydown", function (e) {
+      var tag = (e.target && e.target.tagName) || "";
+      if (tag === "INPUT" || tag === "TEXTAREA" || (e.target && e.target.isContentEditable)) return;
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        goTo(Math.round(targetPos) - 1);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        goTo(Math.round(targetPos) + 1);
+      } else if (e.key === "Enter" && document.activeElement === stage) {
+        var cur = activeItems[clampIndex(Math.round(targetPos))];
+        if (cur) window.location.href = cur.url;
+      }
+    });
+
+    /* ---- Category Filters ---- */
+    var filterBtns = document.querySelectorAll(".cf-filter-btn[data-filter]");
+    filterBtns.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var cat = btn.getAttribute("data-filter");
+        filterBtns.forEach(function (b) {
+          var on = b === btn;
+          b.classList.toggle("is-active", on);
+          b.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        var subset = cat === "all"
+          ? GALLERY_ITEMS
+          : GALLERY_ITEMS.filter(function (it) { return it.cats.indexOf(cat) >= 0; });
+        mountDeck(subset, Math.floor(subset.length / 2));
+      });
+    });
+
+    /* ---- Resize & Theme Reflection Sync ---- */
+    var resizeTimer = null;
+    window.addEventListener("resize", function () {
+      clearTimeout(resizeTimer);
+      resizeTimer = setTimeout(function () {
+        measure();
+        renderFrame(currentPos);
+      }, 120);
+    });
+
+    document.querySelectorAll("[data-theme-toggle]").forEach(function (btn) {
+      btn.addEventListener("click", function () { renderFrame(currentPos); });
+    });
+
+    measure();
+    mountDeck(GALLERY_ITEMS, 4); // Start centered on NO.05 HashMap for symmetrical 4+1+4 wings
+  })();
+
+  /* ==========================================================
+   * 4. Monospace Spec Log Typewriter (#binft)
+   * ========================================================== */
+  (function initTypewriter() {
+    var el = document.getElementById("binft");
+    if (!el) return;
+    var phrases = (el.getAttribute("data-phrases") || "").split("|").filter(Boolean);
+    if (!phrases.length || reduceMotion) return;
+
+    var pIdx = 0;
+    var cIdx = 0;
+    var deleting = false;
+
+    function step() {
+      if (document.hidden) {
+        setTimeout(step, 500);
+        return;
+      }
+      var full = phrases[pIdx];
+      if (!deleting) {
+        cIdx++;
+        el.textContent = full.slice(0, cIdx);
+        if (cIdx >= full.length) {
+          deleting = true;
+          setTimeout(step, 2600);
+          return;
+        }
+        setTimeout(step, 62);
+      } else {
+        cIdx--;
+        el.textContent = full.slice(0, cIdx);
+        if (cIdx <= 0) {
+          deleting = false;
+          pIdx = (pIdx + 1) % phrases.length;
+          setTimeout(step, 420);
+          return;
+        }
+        setTimeout(step, 32);
+      }
+    }
+    el.textContent = "";
+    setTimeout(step, 500);
+  })();
+
+  /* ==========================================================
+   * 5. Scroll Reveal, Skill Gauge Fill & Navbar Scroll-Spy
+   * ========================================================== */
+  (function initRevealAndSpy() {
+    var items = document.querySelectorAll(".reveal");
+    if (items.length) {
+      if (reduceMotion || !("IntersectionObserver" in window)) {
+        items.forEach(function (el) { el.classList.add("is-in"); });
+      } else {
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-in");
+              io.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.08, rootMargin: "0px 0px -30px 0px" });
+        items.forEach(function (el) { io.observe(el); });
+      }
+    }
+
+    // Skill precision bar fill animation when #skills enters viewport
+    var skillSection = document.getElementById("skills");
+    if (skillSection && !reduceMotion && "IntersectionObserver" in window) {
+      var bars = skillSection.querySelectorAll(".progress-fill[data-width]");
+      bars.forEach(function (b) { b.style.width = "0%"; });
+      var sio = new IntersectionObserver(function (entries) {
+        if (entries[0].isIntersecting) {
+          bars.forEach(function (b) {
+            b.style.width = b.getAttribute("data-width") || "0%";
+          });
+          sio.disconnect();
+        }
+      }, { threshold: 0.15 });
+      sio.observe(skillSection);
+    }
+
+    // Navbar scroll-spy for homepage section anchors
+    var navLinks = Array.from(document.querySelectorAll('.nav-links a[href^="#"]'));
+    if (navLinks.length) {
+      var targets = navLinks.map(function (a) {
+        var id = a.getAttribute("href").slice(1);
+        return { link: a, el: document.getElementById(id), id: id };
+      }).filter(function (t) { return !!t.el; });
+
+      function updateSpy() {
+        var y = window.scrollY + 140;
+        var current = targets[0];
+        for (var i = 0; i < targets.length; i++) {
+          if (targets[i].el.offsetTop <= y) current = targets[i];
+        }
+        targets.forEach(function (t) {
+          t.link.classList.toggle("is-active", t === current);
+        });
+      }
+      window.addEventListener("scroll", updateSpy, { passive: true });
+      updateSpy();
     }
   })();
 
-  /* ---------- 启动 ---------- */
-  if (FX.themeToggle) buildThemeToggle();
-  applyTheme(storedTheme() || "auto");
+  /* ==========================================================
+   * 6. Post Reading Progress Bar & Code Block COPY Button
+   * ========================================================== */
+  (function initPostReading() {
+    if (document.querySelector(".post-content")) {
+      var bar = document.createElement("div");
+      bar.className = "reading-progress";
+      bar.setAttribute("aria-hidden", "true");
+      document.body.appendChild(bar);
 
-  console.log(
-    "%c🌸 MJC no Gakushuu Note — Ready! 🌸\n%c敲下 sakura 有惊喜",
-    "color:#E8709A;font-size:14px;font-weight:bold",
-    "color:#C870E8;font-size:11px"
-  );
+      var updateBar = function () {
+        var max = document.documentElement.scrollHeight - window.innerHeight;
+        var pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+        bar.style.width = pct.toFixed(1) + "%";
+      };
+      window.addEventListener("scroll", updateBar, { passive: true });
+      updateBar();
+
+      document.querySelectorAll(".post-content pre").forEach(function (pre) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "code-copy-btn";
+        btn.textContent = "COPY";
+        btn.addEventListener("click", function () {
+          var code = pre.querySelector("code");
+          var txt = (code ? code.innerText : pre.innerText) || "";
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).then(function () {
+              btn.textContent = "COPIED";
+              setTimeout(function () { btn.textContent = "COPY"; }, 1600);
+            }).catch(function () {});
+          }
+        });
+        pre.appendChild(btn);
+      });
+    }
+  })();
+
+  /* ==========================================================
+   * 7. Precision Back-to-Top Dial
+   * ========================================================== */
+  (function initBackToTop() {
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "back-to-top";
+    btn.setAttribute("aria-label", "返回顶部");
+    btn.innerHTML = '<span>↑</span><span class="btt-pct">0%</span>';
+    var pctEl = btn.querySelector(".btt-pct");
+    btn.addEventListener("click", function () {
+      window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+    });
+    document.body.appendChild(btn);
+
+    function syncScroll() {
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      var pct = max > 0 ? Math.min(100, Math.round((window.scrollY / max) * 100)) : 0;
+      pctEl.textContent = pct + "%";
+      btn.classList.toggle("is-visible", window.scrollY > 360);
+    }
+    window.addEventListener("scroll", syncScroll, { passive: true });
+    syncScroll();
+  })();
+
+  /* ==========================================================
+   * 8. Giscus Comments / Guestbook (Home + Posts, excludes /book/)
+   * ========================================================== */
+  (function initGiscus() {
+    if (!GISCUS.repoId || !GISCUS.categoryId) return;
+    if (/\/book(\/|$)/.test(location.pathname)) return;
+    var footer = document.querySelector("footer.site-footer");
+    if (!footer || !footer.parentNode) return;
+
+    var isPost = !!document.querySelector(".post-content");
+    var sec = document.createElement("section");
+    sec.className = "comments card";
+    sec.id = "comments";
+    sec.innerHTML =
+      '<div class="comments-box">' +
+        '<div class="comments-head">' +
+          '<h2>' + (isPost ? "评论讨论" : "全站留言板") + '</h2>' +
+          '<span class="comments-hint">POWERED BY GITHUB DISCUSSIONS · GISCUS</span>' +
+        '</div>' +
+        '<div class="giscus-mount"></div>' +
+      '</div>';
+
+    footer.parentNode.insertBefore(sec, footer);
+
+    var mount = sec.querySelector(".giscus-mount");
+    var loaded = false;
+    function loadScript() {
+      if (loaded) return;
+      loaded = true;
+      var s = document.createElement("script");
+      s.src = "https://giscus.app/client.js";
+      s.async = true;
+      s.crossOrigin = "anonymous";
+      s.setAttribute("data-repo", GISCUS.repo);
+      s.setAttribute("data-repo-id", GISCUS.repoId);
+      s.setAttribute("data-category", GISCUS.category);
+      s.setAttribute("data-category-id", GISCUS.categoryId);
+      s.setAttribute("data-mapping", "pathname");
+      s.setAttribute("data-strict", "0");
+      s.setAttribute("data-reactions-enabled", "1");
+      s.setAttribute("data-emit-metadata", "0");
+      s.setAttribute("data-input-position", "top");
+      s.setAttribute("data-theme", giscusThemeUrl());
+      s.setAttribute("data-lang", "zh-CN");
+      mount.appendChild(s);
+    }
+
+    if ("IntersectionObserver" in window) {
+      var io = new IntersectionObserver(function (entries) {
+        if (entries[0].isIntersecting) {
+          io.disconnect();
+          loadScript();
+        }
+      }, { rootMargin: "260px" });
+      io.observe(sec);
+    } else {
+      loadScript();
+    }
+  })();
 })();

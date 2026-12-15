@@ -1,109 +1,105 @@
 /* ============================================================
-   🌸 MJC no Gakushuu Note — 设计变量
-   亮色为默认，[data-theme="dark"] 覆盖为暗色。
-   主题由 <head> 里的内联脚本在首屏前决定（避免闪白），
-   app.js 的切换按钮负责运行时改写 data-theme。
+   MJC no Gakushuu Note — v3 Industrial Tech Minimalism Tokens
+   Nanfu Global Precision × 3D Cover Flow
+   Default: Obsidian Dark (#0A0A0A) · Optional: Ceramic White (#FFFFFF)
    ============================================================ */
 
 :root {
-  color-scheme: light;
+  /* Core Surfaces (Obsidian Default) */
+  --bg:            #0a0a0a;
+  --bg-elev:       #111113;
+  --bg-card:       #141416;
+  --bg-card-hover: #19191c;
+  --bg-subtle:     rgba(255, 255, 255, 0.035);
+  --nav-bg:        rgba(10, 10, 10, 0.78);
 
-  /* 主色 */
-  --sakura: #FF9EC5;
-  --sakura-dark: #E8709A;
-  --sakura-deep: #C94F7C;
-  --sky: #A8D8EA;
-  --sky-light: #D4EEF7;
-  --cream: #FFF8F0;
-  --gold: #E8C170;
-  --violet: #C870E8;
+  /* Precision Hairlines */
+  --line:          rgba(255, 255, 255, 0.10);
+  --line-strong:   rgba(255, 255, 255, 0.20);
+  --line-subtle:   rgba(255, 255, 255, 0.06);
 
-  /* 文字 */
-  --text: #4A3B4A;
-  --text-light: #7A6B7A;
+  /* Typography Ink */
+  --text:          #f2f2f4;
+  --text-strong:   #ffffff;
+  --text-muted:    #9898a0;
+  --text-dim:      #64646c;
 
-  /* 表面 */
-  --card: rgba(255, 255, 255, 0.85);
-  --card-solid: #FFFFFF;
-  --card-border: rgba(255, 158, 197, 0.3);
-  --track: #F0E8F0;
-  --code-bg: #2D2438;
-  --code-text: #F5EEF8;
+  /* Champagne Gold Precision Accent */
+  --gold:          #c5a059;
+  --gold-bright:   #dfc080;
+  --gold-soft:     rgba(197, 160, 89, 0.14);
+  --gold-line:     rgba(197, 160, 89, 0.45);
 
-  /* 阴影 */
-  --shadow: 0 4px 20px rgba(255, 158, 197, 0.15);
-  --shadow-hover: 0 8px 32px rgba(255, 158, 197, 0.25);
+  /* Semantic Status (Restrained) */
+  --accent-cool:   #6ea8fe;
+  --accent-ok:     #4cc38a;
+  --accent-warn:   #e5a93c;
 
-  /* 导航 */
-  --nav-bg: rgba(255, 248, 240, 0.92);
+  /* Code Blocks */
+  --code-bg:       #0f0f12;
+  --code-inline:   rgba(197, 160, 89, 0.12);
+  --code-text:     #e8e8ec;
 
-  /* 页面底色（body 渐变用） */
-  --bg-1: #FFF0F5;
-  --bg-2: #F0F4FF;
-  --bg-3: #FFF5F0;
-  --glow-1: rgba(255, 158, 197, 0.08);
-  --glow-2: rgba(168, 216, 234, 0.08);
-  --glow-3: rgba(232, 193, 112, 0.06);
+  /* Cover Flow 3D Geometry */
+  --cf-size:       332px;
+  --cf-depth:      12px;
+  --cf-edge-a:     #36363d;
+  --cf-edge-b:     #141418;
+  --cf-edge-rim:   rgba(255, 255, 255, 0.34);
+  --cf-glow-alpha: 0.18;
 
-  /* 标签色 */
-  --tag-java: #E8709A;
-  --tag-spring: #6DBF6D;
-  --tag-redis: #E87070;
-  --tag-ai: #9B6DFF;
-  --tag-docker: #4DA6D9;
-  --tag-go: #6DD5D8;
-  --tag-mysql: #E8964A;
-  --tag-linux: #555555;
-
-  /* 特效 */
-  --fx-z: 9999;
+  /* Layout & Type Stacks */
+  --container-w:   1240px;
+  --post-w:        820px;
+  --font-sans:     "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --font-mono:     "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, ui-monospace, monospace;
+  --ease-spring:   cubic-bezier(0.22, 1, 0.36, 1);
+  --radius-sm:     2px;
+  --radius-md:     4px;
 }
 
-/* ============================================================
-   暗色主题 —— 夜色下的樱花
-   不是简单反色：降低背景亮度、抬高主色明度以维持对比度，
-   卡片改用半透明深紫，阴影换成实黑 + 樱花辉光。
-   ============================================================ */
-[data-theme="dark"] {
-  color-scheme: dark;
+/* Ceramic White Light Mode */
+html[data-theme="light"] {
+  --bg:            #ffffff;
+  --bg-elev:       #f7f7f5;
+  --bg-card:       #f8f8f6;
+  --bg-card-hover: #f1f1ee;
+  --bg-subtle:     rgba(10, 10, 10, 0.03);
+  --nav-bg:        rgba(255, 255, 255, 0.84);
 
-  --sakura: #FFB3D1;
-  --sakura-dark: #FF8FB8;
-  --sakura-deep: #FF6FA5;
-  --sky: #86C5E0;
-  --sky-light: #2A3B4A;
-  --cream: #1A1520;
-  --gold: #E3C079;
-  --violet: #D98CFF;
+  --line:          rgba(10, 10, 10, 0.11);
+  --line-strong:   rgba(10, 10, 10, 0.24);
+  --line-subtle:   rgba(10, 10, 10, 0.06);
 
-  --text: #F0E7F2;
-  --text-light: #AC9CB4;
+  --text:          #1a1a1d;
+  --text-strong:   #0a0a0a;
+  --text-muted:    #5e5e66;
+  --text-dim:      #8c8c94;
 
-  --card: rgba(40, 32, 50, 0.78);
-  --card-solid: #241D2E;
-  --card-border: rgba(255, 158, 197, 0.2);
-  --track: #2E2539;
-  --code-bg: #1A1422;
-  --code-text: #EFE4F5;
+  --gold:          #9e7b38;
+  --gold-bright:   #b89146;
+  --gold-soft:     rgba(158, 123, 56, 0.10);
+  --gold-line:     rgba(158, 123, 56, 0.45);
 
-  --shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
-  --shadow-hover: 0 8px 32px rgba(255, 143, 184, 0.16);
+  --code-bg:       #121215;
+  --code-inline:   rgba(158, 123, 56, 0.12);
+  --code-text:     #ececf0;
 
-  --nav-bg: rgba(24, 19, 30, 0.88);
+  --cf-edge-a:     #44444c;
+  --cf-edge-b:     #1c1c21;
+  --cf-edge-rim:   rgba(255, 255, 255, 0.58);
+  --cf-glow-alpha: 0.13;
+}
 
-  --bg-1: #17111D;
-  --bg-2: #121824;
-  --bg-3: #1C1520;
-  --glow-1: rgba(255, 143, 184, 0.09);
-  --glow-2: rgba(110, 170, 210, 0.07);
-  --glow-3: rgba(217, 140, 255, 0.05);
-
-  --tag-java: #FF8FB8;
-  --tag-spring: #7FD47F;
-  --tag-redis: #FF9090;
-  --tag-ai: #B79CFF;
-  --tag-docker: #6FC4EC;
-  --tag-go: #85E4E7;
-  --tag-mysql: #F5AE63;
-  --tag-linux: #B4A8BC;
+@media (min-width: 1960px) {
+  :root { --cf-size: 364px; --cf-depth: 13px; }
+}
+@media (max-width: 1480px) {
+  :root { --cf-size: 292px; --cf-depth: 11px; }
+}
+@media (max-width: 960px) {
+  :root { --cf-size: 248px; --cf-depth: 9px; }
+}
+@media (max-width: 600px) {
+  :root { --cf-size: 214px; --cf-depth: 8px; }
 }
