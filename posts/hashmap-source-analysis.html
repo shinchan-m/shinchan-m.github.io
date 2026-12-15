@@ -7,7 +7,7 @@
 <meta name="description" content="面试必考题！逐行分析 HashMap 的 put 方法、哈希冲突解决、红黑树转换和扩容机制——不只是背八股，而是真正看懂源码。">
 <script>(function(){try{var s=localStorage.getItem('mjc-theme');var mode=s==='light'?'light':'dark';document.documentElement.setAttribute('data-theme',mode);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})()</script>
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#0A0A0A">
+<meta name="theme-color" content="#08080A">
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="MJC no Gakushuu Note">
 <meta property="og:title" content="HashMap 源码深度解析：从 put 到 resize">
@@ -21,35 +21,34 @@
 <link rel="canonical" href="https://shinchan-m.github.io/posts/hashmap-source-analysis.html">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../style.css?v=20261216v3b">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=20261216v36b">
 </head>
 <body class="post-page">
 
 <header class="site-nav">
   <div class="nav-inner">
     <a class="nav-brand" href="../index.html">
-      <span class="brand-mark" aria-hidden="true">M</span>
-      <span class="brand-text">
-        <span class="brand-title">MJC NOTE</span>
-        <span class="brand-sub">ARCHIVE · ARTICLE</span>
-      </span>
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>MJC</span>
+      <span class="brand-sep">/</span>
+      <span>NOTE</span>
     </a>
 
     <nav class="nav-links" aria-label="文章导航">
-      <a href="../index.html#blog">封面流</a>
-      <a href="../index.html#roadmap">路线图</a>
-      <a href="../index.html#skills">技能树</a>
-      <a href="../book/index.html" class="nav-accent">3D 书店 ↗</a>
-      <a href="../tank/index.html" class="nav-accent">AI 坦克 ↗</a>
+      <a href="../index.html#home">作品</a>
+      <a href="../index.html#roadmap">路线</a>
+      <a href="../index.html#skills">技能</a>
+      <a href="../book/index.html" class="nav-ext">3D 书店 ↗</a>
+      <a href="../tank/index.html" class="nav-ext">AI 坦克 ↗</a>
     </nav>
 
     <div class="nav-controls">
-      <button type="button" class="ctrl-btn" data-theme-toggle aria-label="切换曜石黑与陶瓷白">
-        <span class="ctrl-dot" aria-hidden="true"></span>
-        <span data-theme-label>OBSIDIAN</span>
+      <button type="button" class="ctrl-link" data-theme-toggle aria-label="切换曜石深黑与画廊石白">
+        <span class="theme-orb" aria-hidden="true"></span>
+        <span data-theme-label>NOIR</span>
       </button>
-      <a class="ctrl-btn" href="../index.html#blog">← INDEX</a>
+      <a class="ctrl-link" href="../index.html#home">← 返回</a>
     </div>
   </div>
 </header>
@@ -57,8 +56,8 @@
 <main>
   <article class="post-shell">
     <div class="post-breadcrumb">
-      <span><a href="../index.html">MJC NOTE</a> / <a href="../index.html#blog">ARCHIVE</a> / ARTICLE</span>
-      <span>PUBLISHED · 2026-07-01</span>
+      <span><a href="../index.html">MJC NOTE</a> / <a href="../index.html#home">ARCHIVE</a></span>
+      <span>2026-07-01</span>
     </div>
 
     <header class="post-header">
@@ -122,7 +121,7 @@ else
 
 <p><strong>能把「结构 → put → resize」这三层串起来讲清楚，HashMap 这道题就稳了。</strong></p>
       <div style="text-align:center">
-        <a href="../index.html#blog" class="back-link">← RETURN TO COVER FLOW</a>
+        <a href="../index.html#home" class="back-link">← 返回作品画廊</a>
       </div>
     </div>
   </article>
@@ -130,7 +129,7 @@ else
 
 <footer class="site-footer">
   <div class="footer-inner">
-    <div class="footer-left">
+    <div>
       <div class="footer-links">
         <a href="https://shinchan-m.github.io">shinchan-m.github.io</a>
         <a href="https://github.com/shinchan-m" target="_blank" rel="noopener">GitHub ↗</a>
@@ -138,15 +137,15 @@ else
         <a href="../book/index.html">3D 书店 ↗</a>
         <a href="../tank/index.html">AI 坦克 ↗</a>
       </div>
-      <div class="footer-tagline">「深度优先 · 源码级理解 · AI Agent 差异化」 · 江南大学 2025 · Java Backend</div>
+      <div class="footer-tagline">深度优先 · 源码级理解 · AI Agent 差异化 · Built in Wuxi</div>
     </div>
     <div class="footer-right">
       MJC NO GAKUSHUU NOTE<br>
-      EDITION V3 · COVER FLOW
+      NOIR EDITION · COVER FLOW
     </div>
   </div>
 </footer>
 
-<script src="../app.js?v=20261216v3b"></script>
+<script src="../app.js?v=20261216v36b"></script>
 </body>
 </html>

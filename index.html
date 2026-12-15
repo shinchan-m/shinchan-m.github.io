@@ -7,7 +7,7 @@
 <meta name="description" content="Java 后端实习学习路线 - 江南大学 211 - 源码级理解 + AI Agent 差异化">
 <script>(function(){try{var s=localStorage.getItem('mjc-theme');var mode=s==='light'?'light':'dark';document.documentElement.setAttribute('data-theme',mode);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})()</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#0A0A0A">
+<meta name="theme-color" content="#08080A">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MJC no Gakushuu Note">
 <meta property="og:title" content="MJC no Gakushuu Note | Java 后端实习精进路线">
@@ -19,117 +19,82 @@
 <meta name="twitter:description" content="江南大学 211 计算机 · 大二 · 源码级理解 + AI Agent 差异化 · 大二学年冲刺计划全公开">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261216v3b">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=20261216v36b">
 </head>
 <body class="home-page">
 
 <header class="site-nav">
   <div class="nav-inner">
     <a class="nav-brand" href="#home">
-      <span class="brand-mark" aria-hidden="true">M</span>
-      <span class="brand-text">
-        <span class="brand-title">MJC NOTE</span>
-        <span class="brand-sub">JAVA · AI AGENT · 2027</span>
-      </span>
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>MJC</span>
+      <span class="brand-sep">/</span>
+      <span>NOTE</span>
     </a>
 
     <nav class="nav-links" aria-label="主导航">
-      <a href="#blog" class="is-active">封面流</a>
-      <a href="#roadmap">路线图</a>
-      <a href="#weekly">周计划</a>
-      <a href="#skills">技能树</a>
+      <a href="#home" class="is-active">作品</a>
+      <a href="#overview">概览</a>
+      <a href="#roadmap">路线</a>
+      <a href="#skills">技能</a>
       <a href="#data">数据</a>
       <a href="#stack">技术栈</a>
-      <a href="book/index.html" class="nav-accent">3D 书店 ↗</a>
-      <a href="tank/index.html" class="nav-accent">AI 坦克 ↗</a>
+      <a href="book/index.html" class="nav-ext">3D 书店 ↗</a>
+      <a href="tank/index.html" class="nav-ext">AI 坦克 ↗</a>
     </nav>
 
     <div class="nav-controls">
-      <button type="button" class="ctrl-btn" data-theme-toggle aria-label="切换曜石黑与陶瓷白">
-        <span class="ctrl-dot" aria-hidden="true"></span>
-        <span data-theme-label>OBSIDIAN</span>
+      <button type="button" class="ctrl-link" data-theme-toggle aria-label="切换曜石深黑与画廊石白">
+        <span class="theme-orb" aria-hidden="true"></span>
+        <span data-theme-label>NOIR</span>
       </button>
-      <a class="ctrl-btn" href="https://github.com/shinchan-m" target="_blank" rel="noopener">GITHUB ↗</a>
+      <a class="ctrl-link" href="https://github.com/shinchan-m" target="_blank" rel="noopener">GitHub ↗</a>
     </div>
   </div>
 </header>
 
 <main>
-  <!-- 1. Hero + 3D Cover Flow Studio Stage -->
-  <section class="cf-hero-band" id="home" aria-label="3D Cover Flow 文章画廊">
+  <!-- 1. Pure Full-Viewport Zero-Gravity 3D Cover Flow Gallery -->
+  <section class="cf-gallery-band" id="home" aria-label="3D Cover Flow 悬浮画廊">
     <div class="cf-ambient-glow" id="cf-ambient-glow" aria-hidden="true"></div>
 
-    <div class="cf-header-shell">
-      <div class="hero-identity">
-        <div class="spec-eyebrow">JIANGNAN UNIV. 211 · CS 2025 · JAVA BACKEND</div>
-        <h1 class="hero-title">Java 后端实习精进路线<span>源码级理解 + AI Agent 差异化</span></h1>
-        <div class="hero-binft-line">
-          <span class="binft-prefix">LOG</span>
-          <span id="binft" data-phrases="青青陵上柏，磊磊涧中石。|人生天地间，忽如远行客。|今日份的代码，写完了吗？|Java · Spring · MySQL · Redis · AI Agent|每 50 分钟起身，这不是可选项|目标：2027 年第一份日常实习">今日份的代码，写完了吗？</span>
-          <span class="binft-cursor" aria-hidden="true"></span>
-        </div>
-      </div>
-
-      <div class="hero-metrics" aria-label="核心指标">
-        <div class="metric-cell">
-          <span class="metric-val is-gold">08</span>
-          <span class="metric-lbl">篇原创博文</span>
-        </div>
-        <div class="metric-cell">
-          <span class="metric-val">03</span>
-          <span class="metric-lbl">个落地项目</span>
-        </div>
-        <div class="metric-cell">
-          <span class="metric-val">1:35+</span>
-          <span class="metric-lbl">初级岗竞争</span>
-        </div>
-        <div class="metric-cell">
-          <span class="metric-val is-gold">2027</span>
-          <span class="metric-lbl">目标日常实习</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="cf-toolbar" id="blog">
-      <div class="cf-filters" role="tablist" aria-label="文章分类筛选">
-        <button type="button" class="cf-filter-btn is-active" data-filter="all" role="tab" aria-selected="true">全部 · 09</button>
+    <div class="cf-top-bar" id="blog">
+      <div class="cf-filters" role="tablist" aria-label="作品分类">
+        <button type="button" class="cf-filter-btn is-active" data-filter="all" role="tab" aria-selected="true">全部</button>
         <button type="button" class="cf-filter-btn" data-filter="Java核心" role="tab" aria-selected="false">Java 核心</button>
         <button type="button" class="cf-filter-btn" data-filter="AI Agent" role="tab" aria-selected="false">AI Agent</button>
         <button type="button" class="cf-filter-btn" data-filter="踩坑实录" role="tab" aria-selected="false">踩坑实录</button>
         <button type="button" class="cf-filter-btn" data-filter="就业真相" role="tab" aria-selected="false">就业真相</button>
         <button type="button" class="cf-filter-btn" data-filter="青春文学" role="tab" aria-selected="false">青春文学</button>
       </div>
-      <div class="cf-hint" aria-hidden="true">
-        <span>DRAG / HORIZONTAL SCROLL</span>
-        <span>·</span>
-        <span>← → KEYS</span>
-      </div>
     </div>
 
-    <div class="cf-stage-wrap">
-      <div class="cf-stage" id="cf-stage" tabindex="0" role="region" aria-roledescription="3D Cover Flow 画廊" aria-label="左右拖动或按方向键切换文章封面">
-        <div class="cf-horizon" aria-hidden="true"></div>
+    <div class="cf-stage-wrap" id="cf-stage-wrap">
+      <div class="cf-floor-pool" id="cf-floor-pool" aria-hidden="true"></div>
+      <div class="cf-stage" id="cf-stage" tabindex="0" role="region" aria-roledescription="3D Cover Flow 悬浮画廊" aria-label="将鼠标移至封面区域滚动滚轮、拖拽或按方向键切换文章">
         <div class="cf-track" id="cf-track"></div>
       </div>
-      <button type="button" class="cf-arrow prev" id="cf-prev" aria-label="上一篇封面">‹</button>
-      <button type="button" class="cf-arrow next" id="cf-next" aria-label="下一篇封面">›</button>
     </div>
 
     <div class="cf-meta-panel" aria-live="polite">
       <div class="cf-meta-inner" id="cf-meta-inner">
-        <div class="cf-meta-kicker" id="cf-meta-kicker">05 / 09 · 2026.07.01 · JAVA 核心</div>
-        <h2 class="cf-meta-title" id="cf-meta-title">HashMap 源码深度解析：从 put 到 resize</h2>
-        <p class="cf-meta-desc" id="cf-meta-desc">逐行分析 HashMap 的 put 方法、哈希冲突解决、红黑树转换和扩容机制——不只是背八股，而是真正看懂源码。</p>
-        <div class="cf-meta-actions">
-          <a class="cf-read-btn" id="cf-read-btn" href="posts/hashmap-source-analysis.html">READ ARTICLE →</a>
-          <div class="cf-meta-tags" id="cf-meta-tags">
-            <span class="cf-tag">源码</span>
-            <span class="cf-tag">面试</span>
-          </div>
+        <div class="cf-meta-kicker" id="cf-meta-kicker"><strong>05</strong> / 09 &nbsp;·&nbsp; 2026.07.01 &nbsp;·&nbsp; Java核心</div>
+        <h1 class="cf-meta-title" id="cf-meta-title">HashMap 源码深度解析：从 put 到 resize</h1>
+        <p class="cf-meta-desc" id="cf-meta-desc">逐行分析扰动函数、哈希冲突、红黑树转换阈值与 JDK 1.8 位运算扩容——不背八股，真正看懂源码。</p>
+        <div class="cf-meta-cta-row">
+          <a class="cf-read-link" id="cf-read-btn" href="posts/hashmap-source-analysis.html">阅读全文 →</a>
         </div>
       </div>
-      <div class="cf-scrubber" id="cf-scrubber" aria-label="封面索引跳转"></div>
+
+      <div class="cf-bottom-rail">
+        <div class="cf-scrubber" id="cf-scrubber" aria-label="封面索引"></div>
+        <div class="cf-wheel-cue">
+          <span>WHEEL · DRAG · KEYS</span>
+          <span aria-hidden="true">·</span>
+          <a href="#overview" aria-label="向下浏览个人概览与学习路线">↓ 概览</a>
+        </div>
+      </div>
     </div>
 
     <noscript>
@@ -148,53 +113,75 @@
     </noscript>
   </section>
 
-  <!-- 2. Interactive Flagship Labs (3D Bookstore & AI Tank Arena) -->
-  <section class="section-band is-compact" aria-label="交互式站内实验室">
+  <!-- 2. Editorial Profile, Precision Metrics & Flagship Interactive Works -->
+  <section class="section-band" id="overview">
     <div class="container">
-      <div class="lab-grid reveal">
-        <article class="lab-card">
-          <div>
-            <div class="lab-top">
-              <div>
-                <div class="lab-eyebrow">INTERACTIVE 01 · WEBGL 3D SPACE</div>
-                <h2 class="lab-title">樱花书店 · 走进我的 3D 书架</h2>
-              </div>
-              <span class="lab-badge">RSS LIVE SYNC</span>
-            </div>
-            <p class="lab-desc" style="margin-top:12px">一间会下雨、有天光的 3D 书店，博客文章实时同步为架上的书。走进去，抽一本，翻开来读。</p>
+      <div class="overview-grid reveal">
+        <div>
+          <div class="eyebrow">Jiangnan Univ. 211 · CS 2025 · Java Backend</div>
+          <h2 class="overview-title">Java 后端实习精进路线</h2>
+          <p class="overview-sub">源码级理解 + AI Agent 差异化 + 自研中间件 + 开源贡献。目标 2027 年拿下第一份日常实习。</p>
+          <div class="binft-line">
+            <span class="binft-dot" aria-hidden="true"></span>
+            <span id="binft" data-phrases="青青陵上柏，磊磊涧中石。|人生天地间，忽如远行客。|今日份的代码，写完了吗？|Java · Spring · MySQL · Redis · AI Agent|每 50 分钟起身，这不是可选项|目标：2027 年第一份日常实习">今日份的代码，写完了吗？</span>
+            <span class="binft-cursor" aria-hidden="true"></span>
           </div>
-          <div class="lab-actions">
-            <a class="btn-line primary" href="book/index.html">走进 3D 书店 ↗</a>
-            <a class="btn-line" href="feed.xml">RSS 2.0 源 ↗</a>
+        </div>
+
+        <div class="metrics-row" aria-label="核心指标">
+          <div class="metric-item">
+            <div class="metric-num">08</div>
+            <div class="metric-label">篇原创博文</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-num">03</div>
+            <div class="metric-label">个落地项目</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-num">1:35+</div>
+            <div class="metric-label">初级岗竞争比</div>
+          </div>
+          <div class="metric-item">
+            <div class="metric-num">2027</div>
+            <div class="metric-label">目标日常实习</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="labs-row reveal">
+        <article class="lab-item">
+          <div>
+            <div class="lab-meta">01 · WebGL 3D Space · RSS Live Sync</div>
+            <h3 class="lab-name">樱花书店 · 走进我的 3D 书架</h3>
+            <p class="lab-desc">一间会下雨、有天光的 3D 书店，博客文章实时同步为架上的书。走进去，抽一本，翻开来读。</p>
+          </div>
+          <div class="lab-links">
+            <a class="text-cta" href="book/index.html">走进 3D 书店 ↗</a>
+            <a class="text-cta muted" href="feed.xml">RSS 2.0 ↗</a>
           </div>
         </article>
 
-        <article class="lab-card">
+        <article class="lab-item">
           <div>
-            <div class="lab-top">
-              <div>
-                <div class="lab-eyebrow">INTERACTIVE 02 · MULTI-MODEL ARENA</div>
-                <h2 class="lab-title">AI 坦克动荡 · 五厂十雄</h2>
-              </div>
-              <span class="lab-badge">10 AI MODELS</span>
-            </div>
-            <p class="lab-desc" style="margin-top:12px">10 位大模型 AI 同场混战的迷宫反弹坦克大战，一枪毙命、炮弹连弹 10+ 次。可直接观战，也能按 WASD + 空格亲自下场挑战。</p>
+            <div class="lab-meta">02 · Multi-Model Arena · 10 AI Bots</div>
+            <h3 class="lab-name">AI 坦克动荡 · 五厂十雄</h3>
+            <p class="lab-desc">10 位大模型 AI 同场混战的迷宫反弹坦克大战，一枪毙命、炮弹连弹 10+ 次。可直接观战，也能按 WASD + 空格亲自下场挑战。</p>
           </div>
-          <div class="lab-actions">
-            <a class="btn-line primary" href="tank/index.html?mode=play">亲自参战 ↗</a>
-            <a class="btn-line" href="tank/index.html?mode=watch">观战 AI ↗</a>
+          <div class="lab-links">
+            <a class="text-cta" href="tank/index.html?mode=play">亲自参战 ↗</a>
+            <a class="text-cta muted" href="tank/index.html?mode=watch">观战 AI ↗</a>
           </div>
         </article>
       </div>
     </div>
   </section>
 
-  <!-- 3. SEC 01 · Learning Roadmap -->
+  <!-- 3. 01 · Learning Roadmap -->
   <section class="section-band" id="roadmap">
     <div class="container">
       <div class="section-head reveal">
         <div>
-          <div class="section-kicker">SECTION 01 · ARCHITECTURE PATH</div>
+          <div class="eyebrow">01 · Architecture Path</div>
           <h2>学习路线总览</h2>
         </div>
         <span class="section-sub">深度优先 · 源码级理解 + AI Agent 差异化</span>
@@ -202,44 +189,44 @@
 
       <div class="roadmap-flow reveal">
         <div class="flow-step">
-          <span class="flow-idx">PHASE 01</span>
+          <div class="flow-idx">01</div>
           <div class="flow-name">Java 核心</div>
           <div class="flow-desc">JVM / 并发 / 集合源码</div>
         </div>
         <div class="flow-step">
-          <span class="flow-idx">PHASE 02</span>
+          <div class="flow-idx">02</div>
           <div class="flow-name">Spring 全家桶</div>
           <div class="flow-desc">Boot / Cloud / MVC</div>
         </div>
         <div class="flow-step">
-          <span class="flow-idx">PHASE 03</span>
+          <div class="flow-idx">03</div>
           <div class="flow-name">数据库与缓存</div>
           <div class="flow-desc">MySQL / Redis</div>
         </div>
         <div class="flow-step">
-          <span class="flow-idx">PHASE 04</span>
+          <div class="flow-idx">04</div>
           <div class="flow-name">AI Agent</div>
           <div class="flow-desc">LangChain4j / MCP</div>
         </div>
         <div class="flow-step">
-          <span class="flow-idx">PHASE 05</span>
+          <div class="flow-idx">05</div>
           <div class="flow-name">工程部署</div>
           <div class="flow-desc">Docker / Linux / CI</div>
         </div>
       </div>
-      <p class="section-note">STRATEGY // 不追广度追深度 · AI 已从加分项变成必选项 · 项目深度 &gt; 背八股</p>
+      <p class="section-note">策略：不追广度追深度 · AI 已从加分项变成必选项 · 项目深度 &gt; 背八股</p>
     </div>
   </section>
 
-  <!-- 4. SEC 02 · Sophomore Sprint Schedule -->
+  <!-- 4. 02 · Sophomore Sprint Schedule -->
   <section class="section-band" id="weekly">
     <div class="container">
       <div class="section-head reveal">
         <div>
-          <div class="section-kicker">SECTION 02 · TIMELINE 2026.09 — 2027.08</div>
+          <div class="eyebrow">02 · Timeline 2026.09 — 2027.08</div>
           <h2>大二学年冲刺计划</h2>
         </div>
-        <span class="section-sub">目标：2027 年夏天拿下第一份日常实习</span>
+        <span class="section-sub">每个阶段留下可验证的产出（笔记 / commit / offer）</span>
       </div>
 
       <div class="timeline reveal">
@@ -274,16 +261,15 @@
           <div class="ti-tags"><span class="tag">实习</span><span class="tag">中间件</span></div>
         </div>
       </div>
-      <p class="section-note">MILESTONE // 每个阶段都要留下可验证的产出（源码笔记 / commit / offer）</p>
     </div>
   </section>
 
-  <!-- 5. SEC 03 · Core Skills Tree -->
+  <!-- 5. 03 · Core Skills Tree -->
   <section class="section-band" id="skills">
     <div class="container">
       <div class="section-head reveal">
         <div>
-          <div class="section-kicker">SECTION 03 · CAPABILITY MATRIX</div>
+          <div class="eyebrow">03 · Capability Matrix</div>
           <h2>核心技能树</h2>
         </div>
         <span class="section-sub">8 大工程域 · 持续推进中</span>
@@ -334,12 +320,12 @@
     </div>
   </section>
 
-  <!-- 6. SEC 04 · 2026 Job Market Data -->
+  <!-- 6. 04 · 2026 Market Data -->
   <section class="section-band" id="data">
     <div class="container">
       <div class="section-head reveal">
         <div>
-          <div class="section-kicker">SECTION 04 · MARKET TELEMETRY 2026</div>
+          <div class="eyebrow">04 · Market Telemetry 2026</div>
           <h2>2026 就业市场真实数据</h2>
         </div>
         <span class="section-sub">Java 没死，但纯 CRUD 窗口已经关闭</span>
@@ -364,16 +350,16 @@
           </tbody>
         </table>
       </div>
-      <p class="section-note">NOTE // 数据截至 2026 年中，用于判断趋势而非精确值；投递前请以最新招聘报告与目标公司 JD 复核。</p>
+      <p class="section-note">数据截至 2026 年中，用于判断趋势而非精确值；投递前请以最新招聘报告与目标公司 JD 复核。</p>
     </div>
   </section>
 
-  <!-- 7. SEC 05 · Regional Deployment Map -->
+  <!-- 7. 05 · Regional Deployment Map -->
   <section class="section-band" id="regions">
     <div class="container">
       <div class="section-head reveal">
         <div>
-          <div class="section-kicker">SECTION 05 · REGIONAL STRATEGY</div>
+          <div class="eyebrow">05 · Regional Strategy</div>
           <h2>全国投递作战地图</h2>
         </div>
         <span class="section-sub">海投 100+ 家 · 阶梯式覆盖</span>
@@ -381,32 +367,32 @@
 
       <div class="grid3 reveal">
         <div class="data-card">
-          <span class="card-code">ZONE 01 · PRIMARY</span>
+          <span class="card-code">Zone 01 · Primary</span>
           <div class="skill-name">长三角</div>
           <div class="skill-desc">上海 / 苏州 / 无锡 / 杭州 / 南京<br><strong>~38,000 岗位</strong> · 通勤方便 · 大二友好</div>
         </div>
         <div class="data-card">
-          <span class="card-code">ZONE 02 · SOUTH</span>
+          <span class="card-code">Zone 02 · South</span>
           <div class="skill-name">珠三角</div>
           <div class="skill-desc">深圳 / 广州<br><strong>~12,000 岗位</strong> · 腾讯 / 华为 / 数字化 IT</div>
         </div>
         <div class="data-card">
-          <span class="card-code">ZONE 03 · NORTH</span>
+          <span class="card-code">Zone 03 · North</span>
           <div class="skill-name">北京</div>
           <div class="skill-desc"><strong>~15,000 岗位</strong> · 字节 / 美团 / 京东<br>211 本科简历门槛偏高，精准出击</div>
         </div>
         <div class="data-card">
-          <span class="card-code">ZONE 04 · SOUTHWEST</span>
+          <span class="card-code">Zone 04 · Southwest</span>
           <div class="skill-name">成渝</div>
           <div class="skill-desc">成都 / 重庆<br><strong>~6,000 岗位</strong> · 生活成本低 · 银行科技</div>
         </div>
         <div class="data-card">
-          <span class="card-code">ZONE 05 · CENTRAL</span>
+          <span class="card-code">Zone 05 · Central</span>
           <div class="skill-name">中西部省会</div>
           <div class="skill-desc">武汉 / 西安 / 长沙 / 合肥<br><strong>~8,000 岗位</strong> · 竞争少 · 命中率高</div>
         </div>
         <div class="data-card is-featured">
-          <span class="card-code">EXECUTION · TACTIC</span>
+          <span class="card-code">Execution · Tactic</span>
           <div class="skill-name">投递总策略</div>
           <div class="skill-desc">海投全国 <strong>100+ 家</strong><br>先江浙沪 → 深圳 / 北京 → 全国撒网</div>
         </div>
@@ -414,59 +400,58 @@
     </div>
   </section>
 
-  <!-- 8. SEC 06 · Tech Stack Panorama -->
+  <!-- 8. 06 · Tech Stack Panorama -->
   <section class="section-band" id="stack">
     <div class="container">
       <div class="section-head reveal">
         <div>
-          <div class="section-kicker">SECTION 06 · STACK PANORAMA</div>
+          <div class="eyebrow">06 · Stack Panorama</div>
           <h2>技术栈全景</h2>
         </div>
-        <span class="section-sub">与技能树互补：当前可直接上手的实战装备</span>
+        <span class="section-sub">与技能树互补：现在就能上手什么</span>
       </div>
 
       <div class="grid3 reveal">
         <div class="data-card">
-          <span class="card-code">01 · CORE</span>
+          <span class="card-code">01 · Core</span>
           <div class="skill-name">Java · 主方向</div>
           <div class="skill-desc">SE 核心 / 集合源码 / JUC 并发 / JVM 内存模型与调优<br><strong>熟练度：能讲源码级</strong></div>
         </div>
         <div class="data-card">
-          <span class="card-code">02 · FRAMEWORK</span>
+          <span class="card-code">02 · Framework</span>
           <div class="skill-name">Spring 全家桶</div>
           <div class="skill-desc">Boot 3.x / MVC / MyBatis-Plus / Bean 生命周期与事务传播<br><strong>熟练度：项目主框架</strong></div>
         </div>
         <div class="data-card">
-          <span class="card-code">03 · STORAGE</span>
+          <span class="card-code">03 · Storage</span>
           <div class="skill-name">数据库</div>
           <div class="skill-desc">MySQL 索引 / 事务 / 锁实践 · Redis 缓存三件套 + 分布式锁<br><strong>熟练度：懂原理、有实操</strong></div>
         </div>
         <div class="data-card">
-          <span class="card-code">04 · AI ENGINEERING</span>
+          <span class="card-code">04 · AI Engineering</span>
           <div class="skill-name">AI 工程</div>
           <div class="skill-desc">LangChain4j / Function Calling / MCP · Agent 循环 + 限流/计费工程化<br><strong>熟练度：有完整落地项目</strong></div>
         </div>
         <div class="data-card">
-          <span class="card-code">05 · INFRA</span>
+          <span class="card-code">05 · Infra</span>
           <div class="skill-name">DevOps</div>
           <div class="skill-desc">Linux 日常 / Docker Compose 部署 / GitHub Pages 静态化流水线<br><strong>熟练度：能独立上线服务</strong></div>
         </div>
         <div class="data-card">
-          <span class="card-code">06 · BONUS</span>
+          <span class="card-code">06 · Bonus</span>
           <div class="skill-name">加分项</div>
           <div class="skill-desc">Go 入门 · 前端三件套（本站纯原生手写）· 网络 / OS 科班基础<br><strong>熟练度：能用、在补深</strong></div>
         </div>
       </div>
-      <p class="section-note">OVERVIEW // 技能树表示“路走到哪了”，技术栈全景表示“现在就能上手什么”。</p>
     </div>
   </section>
 
-  <!-- 9. SEC 07 · 30-Second Elevator Pitch -->
+  <!-- 9. 07 · 30-Second Elevator Pitch -->
   <section class="section-band" id="pitch">
     <div class="container">
       <div class="section-head reveal">
         <div>
-          <div class="section-kicker">SECTION 07 · PROFILE SUMMARY</div>
+          <div class="eyebrow">07 · Profile</div>
           <h2>30 秒自我介绍</h2>
         </div>
         <span class="section-sub">江南大学（211）· CS 2025 级 · Java Backend</span>
@@ -483,10 +468,9 @@
   </section>
 </main>
 
-<!-- Footer (Giscus guestbook auto-mounted directly above footer by app.js) -->
 <footer class="site-footer">
   <div class="footer-inner">
-    <div class="footer-left">
+    <div>
       <div class="footer-links">
         <a href="https://shinchan-m.github.io">shinchan-m.github.io</a>
         <a href="https://github.com/shinchan-m" target="_blank" rel="noopener">GitHub ↗</a>
@@ -494,15 +478,15 @@
         <a href="book/index.html">3D 书店 ↗</a>
         <a href="tank/index.html">AI 坦克 ↗</a>
       </div>
-      <div class="footer-tagline">「深度优先 · 源码级理解 · AI Agent 差异化」 · 江南大学 2025 · Built in Wuxi</div>
+      <div class="footer-tagline">深度优先 · 源码级理解 · AI Agent 差异化 · Built in Wuxi</div>
     </div>
     <div class="footer-right">
       MJC NO GAKUSHUU NOTE<br>
-      EDITION V3 · COVER FLOW
+      NOIR EDITION · COVER FLOW
     </div>
   </div>
 </footer>
 
-<script src="app.js?v=20261216v3b"></script>
+<script src="app.js?v=20261216v36b"></script>
 </body>
 </html>

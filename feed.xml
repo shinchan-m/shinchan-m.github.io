@@ -5,7 +5,7 @@
     <link>https://shinchan-m.github.io/</link>
     <description>Java 后端实习精进路线 · 源码级理解 + AI Agent 差异化 · 二次元樱花主题</description>
     <language>zh-cn</language>
-    <lastBuildDate>Tue, 15 Dec 2026 17:07:04 GMT</lastBuildDate>
+    <lastBuildDate>Tue, 15 Dec 2026 17:28:01 GMT</lastBuildDate>
     <ttl>60</ttl>
     <atom:link href="https://shinchan-m.github.io/feed.xml" rel="self" type="application/rss+xml"/>
   <item>
@@ -960,7 +960,7 @@
 </div>
 <div class="story-source"><p>本文按所提供的 PDF 转录排版，保留原文内容，仅清理分页断行和混入的广告文字。</p></div>
       <div style="text-align:center">
-        <a href="../index.html#blog" class="back-link">← RETURN TO COVER FLOW</a>
+        <a href="../index.html#home" class="back-link">← 返回作品画廊</a>
       </div>]]></content:encoded>
   </item>
   <item>
@@ -1056,7 +1056,7 @@
       <li><a href="https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/api/ai-services/chat/copilotroot-post-conversations">微软 Chat API 权限表</a>与<a href="https://learn.microsoft.com/en-us/microsoft-365/copilot/extensibility/api/ai-services/chat/overview">许可要求</a></li>
       </ol>
       <div style="text-align:center">
-        <a href="../index.html#blog" class="back-link">← RETURN TO COVER FLOW</a>
+        <a href="../index.html#home" class="back-link">← 返回作品画廊</a>
       </div>]]></content:encoded>
   </item>
   <item>
@@ -1880,7 +1880,7 @@
       </ul>
       <p><a href="#contents">↑ 返回目录</a></p>
       <div style="text-align:center">
-        <a href="../index.html#blog" class="back-link">← RETURN TO COVER FLOW</a>
+        <a href="../index.html#home" class="back-link">← 返回作品画廊</a>
       </div>]]></content:encoded>
   </item>
   <item>
@@ -1992,7 +1992,7 @@
       </code></pre>
       <p>到这里环境就配好了。整个方案适合不想装虚拟机的人，如果你也在跟这门课，学到 Linux 部分的时候可以参考。</p>
       <div style="text-align:center">
-        <a href="../index.html#blog" class="back-link">← RETURN TO COVER FLOW</a>
+        <a href="../index.html#home" class="back-link">← 返回作品画廊</a>
       </div>]]></content:encoded>
   </item>
   <item>
@@ -2055,7 +2055,7 @@ else
 
 <p><strong>能把「结构 → put → resize」这三层串起来讲清楚，HashMap 这道题就稳了。</strong></p>
       <div style="text-align:center">
-        <a href="../index.html#blog" class="back-link">← RETURN TO COVER FLOW</a>
+        <a href="../index.html#home" class="back-link">← 返回作品画廊</a>
       </div>]]></content:encoded>
   </item>
   <item>
@@ -2110,7 +2110,7 @@ else
 
 <p><strong>面试官问「你这算不算 AI 套壳」的时候，你能把上面五条一条条答出来，这题就过了。</strong></p>
       <div style="text-align:center">
-        <a href="../index.html#blog" class="back-link">← RETURN TO COVER FLOW</a>
+        <a href="../index.html#home" class="back-link">← 返回作品画廊</a>
       </div>]]></content:encoded>
   </item>
   <item>
@@ -2153,7 +2153,7 @@ else
 </ul>
 <p><strong>这些词两年前一个都搜不到，现在出现在八成的岗位描述里。</strong>换句话说，市场已经把「要不要学 AI」这道选择题改成了「什么时候开始学」。</p>
       <div style="text-align:center">
-        <a href="../index.html#blog" class="back-link">← RETURN TO COVER FLOW</a>
+        <a href="../index.html#home" class="back-link">← 返回作品画廊</a>
       </div>]]></content:encoded>
   </item>
   <item>
@@ -2181,7 +2181,7 @@ else
 <p>09:00-11:50 学习理论，13:30-16:20 敲代码，16:30-17:30 运动，22:30 睡觉。周日休息——<strong>可持续才是王道</strong>。</p>
 <p>这篇文章会持续更新，记录每一天的进度和踩坑。</p>
       <div style="text-align:center">
-        <a href="../index.html#blog" class="back-link">← RETURN TO COVER FLOW</a>
+        <a href="../index.html#home" class="back-link">← 返回作品画廊</a>
       </div>]]></content:encoded>
   </item>
   </channel>

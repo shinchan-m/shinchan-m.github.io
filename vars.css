@@ -1,105 +1,96 @@
 /* ============================================================
-   MJC no Gakushuu Note — v3 Industrial Tech Minimalism Tokens
-   Nanfu Global Precision × 3D Cover Flow
-   Default: Obsidian Dark (#0A0A0A) · Optional: Ceramic White (#FFFFFF)
+   MJC no Gakushuu Note — v3.5 Architectural Minimalism Tokens
+   Velvet Carbon Noir (#08080A) × Gallery Stone White (#F9F9F8)
+   Monochrome Platinum Light · Restrained Warm Titanium Accent
    ============================================================ */
 
 :root {
-  /* Core Surfaces (Obsidian Default) */
-  --bg:            #0a0a0a;
-  --bg-elev:       #111113;
-  --bg-card:       #141416;
-  --bg-card-hover: #19191c;
-  --bg-subtle:     rgba(255, 255, 255, 0.035);
-  --nav-bg:        rgba(10, 10, 10, 0.78);
+  /* Core Surfaces — Architectural Velvety Obsidian (Default) */
+  --bg:             #09090b;
+  --bg-vignette:    #050507;
+  --bg-elev:        #0f0f12;
+  --bg-surface:     #131317;
+  --bg-surface-2:   #18181e;
+  --bg-glass:       rgba(9, 9, 11, 0.72);
 
-  /* Precision Hairlines */
-  --line:          rgba(255, 255, 255, 0.10);
-  --line-strong:   rgba(255, 255, 255, 0.20);
-  --line-subtle:   rgba(255, 255, 255, 0.06);
+  /* Whisper Hairlines */
+  --line:           rgba(255, 255, 255, 0.08);
+  --line-strong:    rgba(255, 255, 255, 0.16);
+  --line-subtle:    rgba(255, 255, 255, 0.045);
 
-  /* Typography Ink */
-  --text:          #f2f2f4;
-  --text-strong:   #ffffff;
-  --text-muted:    #9898a0;
-  --text-dim:      #64646c;
+  /* Monochrome Platinum Ink */
+  --text:           #dadbe0;
+  --text-strong:    #f6f6f8;
+  --text-muted:     #8a8a94;
+  --text-dim:       #585862;
 
-  /* Champagne Gold Precision Accent */
-  --gold:          #c5a059;
-  --gold-bright:   #dfc080;
-  --gold-soft:     rgba(197, 160, 89, 0.14);
-  --gold-line:     rgba(197, 160, 89, 0.45);
+  /* Understated Titanium / Warm Champagne Mist (<= 3% usage) */
+  --accent:         #d4c5a9;
+  --accent-soft:    rgba(212, 197, 169, 0.10);
+  --accent-line:    rgba(212, 197, 169, 0.34);
 
-  /* Semantic Status (Restrained) */
-  --accent-cool:   #6ea8fe;
-  --accent-ok:     #4cc38a;
-  --accent-warn:   #e5a93c;
+  /* Code Surfaces */
+  --code-bg:        #0d0d10;
+  --code-inline:    rgba(255, 255, 255, 0.07);
+  --code-text:      #e4e4ea;
 
-  /* Code Blocks */
-  --code-bg:       #0f0f12;
-  --code-inline:   rgba(197, 160, 89, 0.12);
-  --code-text:     #e8e8ec;
+  /* 3D Cover Flow Physical Geometry */
+  --cf-size:        344px;
+  --cf-depth:       12px;
+  --cf-edge-hi:     rgba(255, 255, 255, 0.38);
+  --cf-edge-mid:    #3c3c46;
+  --cf-edge-lo:     #121216;
+  --cf-glow-alpha:  0.17;
 
-  /* Cover Flow 3D Geometry */
-  --cf-size:       332px;
-  --cf-depth:      12px;
-  --cf-edge-a:     #36363d;
-  --cf-edge-b:     #141418;
-  --cf-edge-rim:   rgba(255, 255, 255, 0.34);
-  --cf-glow-alpha: 0.18;
-
-  /* Layout & Type Stacks */
-  --container-w:   1240px;
-  --post-w:        820px;
-  --font-sans:     "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
-  --font-mono:     "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, ui-monospace, monospace;
-  --ease-spring:   cubic-bezier(0.22, 1, 0.36, 1);
-  --radius-sm:     2px;
-  --radius-md:     4px;
+  /* Layout & Fluid Typography */
+  --container-w:    1120px;
+  --post-w:         760px;
+  --font-sans:      "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
+  --font-mono:      "JetBrains Mono", "Cascadia Code", "Fira Code", Consolas, ui-monospace, monospace;
+  --ease-fluid:     cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Ceramic White Light Mode */
+/* Gallery Stone Light Mode — Museum Archival Limestone & Deep Graphite */
 html[data-theme="light"] {
-  --bg:            #ffffff;
-  --bg-elev:       #f7f7f5;
-  --bg-card:       #f8f8f6;
-  --bg-card-hover: #f1f1ee;
-  --bg-subtle:     rgba(10, 10, 10, 0.03);
-  --nav-bg:        rgba(255, 255, 255, 0.84);
+  --bg:             #f7f7f5;
+  --bg-vignette:    #efefec;
+  --bg-elev:        #f0f0ed;
+  --bg-surface:     #ffffff;
+  --bg-surface-2:   #f3f3f0;
+  --bg-glass:       rgba(247, 247, 245, 0.80);
 
-  --line:          rgba(10, 10, 10, 0.11);
-  --line-strong:   rgba(10, 10, 10, 0.24);
-  --line-subtle:   rgba(10, 10, 10, 0.06);
+  --line:           rgba(16, 16, 20, 0.085);
+  --line-strong:    rgba(16, 16, 20, 0.18);
+  --line-subtle:    rgba(16, 16, 20, 0.045);
 
-  --text:          #1a1a1d;
-  --text-strong:   #0a0a0a;
-  --text-muted:    #5e5e66;
-  --text-dim:      #8c8c94;
+  --text:           #2c2c32;
+  --text-strong:    #101014;
+  --text-muted:     #6c6c75;
+  --text-dim:       #9898a2;
 
-  --gold:          #9e7b38;
-  --gold-bright:   #b89146;
-  --gold-soft:     rgba(158, 123, 56, 0.10);
-  --gold-line:     rgba(158, 123, 56, 0.45);
+  --accent:         #8a7859;
+  --accent-soft:    rgba(138, 120, 89, 0.09);
+  --accent-line:    rgba(138, 120, 89, 0.34);
 
-  --code-bg:       #121215;
-  --code-inline:   rgba(158, 123, 56, 0.12);
-  --code-text:     #ececf0;
+  --code-bg:        #111114;
+  --code-inline:    rgba(16, 16, 20, 0.06);
+  --code-text:      #ececf0;
 
-  --cf-edge-a:     #44444c;
-  --cf-edge-b:     #1c1c21;
-  --cf-edge-rim:   rgba(255, 255, 255, 0.58);
-  --cf-glow-alpha: 0.13;
+  --cf-edge-hi:     rgba(255, 255, 255, 0.68);
+  --cf-edge-mid:    #4e4e58;
+  --cf-edge-lo:     #1e1e24;
+  --cf-glow-alpha:  0.12;
 }
 
 @media (min-width: 1960px) {
-  :root { --cf-size: 364px; --cf-depth: 13px; }
+  :root { --cf-size: 388px; --cf-depth: 13px; }
 }
 @media (max-width: 1480px) {
-  :root { --cf-size: 292px; --cf-depth: 11px; }
+  :root { --cf-size: 308px; --cf-depth: 11px; }
 }
 @media (max-width: 960px) {
-  :root { --cf-size: 248px; --cf-depth: 9px; }
+  :root { --cf-size: 262px; --cf-depth: 9px; }
 }
 @media (max-width: 600px) {
-  :root { --cf-size: 214px; --cf-depth: 8px; }
+  :root { --cf-size: 224px; --cf-depth: 8px; }
 }

@@ -1,6 +1,7 @@
 /**
- * MJC no Gakushuu Note — v3 Industrial Tech Minimalism × 3D Cover Flow
- * Zero external dependencies · GPU-only 60fps rAF spring physics
+ * MJC no Gakushuu Note — v3.5 Floating Architectural Minimalism
+ * Zero-Gravity C∞ 3D Cover Flow · Direct Wheel Flywheel · Magnetic Parallax
+ * Zero external dependencies · Frame-delta normalized 60/120/240fps physics
  */
 (function () {
   "use strict";
@@ -12,11 +13,11 @@
     categoryId: "DIC_kwDOTLjBZ84DKJP3"
   };
 
-  var mqReduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-  var reduceMotion = mqReduce.matches;
+  var reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var isTouch = window.matchMedia("(hover: none), (pointer: coarse)").matches;
 
   /* ==========================================================
-   * 1. Theme Controller (Obsidian Dark default / Ceramic White)
+   * 1. Theme Controller (Carbon Noir default / Gallery Stone)
    * ========================================================== */
   var THEME_KEY = "mjc-theme";
 
@@ -44,12 +45,12 @@
   function syncThemeUI() {
     var dark = currentTheme() === "dark";
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", dark ? "#0A0A0A" : "#FFFFFF");
+    if (meta) meta.setAttribute("content", dark ? "#08080A" : "#F9F9F8");
     document.querySelectorAll("[data-theme-label]").forEach(function (el) {
-      el.textContent = dark ? "OBSIDIAN" : "CERAMIC";
+      el.textContent = dark ? "NOIR" : "STONE";
     });
     document.querySelectorAll("[data-theme-toggle]").forEach(function (btn) {
-      btn.setAttribute("title", dark ? "当前：曜石黑（点击切换陶瓷白）" : "当前：陶瓷白（点击切换曜石黑）");
+      btn.setAttribute("title", dark ? "当前：曜石深黑（点击切换画廊石白）" : "当前：画廊石白（点击切换曜石深黑）");
     });
   }
 
@@ -67,308 +68,285 @@
   syncThemeUI();
 
   /* ==========================================================
-   * 2. Real Blog Articles + 3D Bookstore Dataset (1:1 Cover Flow)
-   *    Add a `cover: "assets/..."` URL on any item to display a
-   *    1:1 cropped photo; empty `cover` uses the bespoke industrial
-   *    matte-obsidian + champagne-gold graphic sleeve automatically.
+   * 2. Curated Museum-Edition 1:1 Gallery Dataset
+   *    Set `cover: "assets/..."` on any entry to show a 1:1 photo
+   *    with `object-fit: cover`; empty `cover` renders the bespoke
+   *    monolithic mineral-obsidian art sleeve automatically.
    * ========================================================== */
   var GALLERY_ITEMS = [
     {
       id: "mai-sui-yu-yang",
       no: "01",
-      catno: "MJC—01",
-      edition: "109P · PDF",
+      year: "2026.11",
       title: "麦穗与羊",
       shortTitle: "麦穗与羊",
-      subtitle: "YOUTH FICTION · FULL TEXT",
+      subtitle: "FICTION · 109 PAGES",
       category: "青春文学",
       cats: ["青春文学"],
       date: "2026.11.18",
       cover: "",
       url: "posts/mai-sui-yu-yang.html",
-      cta: "READ ARTICLE →",
-      glow: "#D4A359",
-      tint: "rgba(212, 163, 89, 0.24)",
+      cta: "阅读全文 →",
+      artA: "#221e19",
+      artB: "#0d0c0a",
+      artHi: "rgba(212, 191, 152, 0.16)",
+      stroke: "#d4c2a3",
+      glow: "#b8a382",
       motif: "wheat",
-      summary: "一段关于杨沫与宋穗的青春故事，从九年级的同桌开始。含 109 页网页精排阅读版、快速章节跳转与原版 PDF。",
-      tags: ["青春故事", "长篇阅读", "原版PDF"]
+      summary: "一段关于杨沫与宋穗的青春故事，从九年级的同桌开始。含 109 页网页精排阅读版与原版 PDF。"
     },
     {
       id: "copilot-personal-agent-research",
       no: "02",
-      catno: "MJC—02",
-      edition: "4 LABS",
+      year: "2026.11",
       title: "个人版 Microsoft Copilot 的编程 Agent 接入研究",
-      shortTitle: "Copilot Agent 接入研究",
-      subtitle: "TOOL CALLING · RESEARCH",
+      shortTitle: "Copilot Agent 研究",
+      subtitle: "OFFLINE EXPERIMENTS · 04",
       category: "AI Agent",
       cats: ["AI Agent"],
       date: "2026.11.11",
       cover: "",
       url: "posts/copilot-personal-agent-research.html",
-      cta: "READ ARTICLE →",
-      glow: "#4F8EF7",
-      tint: "rgba(79, 142, 247, 0.24)",
+      cta: "阅读全文 →",
+      artA: "#161c26",
+      artB: "#0a0c10",
+      artHi: "rgba(130, 168, 224, 0.16)",
+      stroke: "#98b8e8",
+      glow: "#6a8ec4",
       motif: "protocol",
-      summary: "检查消费者 Copilot 与三个代理项目，用四组离线实验区分普通聊天兼容、模型标签与真正的工具调用。附固定提交与可复现脚本。",
-      tags: ["AI Agent", "Copilot", "源码研究"]
+      summary: "用四组离线实验区分消费者 Copilot 的普通聊天兼容、模型标签与真正的工具调用。附固定提交与可复现脚本。"
     },
     {
       id: "deepseek-qq-astrbot-napcat-guide",
       no: "03",
-      catno: "MJC—03",
-      edition: "27 CHAPTERS",
+      year: "2026.10",
       title: "AstrBot + NapCat + DeepSeek 通用 QQ 机器人接入教程",
-      shortTitle: "QQ 机器人 27 章手册",
-      subtitle: "ONEBOT · DEEPSEEK · GUIDE",
+      shortTitle: "QQ 机器人手册",
+      subtitle: "ONEBOT · 27 CHAPTERS",
       category: "AI Agent",
       cats: ["AI Agent", "踩坑实录"],
       date: "2026.10.28",
       cover: "",
       url: "posts/deepseek-qq-astrbot-napcat-guide.html",
-      cta: "READ ARTICLE →",
-      glow: "#9D7BFF",
-      tint: "rgba(157, 123, 255, 0.24)",
+      cta: "阅读全文 →",
+      artA: "#1c1826",
+      artB: "#0b0a10",
+      artHi: "rgba(164, 146, 214, 0.16)",
+      stroke: "#b8a8e2",
+      glow: "#8b7ab8",
       motif: "nodes",
-      summary: "按 27 个章节讲清环境准备、NapCat 登录、OneBot 连接、DeepSeek 模型、安全设置、人格、长期记忆、语音与故障排查。",
-      tags: ["AstrBot", "NapCat", "DeepSeek"]
+      summary: "按 27 个章节完整拆解 NapCat 登录、OneBot 连接、DeepSeek 模型、长期记忆、语音与故障排查。"
     },
     {
       id: "windows-docker-linux-mysql",
       no: "04",
-      catno: "MJC—04",
-      edition: "WSL2 · 8.0.26",
+      year: "2026.10",
       title: "在 Windows 上用 Docker 跑 Linux 版 MySQL 的完整过程",
-      shortTitle: "Docker 跑 Linux MySQL",
-      subtitle: "WSL2 · D-DRIVE · AUTOSTART",
+      shortTitle: "Docker · Linux MySQL",
+      subtitle: "WSL2 · MYSQL 8.0.26",
       category: "踩坑实录",
       cats: ["踩坑实录"],
       date: "2026.10.10",
       cover: "",
       url: "posts/windows-docker-linux-mysql.html",
-      cta: "READ ARTICLE →",
-      glow: "#22B8CF",
-      tint: "rgba(34, 184, 207, 0.24)",
+      cta: "阅读全文 →",
+      artA: "#142024",
+      artB: "#090d0f",
+      artHi: "rgba(114, 184, 198, 0.16)",
+      stroke: "#8ec8d4",
+      glow: "#5a9aa8",
       motif: "container",
-      summary: "不用装虚拟机：用 WSL2 + Docker Desktop 在 Windows 里跑 Linux 版 MySQL 8.0.26，程序与数据全部放 D 盘并开机自启。",
-      tags: ["Docker", "MySQL", "WSL2"]
+      summary: "不用虚拟机，通过 WSL2 + Docker Desktop 在 Windows 里部署 Linux MySQL 8.0.26，数据放 D 盘并开机自启。"
     },
     {
       id: "hashmap-source-analysis",
       no: "05",
-      catno: "MJC—05",
-      edition: "JDK 1.8 CORE",
+      year: "2026.07",
       title: "HashMap 源码深度解析：从 put 到 resize",
-      shortTitle: "HashMap 源码深度解析",
-      subtitle: "PUT · RBTREE · BITWISE RESIZE",
+      shortTitle: "HashMap 源码解析",
+      subtitle: "JDK 1.8 · PUT TO RESIZE",
       category: "Java核心",
       cats: ["Java核心"],
       date: "2026.07.01",
       cover: "",
       url: "posts/hashmap-source-analysis.html",
-      cta: "READ ARTICLE →",
-      glow: "#C5A059",
-      tint: "rgba(197, 160, 89, 0.26)",
+      cta: "阅读全文 →",
+      artA: "#1e1d1a",
+      artB: "#0c0c0d",
+      artHi: "rgba(212, 197, 169, 0.17)",
+      stroke: "#d4c5a9",
+      glow: "#a89b82",
       motif: "hashmap",
-      summary: "逐行分析扰动函数、哈希冲突解决、链表转红黑树阈值与 JDK 1.8 位运算扩容机制——不只是背八股，而是真正看懂源码。",
-      tags: ["源码", "面试", "数据结构"]
+      summary: "逐行分析扰动函数、哈希冲突、红黑树转换阈值与 JDK 1.8 位运算扩容——不背八股，真正看懂源码。"
     },
     {
       id: "ai-agent-differentiation",
       no: "06",
-      catno: "MJC—06",
-      edition: "SPRING · MCP",
+      year: "2026.06",
       title: "AI Agent + Java：大二生的差异化竞争策略",
-      shortTitle: "AI Agent + Java 差异化",
-      subtitle: "LANGCHAIN4J · FUNCTION CALL",
+      shortTitle: "AI Agent + Java",
+      subtitle: "SPRING BOOT · LANGCHAIN4J",
       category: "AI Agent",
       cats: ["AI Agent", "Java核心"],
       date: "2026.06.25",
       cover: "",
       url: "posts/ai-agent-differentiation.html",
-      cta: "READ ARTICLE →",
-      glow: "#2FB380",
-      tint: "rgba(47, 179, 128, 0.24)",
+      cta: "阅读全文 →",
+      artA: "#14201c",
+      artB: "#090d0c",
+      artHi: "rgba(116, 178, 152, 0.16)",
+      stroke: "#8cc4ac",
+      glow: "#5a927a",
       motif: "agent",
-      summary: "95% 的候选人简历上没有 AI 项目。用 Spring Boot + LangChain4j + DeepSeek 打造完整 Agent 系统——完整架构拆解。",
-      tags: ["AI Agent", "LangChain4j", "Spring"]
+      summary: "95% 的候选人简历上没有 AI 项目。用 Spring Boot + LangChain4j + DeepSeek 打造完整 Agent 系统。"
     },
     {
       id: "job-market-2026-truth",
       no: "07",
-      catno: "MJC—07",
-      edition: "42,000 · 1:35+",
+      year: "2026.06",
       title: "2026 就业市场真相：Java 没死，但 CRUD 的窗口已经关闭",
-      shortTitle: "2026 就业市场真相",
-      subtitle: "MARKET DATA · 80% AI SKILL",
+      shortTitle: "2026 就业真相",
+      subtitle: "TELEMETRY · 42,000 ROLES",
       category: "就业真相",
       cats: ["就业真相"],
       date: "2026.06.24",
       cover: "",
       url: "posts/job-market-2026-truth.html",
-      cta: "READ ARTICLE →",
-      glow: "#E06C4A",
-      tint: "rgba(224, 108, 74, 0.24)",
+      cta: "阅读全文 →",
+      artA: "#231918",
+      artB: "#0e0a0a",
+      artHi: "rgba(206, 142, 126, 0.16)",
+      stroke: "#d8a496",
+      glow: "#a87062",
       motif: "telemetry",
-      summary: "全国 Java 岗位 ~42,000 个，初级岗竞争比 1:35+，阿里系 Java 岗超 80% 要求 AI 技能。用真实数据拆解破局路线。",
-      tags: ["就业分析", "数据", "求职"]
+      summary: "全国 Java 岗 ~42,000，初级岗竞争比 1:35+，阿里系超 80% 要求 AI 技能。用真实数据拆解破局路线。"
     },
     {
       id: "java-roadmap-14-weeks",
       no: "08",
-      catno: "MJC—08",
-      edition: "14W SPRINT",
+      year: "2026.06",
       title: "Java 后端实习路线：从 0 到 Offer 的 14 周冲刺计划",
-      shortTitle: "14 周从 0 到 Offer",
-      subtitle: "DAY-BY-DAY · 2027 INTERN",
+      shortTitle: "14 周到 Offer",
+      subtitle: "SPRINT ARCHITECTURE · 14W",
       category: "Java核心",
       cats: ["Java核心", "就业真相"],
       date: "2026.06.23",
       cover: "",
       url: "posts/java-roadmap-14-weeks.html",
-      cta: "READ ARTICLE →",
-      glow: "#7C8CF8",
-      tint: "rgba(124, 140, 248, 0.24)",
+      cta: "阅读全文 →",
+      artA: "#171924",
+      artB: "#0a0b10",
+      artHi: "rgba(146, 156, 212, 0.16)",
+      stroke: "#a8b2e2",
+      glow: "#727cb4",
       motif: "compass",
-      summary: "江南大学 211 计算机大一升大二，目标 2027 年拿到第一份日常实习，逐天拆解 14 周核心模块——从 Java 基础到 AI Agent 部署。",
-      tags: ["Java", "路线图", "2027实习"]
+      summary: "面向 2027 年第一份日常实习，逐天拆解 14 周核心模块——从 Java 源码基础到 AI Agent 工程部署。"
     },
     {
       id: "bookstore-3d",
       no: "09",
-      catno: "MJC—3D",
-      edition: "WEBGL · LIVE",
-      title: "樱花书店 · 走进我的 3D 书架（实时同步 RSS 全文）",
-      shortTitle: "樱花 3D 博客书店",
-      subtitle: "INTERACTIVE SPACE · WALK IN",
+      year: "LIVE 3D",
+      title: "樱花书店 · 走进我的 3D 书架",
+      shortTitle: "樱花 3D 书店",
+      subtitle: "WEBGL SPACE · RSS SYNC",
       category: "青春文学",
       cats: ["AI Agent", "青春文学"],
       date: "LIVE · 3D",
       cover: "",
       url: "book/index.html",
-      cta: "ENTER 3D BOOKSHOP →",
-      glow: "#D68C9E",
-      tint: "rgba(214, 140, 158, 0.24)",
+      cta: "走进 3D 书店 →",
+      artA: "#22191e",
+      artB: "#0d0a0c",
+      artHi: "rgba(208, 162, 174, 0.16)",
+      stroke: "#d6adb8",
+      glow: "#a47a86",
       motif: "hallway",
-      summary: "一间会下雨、有天光的 3D 书店，博客文章实时同步为架上的书。走进去，抽一本，翻开来读。",
-      tags: ["WebGL 3D", "RSS联动", "站内交互"]
+      summary: "一间会下雨、有天光的 3D 书店，博客文章实时同步为架上的书。走进去，抽一本，翻开来读。"
     }
   ];
 
-  /* Precision 1px geometric technical SVG artworks (Swiss / Leica / Nanfu aesthetic) */
-  function motifSvg(key, stroke) {
-    var s = stroke || "#C5A059";
-    var w = "rgba(255,255,255,0.62)";
-    var d = "rgba(255,255,255,0.18)";
+  /* Minimal sculptural geometric art (ECM Records / Dieter Rams gallery aesthetic) */
+  function motifSvg(key, accent) {
+    var a = accent || "#d4c5a9";
+    var w = "rgba(255,255,255,0.48)";
+    var f = "rgba(255,255,255,0.12)";
     switch (key) {
       case "wheat":
-        return '<svg viewBox="0 0 180 140" fill="none">' +
-          '<circle cx="90" cy="70" r="54" stroke="' + d + '" stroke-width="1"/>' +
-          '<circle cx="90" cy="70" r="36" stroke="' + s + '" stroke-width="1" stroke-dasharray="3 4"/>' +
-          '<path d="M90 122 C90 88 90 52 90 20" stroke="' + w + '" stroke-width="1.2"/>' +
-          '<path d="M90 94 C72 86 64 74 68 62 C78 68 86 78 90 94Z" stroke="' + s + '" stroke-width="1.2"/>' +
-          '<path d="M90 76 C108 68 116 56 112 44 C102 50 94 60 90 76Z" stroke="' + s + '" stroke-width="1.2"/>' +
-          '<path d="M90 58 C74 50 68 39 72 28 C81 34 87 44 90 58Z" stroke="' + w + '" stroke-width="1"/>' +
-          '<line x1="22" y1="70" x2="158" y2="70" stroke="' + d + '" stroke-width="0.8"/>' +
-          '<circle cx="90" cy="20" r="2.5" fill="' + s + '"/>' +
+        return '<svg viewBox="0 0 180 150" fill="none">' +
+          '<circle cx="90" cy="75" r="52" stroke="' + f + '" stroke-width="0.9"/>' +
+          '<path d="M90 124 V26" stroke="' + w + '" stroke-width="1"/>' +
+          '<path d="M90 96 C70 88 64 74 70 62 C80 69 87 80 90 96Z" stroke="' + a + '" stroke-width="1"/>' +
+          '<path d="M90 74 C110 66 116 52 110 40 C100 47 93 58 90 74Z" stroke="' + a + '" stroke-width="1"/>' +
+          '<circle cx="90" cy="26" r="2.2" fill="' + a + '"/>' +
           '</svg>';
       case "protocol":
-        return '<svg viewBox="0 0 180 140" fill="none">' +
-          '<rect x="24" y="24" width="44" height="36" stroke="' + w + '" stroke-width="1.1"/>' +
-          '<rect x="112" y="24" width="44" height="36" stroke="' + s + '" stroke-width="1.2"/>' +
-          '<rect x="24" y="80" width="44" height="36" stroke="' + d + '" stroke-width="1.1"/>' +
-          '<rect x="112" y="80" width="44" height="36" stroke="' + w + '" stroke-width="1.1"/>' +
-          '<path d="M68 42 H112 M68 98 H112 M46 60 V80 M134 60 V80" stroke="' + s + '" stroke-width="1" stroke-dasharray="3 3"/>' +
-          '<circle cx="90" cy="70" r="16" fill="#0b0b0e" stroke="' + s + '" stroke-width="1.3"/>' +
-          '<circle cx="90" cy="70" r="4" fill="' + s + '"/>' +
-          '<path d="M68 42 L78 58 M112 42 L102 58 M68 98 L78 82 M112 98 L102 82" stroke="' + w + '" stroke-width="0.9"/>' +
+        return '<svg viewBox="0 0 180 150" fill="none">' +
+          '<circle cx="90" cy="75" r="46" stroke="' + f + '" stroke-width="0.9"/>' +
+          '<rect x="52" y="37" width="76" height="76" stroke="' + w + '" stroke-width="0.9"/>' +
+          '<rect x="66" y="51" width="48" height="48" transform="rotate(45 90 75)" stroke="' + a + '" stroke-width="1"/>' +
+          '<circle cx="90" cy="75" r="3" fill="' + a + '"/>' +
           '</svg>';
       case "nodes":
-        return '<svg viewBox="0 0 180 140" fill="none">' +
-          '<circle cx="90" cy="70" r="56" stroke="' + d + '" stroke-width="1"/>' +
-          '<circle cx="90" cy="70" r="38" stroke="' + w + '" stroke-width="1" stroke-dasharray="2 4"/>' +
-          '<circle cx="90" cy="70" r="20" stroke="' + s + '" stroke-width="1.3"/>' +
-          '<line x1="90" y1="14" x2="90" y2="126" stroke="' + d + '" stroke-width="0.8"/>' +
-          '<line x1="34" y1="70" x2="146" y2="70" stroke="' + d + '" stroke-width="0.8"/>' +
-          '<circle cx="90" cy="32" r="3.5" fill="' + s + '"/>' +
-          '<circle cx="128" cy="70" r="3.5" fill="' + w + '"/>' +
-          '<circle cx="90" cy="108" r="3.5" fill="' + w + '"/>' +
-          '<circle cx="52" cy="70" r="3.5" fill="' + s + '"/>' +
-          '<circle cx="90" cy="70" r="4" fill="#ffffff"/>' +
+        return '<svg viewBox="0 0 180 150" fill="none">' +
+          '<circle cx="90" cy="75" r="54" stroke="' + f + '" stroke-width="0.9"/>' +
+          '<circle cx="90" cy="75" r="34" stroke="' + w + '" stroke-width="0.9"/>' +
+          '<circle cx="90" cy="75" r="14" stroke="' + a + '" stroke-width="1.1"/>' +
+          '<circle cx="90" cy="21" r="2.2" fill="' + a + '"/>' +
+          '<circle cx="124" cy="75" r="2.2" fill="' + w + '"/>' +
+          '<circle cx="56" cy="75" r="2.2" fill="' + a + '"/>' +
           '</svg>';
       case "container":
-        return '<svg viewBox="0 0 180 140" fill="none">' +
-          '<polygon points="90,16 144,44 144,98 90,126 36,98 36,44" stroke="' + w + '" stroke-width="1.2"/>' +
-          '<polyline points="36,44 90,72 144,44" stroke="' + s + '" stroke-width="1.2"/>' +
-          '<line x1="90" y1="72" x2="90" y2="126" stroke="' + s + '" stroke-width="1.2"/>' +
-          '<polygon points="90,34 122,50 90,66 58,50" stroke="' + s + '" stroke-width="1" stroke-dasharray="3 3"/>' +
-          '<line x1="52" y1="76" x2="78" y2="90" stroke="' + d + '" stroke-width="1"/>' +
-          '<line x1="52" y1="88" x2="78" y2="102" stroke="' + d + '" stroke-width="1"/>' +
-          '<circle cx="90" cy="72" r="3" fill="' + s + '"/>' +
+        return '<svg viewBox="0 0 180 150" fill="none">' +
+          '<polygon points="90,22 140,49 140,101 90,128 40,101 40,49" stroke="' + w + '" stroke-width="1"/>' +
+          '<polyline points="40,49 90,76 140,49" stroke="' + a + '" stroke-width="1"/>' +
+          '<line x1="90" y1="76" x2="90" y2="128" stroke="' + a + '" stroke-width="1"/>' +
+          '<polygon points="90,42 118,57 90,72 62,57" stroke="' + f + '" stroke-width="0.9"/>' +
           '</svg>';
       case "hashmap":
-        return '<svg viewBox="0 0 180 140" fill="none">' +
-          '<rect x="18" y="20" width="22" height="100" stroke="' + w + '" stroke-width="1.1"/>' +
-          '<line x1="18" y1="40" x2="40" y2="40" stroke="' + d + '" stroke-width="1"/>' +
-          '<line x1="18" y1="60" x2="40" y2="60" stroke="' + d + '" stroke-width="1"/>' +
-          '<line x1="18" y1="80" x2="40" y2="80" stroke="' + d + '" stroke-width="1"/>' +
-          '<line x1="18" y1="100" x2="40" y2="100" stroke="' + d + '" stroke-width="1"/>' +
-          '<rect x="18" y="40" width="22" height="20" fill="rgba(197,160,89,0.22)" stroke="' + s + '" stroke-width="1.2"/>' +
-          '<path d="M40 50 H72 M72 50 L108 32 M72 50 L108 68 M108 32 L144 22 M108 32 L144 42 M108 68 L144 58 M108 68 L144 82" stroke="' + s + '" stroke-width="1.1"/>' +
-          '<path d="M40 90 H86 H128" stroke="' + w + '" stroke-width="1" stroke-dasharray="3 3"/>' +
-          '<circle cx="72" cy="50" r="4" fill="' + s + '"/>' +
-          '<circle cx="108" cy="32" r="4" fill="#0b0b0e" stroke="' + w + '" stroke-width="1.3"/>' +
-          '<circle cx="108" cy="68" r="4" fill="' + s + '"/>' +
-          '<circle cx="144" cy="22" r="3" fill="' + w + '"/>' +
-          '<circle cx="144" cy="42" r="3" fill="' + s + '"/>' +
-          '<circle cx="144" cy="58" r="3" fill="' + w + '"/>' +
-          '<circle cx="144" cy="82" r="3" fill="' + s + '"/>' +
-          '<rect x="82" y="86" width="12" height="8" stroke="' + w + '" stroke-width="1"/>' +
-          '<rect x="122" y="86" width="12" height="8" stroke="' + w + '" stroke-width="1"/>' +
+        return '<svg viewBox="0 0 180 150" fill="none">' +
+          '<line x1="34" y1="30" x2="34" y2="120" stroke="' + w + '" stroke-width="1"/>' +
+          '<line x1="34" y1="54" x2="78" y2="54" stroke="' + a + '" stroke-width="1"/>' +
+          '<path d="M78 54 L114 34 M78 54 L114 74 M114 34 L146 24 M114 34 L146 46 M114 74 L146 64 M114 74 L146 88" stroke="' + a + '" stroke-width="0.95"/>' +
+          '<line x1="34" y1="98" x2="126" y2="98" stroke="' + f + '" stroke-width="0.9" stroke-dasharray="3 4"/>' +
+          '<circle cx="34" cy="54" r="3" fill="' + a + '"/>' +
+          '<circle cx="78" cy="54" r="3" fill="' + a + '"/>' +
+          '<circle cx="114" cy="34" r="2.6" fill="#0d0d10" stroke="' + w + '" stroke-width="1.1"/>' +
+          '<circle cx="114" cy="74" r="2.6" fill="' + a + '"/>' +
+          '<circle cx="146" cy="24" r="2" fill="' + w + '"/>' +
+          '<circle cx="146" cy="46" r="2" fill="' + a + '"/>' +
+          '<circle cx="146" cy="64" r="2" fill="' + w + '"/>' +
+          '<circle cx="146" cy="88" r="2" fill="' + a + '"/>' +
           '</svg>';
       case "agent":
-        return '<svg viewBox="0 0 180 140" fill="none">' +
-          '<polygon points="90,18 136,44 136,96 90,122 44,96 44,44" stroke="' + d + '" stroke-width="1"/>' +
-          '<circle cx="90" cy="70" r="34" stroke="' + s + '" stroke-width="1.2" stroke-dasharray="18 6"/>' +
-          '<rect x="74" y="54" width="32" height="32" transform="rotate(45 90 70)" stroke="' + w + '" stroke-width="1.1"/>' +
-          '<circle cx="90" cy="70" r="5" fill="' + s + '"/>' +
-          '<line x1="90" y1="18" x2="90" y2="36" stroke="' + s + '" stroke-width="1.2"/>' +
-          '<line x1="90" y1="104" x2="90" y2="122" stroke="' + s + '" stroke-width="1.2"/>' +
-          '<line x1="34" y1="70" x2="56" y2="70" stroke="' + w + '" stroke-width="1"/>' +
-          '<line x1="124" y1="70" x2="146" y2="70" stroke="' + w + '" stroke-width="1"/>' +
+        return '<svg viewBox="0 0 180 150" fill="none">' +
+          '<circle cx="74" cy="75" r="38" stroke="' + w + '" stroke-width="0.95"/>' +
+          '<circle cx="106" cy="75" r="38" stroke="' + a + '" stroke-width="1"/>' +
+          '<circle cx="90" cy="75" r="3" fill="' + a + '"/>' +
           '</svg>';
       case "telemetry":
-        return '<svg viewBox="0 0 180 140" fill="none">' +
-          '<line x1="20" y1="112" x2="160" y2="112" stroke="' + w + '" stroke-width="1.1"/>' +
-          '<line x1="20" y1="22" x2="20" y2="112" stroke="' + w + '" stroke-width="1.1"/>' +
-          '<line x1="20" y1="82" x2="160" y2="82" stroke="' + d + '" stroke-width="0.8" stroke-dasharray="3 3"/>' +
-          '<line x1="20" y1="52" x2="160" y2="52" stroke="' + d + '" stroke-width="0.8" stroke-dasharray="3 3"/>' +
-          '<polyline points="26,96 54,90 82,80 110,56 138,34 156,24" stroke="' + s + '" stroke-width="1.6"/>' +
-          '<polyline points="26,64 58,72 90,82 122,92 156,100" stroke="' + w + '" stroke-width="1" stroke-dasharray="4 3"/>' +
-          '<circle cx="110" cy="56" r="3.5" fill="' + s + '"/>' +
-          '<circle cx="156" cy="24" r="4" fill="' + s + '"/>' +
+        return '<svg viewBox="0 0 180 150" fill="none">' +
+          '<line x1="26" y1="112" x2="154" y2="112" stroke="' + f + '" stroke-width="0.9"/>' +
+          '<path d="M28 102 C64 98 94 76 150 32" stroke="' + a + '" stroke-width="1.2"/>' +
+          '<path d="M28 66 C74 74 112 88 150 100" stroke="' + w + '" stroke-width="0.9" stroke-dasharray="3 4"/>' +
+          '<circle cx="150" cy="32" r="2.8" fill="' + a + '"/>' +
           '</svg>';
       case "compass":
-        return '<svg viewBox="0 0 180 140" fill="none">' +
-          '<circle cx="90" cy="70" r="52" stroke="' + w + '" stroke-width="1"/>' +
-          '<circle cx="90" cy="70" r="42" stroke="' + s + '" stroke-width="1" stroke-dasharray="4 5"/>' +
-          '<circle cx="90" cy="70" r="14" stroke="' + d + '" stroke-width="1"/>' +
-          '<polygon points="90,26 97,70 90,82 83,70" stroke="' + s + '" stroke-width="1.2" fill="rgba(197,160,89,0.22)"/>' +
-          '<polygon points="90,114 95,70 90,58 85,70" stroke="' + w + '" stroke-width="0.9"/>' +
-          '<line x1="30" y1="70" x2="150" y2="70" stroke="' + d + '" stroke-width="0.8"/>' +
-          '<circle cx="90" cy="70" r="3" fill="#ffffff"/>' +
+        return '<svg viewBox="0 0 180 150" fill="none">' +
+          '<circle cx="90" cy="75" r="50" stroke="' + f + '" stroke-width="0.9"/>' +
+          '<circle cx="90" cy="75" r="30" stroke="' + w + '" stroke-width="0.85"/>' +
+          '<line x1="90" y1="18" x2="90" y2="132" stroke="' + a + '" stroke-width="0.95"/>' +
+          '<line x1="33" y1="75" x2="147" y2="75" stroke="' + f + '" stroke-width="0.85"/>' +
+          '<circle cx="90" cy="75" r="3" fill="' + a + '"/>' +
           '</svg>';
       default: /* hallway */
-        return '<svg viewBox="0 0 180 140" fill="none">' +
-          '<rect x="20" y="18" width="140" height="104" stroke="' + w + '" stroke-width="1.1"/>' +
-          '<rect x="44" y="34" width="92" height="72" stroke="' + s + '" stroke-width="1.1"/>' +
-          '<rect x="66" y="48" width="48" height="44" stroke="' + w + '" stroke-width="1"/>' +
-          '<line x1="20" y1="18" x2="66" y2="48" stroke="' + d + '" stroke-width="0.9"/>' +
-          '<line x1="160" y1="18" x2="114" y2="48" stroke="' + d + '" stroke-width="0.9"/>' +
-          '<line x1="20" y1="122" x2="66" y2="92" stroke="' + d + '" stroke-width="0.9"/>' +
-          '<line x1="160" y1="122" x2="114" y2="92" stroke="' + d + '" stroke-width="0.9"/>' +
-          '<line x1="90" y1="48" x2="90" y2="92" stroke="' + s + '" stroke-width="1" stroke-dasharray="2 3"/>' +
-          '<circle cx="90" cy="70" r="3" fill="' + s + '"/>' +
+        return '<svg viewBox="0 0 180 150" fill="none">' +
+          '<rect x="26" y="24" width="128" height="102" stroke="' + w + '" stroke-width="0.9"/>' +
+          '<rect x="52" y="42" width="76" height="66" stroke="' + a + '" stroke-width="1"/>' +
+          '<rect x="74" y="58" width="32" height="34" stroke="' + f + '" stroke-width="0.9"/>' +
+          '<line x1="26" y1="24" x2="74" y2="58" stroke="' + f + '" stroke-width="0.8"/>' +
+          '<line x1="154" y1="24" x2="106" y2="58" stroke="' + f + '" stroke-width="0.8"/>' +
+          '<line x1="26" y1="126" x2="74" y2="92" stroke="' + f + '" stroke-width="0.8"/>' +
+          '<line x1="154" y1="126" x2="106" y2="92" stroke="' + f + '" stroke-width="0.8"/>' +
           '</svg>';
     }
   }
@@ -383,58 +361,72 @@
 
   function buildSleeveMarkup(item) {
     return (
-      '<div class="sleeve-art" style="--art-tint:' + item.tint + '">' +
-        '<div class="sleeve-top">' +
-          '<span class="sleeve-catno">' + escapeHtml(item.catno) + '</span>' +
-          '<span class="sleeve-edition">' + escapeHtml(item.edition) + '</span>' +
+      '<div class="sleeve-art" style="--art-a:' + item.artA + ';--art-b:' + item.artB + ';--art-hi:' + item.artHi + '">' +
+        '<div class="sleeve-head">' +
+          '<span>' + escapeHtml(item.no) + '</span>' +
+          '<span>' + escapeHtml(item.year) + '</span>' +
         '</div>' +
-        '<div class="sleeve-visual">' + motifSvg(item.motif, item.glow) + '</div>' +
+        '<div class="sleeve-art-center">' + motifSvg(item.motif, item.stroke) + '</div>' +
         '<div class="sleeve-foot">' +
           '<div class="sleeve-title">' + escapeHtml(item.shortTitle) + '</div>' +
-          '<div class="sleeve-sub-row">' +
-            '<span>' + escapeHtml(item.subtitle) + '</span>' +
-            '<span class="sleeve-open-cue">OPEN ↗</span>' +
-          '</div>' +
+          '<div class="sleeve-sub">' + escapeHtml(item.subtitle) + '</div>' +
         '</div>' +
       '</div>'
     );
   }
 
   /* ==========================================================
-   * 3. 3D Cover Flow Continuous Spring Physics Engine
+   * 3. Zero-Gravity C∞ 3D Cover Flow & Direct Wheel Flywheel
    * ========================================================== */
   (function initCoverFlow() {
+    var galleryBand = document.getElementById("home");
     var stage = document.getElementById("cf-stage");
+    var stageWrap = document.getElementById("cf-stage-wrap");
     var track = document.getElementById("cf-track");
     var glowEl = document.getElementById("cf-ambient-glow");
-    var prevBtn = document.getElementById("cf-prev");
-    var nextBtn = document.getElementById("cf-next");
     var metaInner = document.getElementById("cf-meta-inner");
     var metaKicker = document.getElementById("cf-meta-kicker");
     var metaTitle = document.getElementById("cf-meta-title");
     var metaDesc = document.getElementById("cf-meta-desc");
-    var metaTags = document.getElementById("cf-meta-tags");
     var readBtn = document.getElementById("cf-read-btn");
     var scrubber = document.getElementById("cf-scrubber");
+    var floorPool = document.getElementById("cf-floor-pool");
     if (!stage || !track) return;
 
     var activeItems = GALLERY_ITEMS.slice();
     var nodes = [];
-    var currentPos = 4;   // Continuous floating-point camera index
-    var targetPos = 4;    // Target index (float during drag, integer on snap)
-    var velocity = 0;
+    var currentPos = 4;     // Continuous C∞ camera position
+    var targetPos = 4;      // Target position (float during drag/wheel, integer on snap)
+    var velocity = 0;       // Units: covers / second
     var activeIndex = -1;
-    var rafId = null;
     var swapTimer = null;
 
-    var cardSize = 336;
-    var stageW = 1200;
+    var cardSize = 344;
+    var stageW = 1280;
+    var inViewport = true;
+    var rafId = null;
+    var lastFrameTime = performance.now();
+
+    // Smooth damped magnetic cursor parallax [-1, 1]
+    var ptrTargetX = 0;
+    var ptrTargetY = 0;
+    var ptrX = 0;
+    var ptrY = 0;
 
     function measure() {
       var cs = getComputedStyle(document.documentElement);
       var parsed = parseFloat(cs.getPropertyValue("--cf-size"));
-      cardSize = isFinite(parsed) && parsed > 100 ? parsed : 300;
+      cardSize = isFinite(parsed) && parsed > 100 ? parsed : 320;
       stageW = stage.clientWidth || window.innerWidth;
+    }
+
+    function clamp(v, lo, hi) {
+      return v < lo ? lo : v > hi ? hi : v;
+    }
+
+    function clampIndex(i) {
+      if (!activeItems.length) return 0;
+      return Math.max(0, Math.min(activeItems.length - 1, i));
     }
 
     function pad2(n) { return n < 10 ? "0" + n : String(n); }
@@ -456,14 +448,15 @@
 
       el.innerHTML =
         '<div class="cf-slab">' +
+          '<div class="cf-levitate-shadow" aria-hidden="true"></div>' +
           '<div class="cf-face-front">' +
             frontContent +
-            '<div class="cf-sheen" aria-hidden="true"></div>' +
+            '<div class="cf-specular" aria-hidden="true"></div>' +
             '<div class="cf-shade" aria-hidden="true"></div>' +
           '</div>' +
           '<div class="cf-face-back" aria-hidden="true"></div>' +
-          '<div class="cf-edge cf-edge-left" aria-hidden="true"><span class="cf-spine-tick"></span><span class="cf-spine-tick bottom"></span></div>' +
-          '<div class="cf-edge cf-edge-right" aria-hidden="true"><span class="cf-spine-tick"></span><span class="cf-spine-tick bottom"></span></div>' +
+          '<div class="cf-edge cf-edge-left" aria-hidden="true"><span class="cf-spine-mark"></span></div>' +
+          '<div class="cf-edge cf-edge-right" aria-hidden="true"><span class="cf-spine-mark"></span></div>' +
           '<div class="cf-edge cf-edge-top" aria-hidden="true"></div>' +
           '<div class="cf-edge cf-edge-bottom" aria-hidden="true"></div>' +
           '<div class="cf-reflection" aria-hidden="true">' +
@@ -482,10 +475,17 @@
         }
       }
 
-      var shade = el.querySelector(".cf-shade");
-      var front = el.querySelector(".cf-face-front");
-      var refl = el.querySelector(".cf-reflection");
-      var edges = el.querySelectorAll(".cf-edge");
+      var node = {
+        el: el,
+        item: item,
+        index: idx,
+        shade: el.querySelector(".cf-shade"),
+        front: el.querySelector(".cf-face-front"),
+        specular: el.querySelector(".cf-specular"),
+        refl: el.querySelector(".cf-reflection"),
+        shadow: el.querySelector(".cf-levitate-shadow"),
+        edges: el.querySelectorAll(".cf-edge")
+      };
 
       el.addEventListener("click", function (e) {
         if (wasDrag) {
@@ -493,27 +493,14 @@
           return;
         }
         var nearest = clampIndex(Math.round(targetPos));
-        if (idx === nearest) {
+        if (idx === nearest && Math.abs(currentPos - idx) < 0.32) {
           window.location.href = item.url;
         } else {
           goTo(idx);
         }
       });
 
-      return {
-        el: el,
-        item: item,
-        index: idx,
-        shade: shade,
-        front: front,
-        refl: refl,
-        edges: edges
-      };
-    }
-
-    function clampIndex(i) {
-      if (activeItems.length === 0) return 0;
-      return Math.max(0, Math.min(activeItems.length - 1, i));
+      return node;
     }
 
     function buildScrubber() {
@@ -537,33 +524,27 @@
       if (glowEl) {
         glowEl.style.setProperty("--cf-glow", item.glow);
       }
-
-      if (prevBtn) prevBtn.disabled = idx <= 0;
-      if (nextBtn) nextBtn.disabled = idx >= activeItems.length - 1;
+      if (floorPool) {
+        floorPool.style.setProperty("--cf-glow", item.glow);
+      }
 
       if (scrubber) {
-        var dots = scrubber.querySelectorAll(".cf-dot");
-        dots.forEach(function (d, i) {
+        scrubber.querySelectorAll(".cf-dot").forEach(function (d, i) {
           d.classList.toggle("is-active", i === idx);
         });
       }
 
       function applyText() {
         if (metaKicker) {
-          metaKicker.textContent =
-            pad2(idx + 1) + " / " + pad2(activeItems.length) +
-            " · " + item.date + " · " + item.category;
+          metaKicker.innerHTML =
+            "<strong>" + pad2(idx + 1) + "</strong> / " + pad2(activeItems.length) +
+            " &nbsp;·&nbsp; " + escapeHtml(item.date) + " &nbsp;·&nbsp; " + escapeHtml(item.category);
         }
         if (metaTitle) metaTitle.textContent = item.title;
         if (metaDesc) metaDesc.textContent = item.summary;
         if (readBtn) {
           readBtn.textContent = item.cta;
           readBtn.setAttribute("href", item.url);
-        }
-        if (metaTags) {
-          metaTags.innerHTML = item.tags.map(function (t) {
-            return '<span class="cf-tag">' + escapeHtml(t) + '</span>';
-          }).join("");
         }
       }
 
@@ -577,22 +558,28 @@
       swapTimer = setTimeout(function () {
         applyText();
         metaInner.classList.remove("is-swapping");
-      }, 135);
+      }, 150);
     }
 
-    function renderFrame(pos) {
-      var narrow = stageW < 640;
-      var centerGap = cardSize * (narrow ? 0.56 : 0.72);
-      var stackStep = cardSize * (narrow ? 0.19 : 0.27);
-      var maxAngle = narrow ? 42 : 46;
-      var activeZ = narrow ? 38 : 68;
+    /* Smooth C∞ analytic rendering + zero-gravity floating buoyancy */
+    function renderFrame(pos, nowMs) {
+      var narrow = stageW < 680;
+      var stackStep = cardSize * (narrow ? 0.23 : 0.31);
+      var centerBoost = cardSize * (narrow ? 0.46 : 0.61);
+      var maxAngle = narrow ? 44 : 48;
+      var activeZ = narrow ? 54 : 94;
       var nearest = clampIndex(Math.round(pos));
+      var tSec = nowMs * 0.001;
+      var isLight = currentTheme() === "light";
+
+      // Aerodynamic banking & buoyant lift proportional to glide speed
+      var bankRotY = clamp(velocity * 3.1, -10.0, 10.0);
+      var bankLift = Math.min(Math.abs(velocity) * 3.2, 11);
 
       for (var i = 0; i < nodes.length; i++) {
         var n = nodes[i];
         var d = i - pos;
         var absD = Math.abs(d);
-        var sign = d === 0 ? 0 : (d > 0 ? 1 : -1);
 
         if (absD > 4.6) {
           n.el.style.visibility = "hidden";
@@ -603,30 +590,72 @@
         n.el.style.visibility = "visible";
         n.el.style.pointerEvents = "auto";
 
-        var step1 = Math.min(absD, 1);
-        var stepRest = Math.max(absD - 1, 0);
+        var gaussActive = Math.exp(-d * d * 1.45);
+        var gaussWide = Math.exp(-d * d * 0.68);
 
-        var x = sign * (step1 * centerGap + stepRest * stackStep);
-        var rotY = -sign * (step1 * maxAngle + Math.min(stepRest, 3.2) * 2.6);
-        var z = activeZ - step1 * 158 - stepRest * 54;
-        var scale = 1.07 - step1 * 0.21 - Math.min(stepRest, 4) * 0.052;
-        var shadeAlpha = Math.min(0.56, step1 * 0.26 + stepRest * 0.12);
+        // 1. Smooth C∞ horizontal spacing (wide clean crossover gap at |d|=0.5, zero 3D clipping)
+        var x = d * stackStep + Math.tanh(d * 1.22) * centerBoost;
+
+        // 2. Smooth C∞ Y rotation + aerodynamic glide banking + magnetic cursor parallax
+        var rotY = -maxAngle * Math.tanh(d * 0.96) + bankRotY * (0.4 + 0.6 * gaussActive);
+        var rotX = 0;
+        var rotZ = 0;
+        var floatY = -7.0 * gaussActive; // Active piece gently hovers slightly higher above wings
+
+        // 3. Zero-gravity floating harmonic breath + magnetic cursor parallax
+        if (!reduceMotion) {
+          var phase = tSec * 1.12 + i * 0.94;
+          floatY += Math.sin(phase) * (4.0 + gaussActive * 5.8) - bankLift * (0.35 + 0.65 * gaussActive);
+          rotX = Math.cos(phase * 0.84) * (0.8 + gaussActive * 1.0) - ptrY * 5.4 * gaussActive;
+          rotZ = Math.sin(phase * 0.60) * (0.28 + gaussActive * 0.38);
+          rotY += ptrX * 6.4 * gaussActive;
+        }
+
+        // 4. Smooth Z levitation bloom & scale (zero plane intersection during glide)
+        var z = activeZ * Math.exp(-d * d * 1.08) - (1 - Math.exp(-d * d * 0.65)) * 134 - absD * 42;
+        var scale = 0.76 + 0.31 * gaussWide;
+
+        // 5. Soft depth dimming scrim
+        var shadeAlpha = clamp((1 - gaussWide) * 0.42 + Math.max(0, absD - 1.2) * 0.08, 0, 0.56);
         var zIdx = Math.round(100 - absD * 12);
 
         n.el.style.transform =
-          "translate3d(" + x.toFixed(2) + "px, 0px, " + z.toFixed(2) + "px) " +
+          "translate3d(" + x.toFixed(2) + "px, " + floatY.toFixed(2) + "px, " + z.toFixed(2) + "px) " +
           "rotateY(" + rotY.toFixed(2) + "deg) " +
+          "rotateX(" + rotX.toFixed(2) + "deg) " +
+          "rotateZ(" + rotZ.toFixed(2) + "deg) " +
           "scale(" + scale.toFixed(4) + ")";
         n.el.style.zIndex = String(zIdx);
-        n.el.classList.toggle("is-active", i === nearest && absD < 0.35);
+        n.el.classList.toggle("is-active", i === nearest && absD < 0.34);
 
         if (n.shade) {
           n.shade.style.opacity = shadeAlpha.toFixed(3);
         }
 
-        var edgeFade = absD > 4.15 ? Math.max(0, 1 - (absD - 4.15) / 0.55) : 1;
+        // Detached grounded shadow scales inversely with floatY -> authentic floating weightlessness!
+        if (n.shadow) {
+          var sScale = 1 - floatY * 0.015;
+          var sAlpha = clamp((0.46 + 0.54 * gaussActive) * (1 - floatY * 0.018), 0.18, 0.96);
+          n.shadow.style.transform =
+            "translate3d(0px, " + (-floatY * 0.92).toFixed(2) + "px, 0px) rotateX(82deg) scale(" + sScale.toFixed(3) + ")";
+          n.shadow.style.opacity = sAlpha.toFixed(3);
+        }
+
+        // Moving satin glass specular highlight on active card
+        if (n.specular && gaussActive > 0.25) {
+          var mx = (50 + ptrX * 34).toFixed(1) + "%";
+          var my = (36 + ptrY * 30).toFixed(1) + "%";
+          n.specular.style.setProperty("--mx", mx);
+          n.specular.style.setProperty("--my", my);
+        }
+
+        // Solid albums for |d| <= 4.1 (zero gray translucency on light stone bg!)
+        var edgeFade = absD > 4.15 ? Math.max(0, 1 - (absD - 4.15) / 0.45) : 1;
         if (n.front) n.front.style.opacity = edgeFade.toFixed(3);
-        if (n.refl) n.refl.style.opacity = (edgeFade * (currentTheme() === "light" ? 0.20 : 0.36)).toFixed(3);
+        if (n.refl) {
+          var baseRefl = isLight ? 0.14 : 0.25;
+          n.refl.style.opacity = (edgeFade * baseRefl * (0.55 + 0.45 * gaussActive)).toFixed(3);
+        }
         for (var e = 0; e < n.edges.length; e++) {
           n.edges[e].style.opacity = edgeFade.toFixed(3);
         }
@@ -635,42 +664,67 @@
       syncMeta(nearest, false);
     }
 
-    function tick() {
+    /* Frame-delta normalized silky fluid spring loop */
+    function tick(now) {
       rafId = null;
+      if (document.hidden || !inViewport) return;
+
+      var dt = Math.min(0.032, Math.max(0.004, (now - lastFrameTime) / 1000));
+      lastFrameTime = now;
+
+      // Damped cursor parallax tracking
+      var ptrLerp = 1 - Math.exp(-dt * 6.0);
+      ptrX += (ptrTargetX - ptrX) * ptrLerp;
+      ptrY += (ptrTargetY - ptrY) * ptrLerp;
+
       if (isDragging) {
-        currentPos += (targetPos - currentPos) * 0.38;
-        renderFrame(currentPos);
-        if (Math.abs(targetPos - currentPos) > 0.0008) {
-          rafId = requestAnimationFrame(tick);
+        var prev = currentPos;
+        var dragLerp = 1 - Math.exp(-dt * 20);
+        currentPos += (targetPos - currentPos) * dragLerp;
+        velocity = (currentPos - prev) / dt;
+      } else {
+        // Silky dreamy critically-damped floating spring (identical at 60/120/240Hz!)
+        var stiffness = 34;
+        var damping = 11.4;
+        var accel = (targetPos - currentPos) * stiffness - velocity * damping;
+        velocity += accel * dt;
+        currentPos += velocity * dt;
+
+        if (Math.abs(targetPos - currentPos) < 0.0008 && Math.abs(velocity) < 0.004) {
+          currentPos = targetPos;
+          velocity = 0;
         }
-        return;
       }
 
-      var force = (targetPos - currentPos) * 0.135;
-      velocity = (velocity + force) * 0.76;
-      currentPos += velocity;
+      renderFrame(currentPos, now);
 
-      if (Math.abs(targetPos - currentPos) < 0.0006 && Math.abs(velocity) < 0.0006) {
-        currentPos = targetPos;
-        velocity = 0;
-        renderFrame(currentPos);
-        return;
+      // Keep running gently for zero-gravity floating breath while visible in viewport
+      if (!reduceMotion) {
+        rafId = requestAnimationFrame(tick);
+      } else if (Math.abs(targetPos - currentPos) > 0.001 || Math.abs(velocity) > 0.005) {
+        rafId = requestAnimationFrame(tick);
       }
-
-      renderFrame(currentPos);
-      rafId = requestAnimationFrame(tick);
     }
 
     function ensureLoop() {
-      if (!rafId) rafId = requestAnimationFrame(tick);
+      if (!rafId && inViewport && !document.hidden) {
+        lastFrameTime = performance.now();
+        rafId = requestAnimationFrame(tick);
+      }
     }
 
     function goTo(idx) {
-      targetPos = clampIndex(idx);
+      var next = clampIndex(idx);
+      var diff = next - targetPos;
+      targetPos = next;
+      // Subtle floating impulse for responsive launch
+      if (!reduceMotion && Math.abs(diff) > 0.01) {
+        velocity += clamp(diff * 1.4, -3.2, 3.2);
+      }
       if (reduceMotion) {
         currentPos = targetPos;
         velocity = 0;
-        renderFrame(currentPos);
+        renderFrame(currentPos, performance.now());
       } else {
         ensureLoop();
       }
@@ -690,11 +744,28 @@
       targetPos = initIdx;
       velocity = 0;
       activeIndex = -1;
-      renderFrame(currentPos);
+      renderFrame(currentPos, performance.now());
       syncMeta(initIdx, true);
+      ensureLoop();
     }
 
-    /* ---- Pointer Drag (Mouse + Touch with vertical-scroll yield) ---- */
+    /* ---- Magnetic Cursor Parallax inside Gallery ---- */
+    if (!isTouch && !reduceMotion && stageWrap) {
+      stageWrap.addEventListener("pointermove", function (e) {
+        if (isDragging) return;
+        var rect = stage.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        ptrTargetX = clamp(((e.clientX - rect.left) / rect.width - 0.5) * 2, -1, 1);
+        ptrTargetY = clamp(((e.clientY - rect.top) / rect.height - 0.5) * 2, -1, 1);
+        ensureLoop();
+      });
+      stageWrap.addEventListener("pointerleave", function () {
+        ptrTargetX = 0;
+        ptrTargetY = 0;
+      });
+    }
+
+    /* ---- Pointer Drag (Mouse + Touch with Vertical Page Scroll Yield) ---- */
     var isDragging = false;
     var pointerId = null;
     var dragStartX = 0;
@@ -704,7 +775,7 @@
     var lastTime = 0;
     var dragVelX = 0;
     var wasDrag = false;
-    var gestureLock = null; // null | "x" | "y"
+    var gestureLock = null;
 
     function startDrag(clientX, clientY) {
       isDragging = true;
@@ -716,7 +787,6 @@
       lastX = clientX;
       lastTime = performance.now();
       dragVelX = 0;
-      velocity = 0;
     }
 
     function moveDrag(clientX, clientY) {
@@ -739,12 +809,11 @@
       lastX = clientX;
       lastTime = now;
 
-      var dragScale = Math.max(150, cardSize * 0.68);
+      var dragScale = Math.max(155, cardSize * 0.66);
       var raw = dragStartPos - dx / dragScale;
       var maxIdx = Math.max(0, activeItems.length - 1);
-      // Rubber-band edge resistance beyond 0 or maxIdx
-      if (raw < 0) raw = raw * 0.28;
-      else if (raw > maxIdx) raw = maxIdx + (raw - maxIdx) * 0.28;
+      if (raw < 0) raw = raw * 0.25;
+      else if (raw > maxIdx) raw = maxIdx + (raw - maxIdx) * 0.25;
 
       targetPos = raw;
       ensureLoop();
@@ -756,9 +825,8 @@
       isDragging = false;
       stage.classList.remove("is-dragging");
       if (gestureLock === "x") {
-        // Momentum flick projection + snap to nearest cover
-        var flick = -dragVelX * 0.62;
-        var projected = targetPos + Math.max(-1.6, Math.min(1.6, flick));
+        var flick = -dragVelX * 0.82;
+        var projected = targetPos + clamp(flick, -2.0, 2.0);
         targetPos = clampIndex(Math.round(projected));
         ensureLoop();
         setTimeout(function () { wasDrag = false; }, 60);
@@ -790,30 +858,83 @@
       endDrag();
     });
 
-    /* ---- Horizontal Trackpad & Shift+Wheel Control ---- */
+    /* ---- Direct Mouse-Wheel & Trackpad Flywheel over Gallery Zone ----
+       Hover anywhere on the Cover Flow stage or metadata and spin your
+       mouse wheel (vertical OR horizontal) to glide seamlessly!
+       At index 0 (scrolling up) or last index (extra scroll down),
+       it gracefully releases to normal page scroll so you never feel trapped. */
     var wheelSnapTimer = null;
-    stage.addEventListener("wheel", function (e) {
-      var horizontal = Math.abs(e.deltaX) > Math.abs(e.deltaY) && Math.abs(e.deltaX) > 2;
-      var shifted = e.shiftKey && Math.abs(e.deltaY) > 2;
-      if (!horizontal && !shifted) return;
+    var wheelBoundaryAccum = 0;
+    var wheelResetTimer = null;
+    var wheelZone = stageWrap || stage;
 
-      e.preventDefault();
-      var delta = horizontal ? e.deltaX : e.deltaY;
+    function onGalleryWheel(e) {
       var maxIdx = Math.max(0, activeItems.length - 1);
-      targetPos = Math.max(-0.25, Math.min(maxIdx + 0.25, targetPos + delta / 260));
-      ensureLoop();
+      if (maxIdx === 0) return;
 
+      var useX = Math.abs(e.deltaX) > Math.abs(e.deltaY);
+      var raw = useX ? e.deltaX : e.deltaY;
+      if (Math.abs(raw) < 1.5) return;
+
+      // Normalize line/page wheel units
+      if (e.deltaMode === 1) raw *= 36;
+      else if (e.deltaMode === 2) raw *= 320;
+
+      // Only capture vertical wheel when user is parked at the top gallery view:
+      // if scrolling UP while scrollY > 4, always let the page finish returning to top first!
+      if (!useX) {
+        if (window.scrollY > 4 && raw < 0) return;
+        if (window.scrollY > 80) return;
+      }
+
+      // Smart boundary release for vertical wheel so user can scroll page naturally past gallery
+      if (!useX) {
+        var atStart = Math.round(targetPos) <= 0 && currentPos <= 0.12 && raw < 0;
+        var atEnd = Math.round(targetPos) >= maxIdx && currentPos >= maxIdx - 0.12 && raw > 0;
+        if (atStart) {
+          return; // Already at top of page
+        }
+        if (atEnd) {
+          wheelBoundaryAccum += raw;
+          clearTimeout(wheelResetTimer);
+          wheelResetTimer = setTimeout(function () { wheelBoundaryAccum = 0; }, 520);
+          if (wheelBoundaryAccum > 180) {
+            return; // Graceful release to vertical page scroll below gallery!
+          }
+          e.preventDefault();
+          return;
+        }
+      }
+
+      wheelBoundaryAccum = 0;
+      e.preventDefault();
+
+      var isNotchedMouse = Math.abs(raw) >= 65;
+      if (isNotchedMouse) {
+        // Desktop mouse wheel notch: crisp fluid single-step chaining (spin 3 clicks -> glide 3 covers!)
+        var dir = raw > 0 ? 1 : -1;
+        var baseTarget = Math.round(targetPos);
+        var nextTarget = clampIndex(baseTarget + dir);
+        if (nextTarget !== targetPos) {
+          targetPos = nextTarget;
+          velocity += dir * 2.5;
+        }
+      } else {
+        // Smooth laptop trackpad gesture: continuous proportional glide + soft snap on release
+        targetPos = clamp(targetPos + raw / 200, -0.18, maxIdx + 0.18);
+      }
+
+      ensureLoop();
       clearTimeout(wheelSnapTimer);
       wheelSnapTimer = setTimeout(function () {
         targetPos = clampIndex(Math.round(targetPos));
         ensureLoop();
-      }, 130);
-    }, { passive: false });
+      }, 150);
+    }
 
-    /* ---- Keyboard & Arrow Controls ---- */
-    if (prevBtn) prevBtn.addEventListener("click", function () { goTo(Math.round(targetPos) - 1); });
-    if (nextBtn) nextBtn.addEventListener("click", function () { goTo(Math.round(targetPos) + 1); });
+    (galleryBand || wheelZone).addEventListener("wheel", onGalleryWheel, { passive: false });
 
+    /* ---- Keyboard Navigation ---- */
     document.addEventListener("keydown", function (e) {
       var tag = (e.target && e.target.tagName) || "";
       if (tag === "INPUT" || tag === "TEXTAREA" || (e.target && e.target.isContentEditable)) return;
@@ -829,7 +950,7 @@
       }
     });
 
-    /* ---- Category Filters ---- */
+    /* ---- Borderless Category Filters ---- */
     var filterBtns = document.querySelectorAll(".cf-filter-btn[data-filter]");
     filterBtns.forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -846,26 +967,51 @@
       });
     });
 
-    /* ---- Resize & Theme Reflection Sync ---- */
+    /* ---- Visibility / Viewport Power Optimization ---- */
+    if ("IntersectionObserver" in window && galleryBand) {
+      var vio = new IntersectionObserver(function (entries) {
+        inViewport = entries[0].isIntersecting;
+        if (inViewport) ensureLoop();
+      }, { rootMargin: "120px" });
+      vio.observe(galleryBand);
+    }
+
+    document.addEventListener("visibilitychange", function () {
+      if (!document.hidden) ensureLoop();
+    });
+
     var resizeTimer = null;
     window.addEventListener("resize", function () {
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(function () {
         measure();
-        renderFrame(currentPos);
+        renderFrame(currentPos, performance.now());
       }, 120);
     });
 
     document.querySelectorAll("[data-theme-toggle]").forEach(function (btn) {
-      btn.addEventListener("click", function () { renderFrame(currentPos); });
+      btn.addEventListener("click", function () {
+        renderFrame(currentPos, performance.now());
+      });
     });
 
+    // Expose read-only diagnostics for automated physics verification
+    window.__cfState = function () {
+      return {
+        pos: Number(currentPos.toFixed(4)),
+        target: Number(targetPos.toFixed(4)),
+        vel: Number(velocity.toFixed(4)),
+        active: activeIndex,
+        count: activeItems.length
+      };
+    };
+
     measure();
-    mountDeck(GALLERY_ITEMS, 4); // Start centered on NO.05 HashMap for symmetrical 4+1+4 wings
+    mountDeck(GALLERY_ITEMS, 4); // Start symmetrically centered on NO.05 HashMap
   })();
 
   /* ==========================================================
-   * 4. Monospace Spec Log Typewriter (#binft)
+   * 4. Quiet Monospace Log Typewriter (#binft)
    * ========================================================== */
   (function initTypewriter() {
     var el = document.getElementById("binft");
@@ -878,38 +1024,35 @@
     var deleting = false;
 
     function step() {
-      if (document.hidden) {
-        setTimeout(step, 500);
-        return;
-      }
+      if (document.hidden) { setTimeout(step, 500); return; }
       var full = phrases[pIdx];
       if (!deleting) {
         cIdx++;
         el.textContent = full.slice(0, cIdx);
         if (cIdx >= full.length) {
           deleting = true;
-          setTimeout(step, 2600);
+          setTimeout(step, 2800);
           return;
         }
-        setTimeout(step, 62);
+        setTimeout(step, 64);
       } else {
         cIdx--;
         el.textContent = full.slice(0, cIdx);
         if (cIdx <= 0) {
           deleting = false;
           pIdx = (pIdx + 1) % phrases.length;
-          setTimeout(step, 420);
+          setTimeout(step, 460);
           return;
         }
-        setTimeout(step, 32);
+        setTimeout(step, 34);
       }
     }
     el.textContent = "";
-    setTimeout(step, 500);
+    setTimeout(step, 600);
   })();
 
   /* ==========================================================
-   * 5. Scroll Reveal, Skill Gauge Fill & Navbar Scroll-Spy
+   * 5. Scroll Reveal, Skill Bar Fill & Navbar Scroll-Spy
    * ========================================================== */
   (function initRevealAndSpy() {
     var items = document.querySelectorAll(".reveal");
@@ -929,32 +1072,28 @@
       }
     }
 
-    // Skill precision bar fill animation when #skills enters viewport
     var skillSection = document.getElementById("skills");
     if (skillSection && !reduceMotion && "IntersectionObserver" in window) {
       var bars = skillSection.querySelectorAll(".progress-fill[data-width]");
       bars.forEach(function (b) { b.style.width = "0%"; });
       var sio = new IntersectionObserver(function (entries) {
         if (entries[0].isIntersecting) {
-          bars.forEach(function (b) {
-            b.style.width = b.getAttribute("data-width") || "0%";
-          });
+          bars.forEach(function (b) { b.style.width = b.getAttribute("data-width") || "0%"; });
           sio.disconnect();
         }
       }, { threshold: 0.15 });
       sio.observe(skillSection);
     }
 
-    // Navbar scroll-spy for homepage section anchors
     var navLinks = Array.from(document.querySelectorAll('.nav-links a[href^="#"]'));
     if (navLinks.length) {
       var targets = navLinks.map(function (a) {
         var id = a.getAttribute("href").slice(1);
-        return { link: a, el: document.getElementById(id), id: id };
+        return { link: a, el: document.getElementById(id) };
       }).filter(function (t) { return !!t.el; });
 
       function updateSpy() {
-        var y = window.scrollY + 140;
+        var y = window.scrollY + 180;
         var current = targets[0];
         for (var i = 0; i < targets.length; i++) {
           if (targets[i].el.offsetTop <= y) current = targets[i];
@@ -972,60 +1111,56 @@
    * 6. Post Reading Progress Bar & Code Block COPY Button
    * ========================================================== */
   (function initPostReading() {
-    if (document.querySelector(".post-content")) {
-      var bar = document.createElement("div");
-      bar.className = "reading-progress";
-      bar.setAttribute("aria-hidden", "true");
-      document.body.appendChild(bar);
+    if (!document.querySelector(".post-content")) return;
 
-      var updateBar = function () {
-        var max = document.documentElement.scrollHeight - window.innerHeight;
-        var pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
-        bar.style.width = pct.toFixed(1) + "%";
-      };
-      window.addEventListener("scroll", updateBar, { passive: true });
-      updateBar();
+    var bar = document.createElement("div");
+    bar.className = "reading-progress";
+    bar.setAttribute("aria-hidden", "true");
+    document.body.appendChild(bar);
 
-      document.querySelectorAll(".post-content pre").forEach(function (pre) {
-        var btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "code-copy-btn";
-        btn.textContent = "COPY";
-        btn.addEventListener("click", function () {
-          var code = pre.querySelector("code");
-          var txt = (code ? code.innerText : pre.innerText) || "";
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(txt).then(function () {
-              btn.textContent = "COPIED";
-              setTimeout(function () { btn.textContent = "COPY"; }, 1600);
-            }).catch(function () {});
-          }
-        });
-        pre.appendChild(btn);
-      });
+    function updateBar() {
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      var pct = max > 0 ? Math.min(100, Math.max(0, (window.scrollY / max) * 100)) : 0;
+      bar.style.width = pct.toFixed(1) + "%";
     }
+    window.addEventListener("scroll", updateBar, { passive: true });
+    updateBar();
+
+    document.querySelectorAll(".post-content pre").forEach(function (pre) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "code-copy-btn";
+      btn.textContent = "COPY";
+      btn.addEventListener("click", function () {
+        var code = pre.querySelector("code");
+        var txt = (code ? code.innerText : pre.innerText) || "";
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(txt).then(function () {
+            btn.textContent = "COPIED";
+            setTimeout(function () { btn.textContent = "COPY"; }, 1600);
+          }).catch(function () {});
+        }
+      });
+      pre.appendChild(btn);
+    });
   })();
 
   /* ==========================================================
-   * 7. Precision Back-to-Top Dial
+   * 7. Quiet Floating Back-to-Top Circle
    * ========================================================== */
   (function initBackToTop() {
     var btn = document.createElement("button");
     btn.type = "button";
     btn.className = "back-to-top";
     btn.setAttribute("aria-label", "返回顶部");
-    btn.innerHTML = '<span>↑</span><span class="btt-pct">0%</span>';
-    var pctEl = btn.querySelector(".btt-pct");
+    btn.textContent = "↑";
     btn.addEventListener("click", function () {
       window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
     });
     document.body.appendChild(btn);
 
     function syncScroll() {
-      var max = document.documentElement.scrollHeight - window.innerHeight;
-      var pct = max > 0 ? Math.min(100, Math.round((window.scrollY / max) * 100)) : 0;
-      pctEl.textContent = pct + "%";
-      btn.classList.toggle("is-visible", window.scrollY > 360);
+      btn.classList.toggle("is-visible", window.scrollY > 420);
     }
     window.addEventListener("scroll", syncScroll, { passive: true });
     syncScroll();
@@ -1045,13 +1180,11 @@
     sec.className = "comments card";
     sec.id = "comments";
     sec.innerHTML =
-      '<div class="comments-box">' +
-        '<div class="comments-head">' +
-          '<h2>' + (isPost ? "评论讨论" : "全站留言板") + '</h2>' +
-          '<span class="comments-hint">POWERED BY GITHUB DISCUSSIONS · GISCUS</span>' +
-        '</div>' +
-        '<div class="giscus-mount"></div>' +
-      '</div>';
+      '<div class="comments-head">' +
+        '<h2>' + (isPost ? "评论" : "留言板") + '</h2>' +
+        '<span class="comments-hint">GITHUB DISCUSSIONS · GISCUS</span>' +
+      '</div>' +
+      '<div class="giscus-mount"></div>';
 
     footer.parentNode.insertBefore(sec, footer);
 
