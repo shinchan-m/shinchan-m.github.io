@@ -1,6 +1,6 @@
 /**
- * MJC no Gakushuu Note — v3.5 Floating Architectural Minimalism
- * Zero-Gravity C∞ 3D Cover Flow · Direct Wheel Flywheel · Magnetic Parallax
+ * MJC no Gakushuu Note — Collector Edition Minimalism
+ * Physical 18px 3D Album Boxes · Fluid Momentum Flywheel · Per-Card Elastic Wave
  * Zero external dependencies · Frame-delta normalized 60/120/240fps physics
  */
 (function () {
@@ -17,7 +17,7 @@
   var isTouch = window.matchMedia("(hover: none), (pointer: coarse)").matches;
 
   /* ==========================================================
-   * 1. Theme Controller (Carbon Noir default / Gallery Stone)
+   * 1. Theme Controller (Studio Obsidian Noir / Museum Limestone)
    * ========================================================== */
   var THEME_KEY = "mjc-theme";
 
@@ -45,12 +45,12 @@
   function syncThemeUI() {
     var dark = currentTheme() === "dark";
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", dark ? "#08080A" : "#F9F9F8");
+    if (meta) meta.setAttribute("content", dark ? "#070709" : "#F4F4F1");
     document.querySelectorAll("[data-theme-label]").forEach(function (el) {
-      el.textContent = dark ? "NOIR" : "STONE";
+      el.textContent = dark ? "深色" : "浅色";
     });
     document.querySelectorAll("[data-theme-toggle]").forEach(function (btn) {
-      btn.setAttribute("title", dark ? "当前：曜石深黑（点击切换画廊石白）" : "当前：画廊石白（点击切换曜石深黑）");
+      btn.setAttribute("title", dark ? "当前：曜石深黑（点击切换石灰浅白）" : "当前：石灰浅白（点击切换曜石深黑）");
     });
   }
 
@@ -68,57 +68,80 @@
   syncThemeUI();
 
   /* ==========================================================
-   * 2. Curated Museum-Edition 1:1 Gallery Dataset
-   *    Set `cover: "assets/..."` on any entry to show a 1:1 photo
-   *    with `object-fit: cover`; empty `cover` renders the bespoke
-   *    monolithic mineral-obsidian art sleeve automatically.
+   * 2. 9 Collector-Grade Physical Album Box Editions
+   *    Alternating dark obsidian & sculptural light parchment/platinum
+   *    collector sleeves for authentic museum tonal rhythm!
+   *    Set `cover: "assets/..."` on any item to display a 1:1 photo.
    * ========================================================== */
   var GALLERY_ITEMS = [
     {
       id: "mai-sui-yu-yang",
       no: "01",
+      spineTag: "FICTION",
       year: "2026.11",
       title: "麦穗与羊",
       shortTitle: "麦穗与羊",
-      subtitle: "FICTION · 109 PAGES",
+      subtitle: "COLLECTOR EDITION · 109P",
       category: "青春文学",
       cats: ["青春文学"],
       date: "2026.11.18",
       cover: "",
       url: "posts/mai-sui-yu-yang.html",
-      cta: "阅读全文 →",
-      artA: "#221e19",
-      artB: "#0d0c0a",
-      artHi: "rgba(212, 191, 152, 0.16)",
-      stroke: "#d4c2a3",
-      glow: "#b8a382",
+      cta: "阅读全文",
+      lightSleeve: true,
+      artA: "#EFE9DC",
+      artB: "#D8CDB8",
+      artHi: "rgba(255, 250, 238, 0.72)",
+      artLo: "rgba(186, 152, 98, 0.24)",
+      artOrb: "rgba(216, 168, 92, 0.36)",
+      artInk: "#1B1813",
+      artMuted: "rgba(27, 24, 19, 0.52)",
+      artRule: "rgba(27, 24, 19, 0.14)",
+      artWm: "rgba(27, 24, 19, 0.06)",
+      spineLo: "#B8AA92",
+      spineMid: "#D4C8B2",
+      spineHi: "#EAE1D0",
+      stroke: "#8A6934",
+      glow: "#C8AE82",
       motif: "wheat",
       summary: "一段关于杨沫与宋穗的青春故事，从九年级的同桌开始。含 109 页网页精排阅读版与原版 PDF。"
     },
     {
       id: "copilot-personal-agent-research",
       no: "02",
+      spineTag: "AGENT LAB",
       year: "2026.11",
       title: "个人版 Microsoft Copilot 的编程 Agent 接入研究",
       shortTitle: "Copilot Agent 研究",
-      subtitle: "OFFLINE EXPERIMENTS · 04",
+      subtitle: "OFFLINE LABS · 04",
       category: "AI Agent",
       cats: ["AI Agent"],
       date: "2026.11.11",
       cover: "",
       url: "posts/copilot-personal-agent-research.html",
-      cta: "阅读全文 →",
-      artA: "#161c26",
-      artB: "#0a0c10",
-      artHi: "rgba(130, 168, 224, 0.16)",
-      stroke: "#98b8e8",
-      glow: "#6a8ec4",
+      cta: "阅读全文",
+      lightSleeve: false,
+      artA: "#142238",
+      artB: "#080D16",
+      artHi: "rgba(118, 174, 245, 0.26)",
+      artLo: "rgba(44, 86, 156, 0.28)",
+      artOrb: "rgba(96, 158, 242, 0.34)",
+      artInk: "#F3F6FA",
+      artMuted: "rgba(216, 228, 246, 0.52)",
+      artRule: "rgba(186, 212, 248, 0.14)",
+      artWm: "rgba(255, 255, 255, 0.055)",
+      spineLo: "#09101C",
+      spineMid: "#1B2E4B",
+      spineHi: "#3A5A8A",
+      stroke: "#9CC4FA",
+      glow: "#5B8AD4",
       motif: "protocol",
       summary: "用四组离线实验区分消费者 Copilot 的普通聊天兼容、模型标签与真正的工具调用。附固定提交与可复现脚本。"
     },
     {
       id: "deepseek-qq-astrbot-napcat-guide",
       no: "03",
+      spineTag: "HANDBOOK",
       year: "2026.10",
       title: "AstrBot + NapCat + DeepSeek 通用 QQ 机器人接入教程",
       shortTitle: "QQ 机器人手册",
@@ -128,18 +151,29 @@
       date: "2026.10.28",
       cover: "",
       url: "posts/deepseek-qq-astrbot-napcat-guide.html",
-      cta: "阅读全文 →",
-      artA: "#1c1826",
-      artB: "#0b0a10",
-      artHi: "rgba(164, 146, 214, 0.16)",
-      stroke: "#b8a8e2",
-      glow: "#8b7ab8",
+      cta: "阅读全文",
+      lightSleeve: false,
+      artA: "#221A34",
+      artB: "#0B0912",
+      artHi: "rgba(178, 152, 240, 0.26)",
+      artLo: "rgba(94, 68, 158, 0.24)",
+      artOrb: "rgba(164, 134, 236, 0.34)",
+      artInk: "#F4F2FA",
+      artMuted: "rgba(222, 214, 246, 0.52)",
+      artRule: "rgba(202, 188, 244, 0.14)",
+      artWm: "rgba(255, 255, 255, 0.055)",
+      spineLo: "#0E0B18",
+      spineMid: "#2A2042",
+      spineHi: "#514078",
+      stroke: "#C7B5F6",
+      glow: "#8D75C6",
       motif: "nodes",
       summary: "按 27 个章节完整拆解 NapCat 登录、OneBot 连接、DeepSeek 模型、长期记忆、语音与故障排查。"
     },
     {
       id: "windows-docker-linux-mysql",
       no: "04",
+      spineTag: "DEVOPS",
       year: "2026.10",
       title: "在 Windows 上用 Docker 跑 Linux 版 MySQL 的完整过程",
       shortTitle: "Docker · Linux MySQL",
@@ -149,18 +183,29 @@
       date: "2026.10.10",
       cover: "",
       url: "posts/windows-docker-linux-mysql.html",
-      cta: "阅读全文 →",
-      artA: "#142024",
-      artB: "#090d0f",
-      artHi: "rgba(114, 184, 198, 0.16)",
-      stroke: "#8ec8d4",
-      glow: "#5a9aa8",
+      cta: "阅读全文",
+      lightSleeve: true,
+      artA: "#E7ECEE",
+      artB: "#C7D3D8",
+      artHi: "rgba(255, 255, 255, 0.78)",
+      artLo: "rgba(74, 136, 152, 0.20)",
+      artOrb: "rgba(88, 162, 182, 0.30)",
+      artInk: "#121D22",
+      artMuted: "rgba(18, 29, 34, 0.52)",
+      artRule: "rgba(18, 29, 34, 0.14)",
+      artWm: "rgba(18, 29, 34, 0.06)",
+      spineLo: "#9DB0B8",
+      spineMid: "#BDCDD3",
+      spineHi: "#DFE7EA",
+      stroke: "#266376",
+      glow: "#6DA6B8",
       motif: "container",
       summary: "不用虚拟机，通过 WSL2 + Docker Desktop 在 Windows 里部署 Linux MySQL 8.0.26，数据放 D 盘并开机自启。"
     },
     {
       id: "hashmap-source-analysis",
       no: "05",
+      spineTag: "JDK CORE",
       year: "2026.07",
       title: "HashMap 源码深度解析：从 put 到 resize",
       shortTitle: "HashMap 源码解析",
@@ -170,18 +215,29 @@
       date: "2026.07.01",
       cover: "",
       url: "posts/hashmap-source-analysis.html",
-      cta: "阅读全文 →",
-      artA: "#1e1d1a",
-      artB: "#0c0c0d",
-      artHi: "rgba(212, 197, 169, 0.17)",
-      stroke: "#d4c5a9",
-      glow: "#a89b82",
+      cta: "阅读全文",
+      lightSleeve: false,
+      artA: "#242019",
+      artB: "#0B0B0D",
+      artHi: "rgba(226, 204, 164, 0.26)",
+      artLo: "rgba(164, 134, 86, 0.22)",
+      artOrb: "rgba(218, 192, 144, 0.34)",
+      artInk: "#F6F4EF",
+      artMuted: "rgba(232, 224, 210, 0.54)",
+      artRule: "rgba(222, 204, 172, 0.16)",
+      artWm: "rgba(255, 255, 255, 0.055)",
+      spineLo: "#0E0D0B",
+      spineMid: "#2E281F",
+      spineHi: "#5B4F3E",
+      stroke: "#DFC9A2",
+      glow: "#B9A47F",
       motif: "hashmap",
       summary: "逐行分析扰动函数、哈希冲突、红黑树转换阈值与 JDK 1.8 位运算扩容——不背八股，真正看懂源码。"
     },
     {
       id: "ai-agent-differentiation",
       no: "06",
+      spineTag: "AI + JAVA",
       year: "2026.06",
       title: "AI Agent + Java：大二生的差异化竞争策略",
       shortTitle: "AI Agent + Java",
@@ -191,60 +247,93 @@
       date: "2026.06.25",
       cover: "",
       url: "posts/ai-agent-differentiation.html",
-      cta: "阅读全文 →",
-      artA: "#14201c",
-      artB: "#090d0c",
-      artHi: "rgba(116, 178, 152, 0.16)",
-      stroke: "#8cc4ac",
-      glow: "#5a927a",
+      cta: "阅读全文",
+      lightSleeve: false,
+      artA: "#122620",
+      artB: "#070E0C",
+      artHi: "rgba(116, 204, 168, 0.26)",
+      artLo: "rgba(42, 114, 88, 0.24)",
+      artOrb: "rgba(96, 188, 152, 0.32)",
+      artInk: "#F2F7F5",
+      artMuted: "rgba(206, 232, 222, 0.52)",
+      artRule: "rgba(164, 218, 198, 0.14)",
+      artWm: "rgba(255, 255, 255, 0.055)",
+      spineLo: "#08120F",
+      spineMid: "#19352C",
+      spineHi: "#356857",
+      stroke: "#9ADCC2",
+      glow: "#589D82",
       motif: "agent",
       summary: "95% 的候选人简历上没有 AI 项目。用 Spring Boot + LangChain4j + DeepSeek 打造完整 Agent 系统。"
     },
     {
       id: "job-market-2026-truth",
       no: "07",
+      spineTag: "INSIGHT",
       year: "2026.06",
       title: "2026 就业市场真相：Java 没死，但 CRUD 的窗口已经关闭",
       shortTitle: "2026 就业真相",
-      subtitle: "TELEMETRY · 42,000 ROLES",
+      subtitle: "MARKET · 42,000 ROLES",
       category: "就业真相",
       cats: ["就业真相"],
       date: "2026.06.24",
       cover: "",
       url: "posts/job-market-2026-truth.html",
-      cta: "阅读全文 →",
-      artA: "#231918",
-      artB: "#0e0a0a",
-      artHi: "rgba(206, 142, 126, 0.16)",
-      stroke: "#d8a496",
-      glow: "#a87062",
+      cta: "阅读全文",
+      lightSleeve: false,
+      artA: "#2E1916",
+      artB: "#0E0808",
+      artHi: "rgba(230, 144, 120, 0.26)",
+      artLo: "rgba(148, 66, 52, 0.24)",
+      artOrb: "rgba(222, 128, 102, 0.32)",
+      artInk: "#FAF4F2",
+      artMuted: "rgba(242, 216, 208, 0.54)",
+      artRule: "rgba(232, 174, 156, 0.15)",
+      artWm: "rgba(255, 255, 255, 0.055)",
+      spineLo: "#140A09",
+      spineMid: "#3B201C",
+      spineHi: "#6F3D35",
+      stroke: "#E8B09E",
+      glow: "#B87260",
       motif: "telemetry",
       summary: "全国 Java 岗 ~42,000，初级岗竞争比 1:35+，阿里系超 80% 要求 AI 技能。用真实数据拆解破局路线。"
     },
     {
       id: "java-roadmap-14-weeks",
       no: "08",
+      spineTag: "ROADMAP",
       year: "2026.06",
       title: "Java 后端实习路线：从 0 到 Offer 的 14 周冲刺计划",
       shortTitle: "14 周到 Offer",
-      subtitle: "SPRINT ARCHITECTURE · 14W",
+      subtitle: "14W SPRINT · 2027 INTERN",
       category: "Java核心",
       cats: ["Java核心", "就业真相"],
       date: "2026.06.23",
       cover: "",
       url: "posts/java-roadmap-14-weeks.html",
-      cta: "阅读全文 →",
-      artA: "#171924",
-      artB: "#0a0b10",
-      artHi: "rgba(146, 156, 212, 0.16)",
-      stroke: "#a8b2e2",
-      glow: "#727cb4",
+      cta: "阅读全文",
+      lightSleeve: true,
+      artA: "#EAEBF0",
+      artB: "#CDD1DC",
+      artHi: "rgba(255, 255, 255, 0.80)",
+      artLo: "rgba(102, 114, 168, 0.20)",
+      artOrb: "rgba(118, 132, 198, 0.30)",
+      artInk: "#131520",
+      artMuted: "rgba(19, 21, 32, 0.52)",
+      artRule: "rgba(19, 21, 32, 0.14)",
+      artWm: "rgba(19, 21, 32, 0.06)",
+      spineLo: "#A6ACBE",
+      spineMid: "#C4C9D6",
+      spineHi: "#E4E6EE",
+      stroke: "#3E4A84",
+      glow: "#7E8AC4",
       motif: "compass",
       summary: "面向 2027 年第一份日常实习，逐天拆解 14 周核心模块——从 Java 源码基础到 AI Agent 工程部署。"
     },
     {
       id: "bookstore-3d",
       no: "09",
+      spineTag: "3D SPACE",
       year: "LIVE 3D",
       title: "樱花书店 · 走进我的 3D 书架",
       shortTitle: "樱花 3D 书店",
@@ -254,99 +343,120 @@
       date: "LIVE · 3D",
       cover: "",
       url: "book/index.html",
-      cta: "走进 3D 书店 →",
-      artA: "#22191e",
-      artB: "#0d0a0c",
-      artHi: "rgba(208, 162, 174, 0.16)",
-      stroke: "#d6adb8",
-      glow: "#a47a86",
+      cta: "走进 3D 书店",
+      lightSleeve: false,
+      artA: "#2B1A24",
+      artB: "#0D080B",
+      artHi: "rgba(228, 166, 184, 0.28)",
+      artLo: "rgba(142, 74, 102, 0.24)",
+      artOrb: "rgba(224, 152, 174, 0.34)",
+      artInk: "#FAF3F6",
+      artMuted: "rgba(242, 218, 226, 0.54)",
+      artRule: "rgba(234, 184, 200, 0.15)",
+      artWm: "rgba(255, 255, 255, 0.055)",
+      spineLo: "#120A0F",
+      spineMid: "#39222F",
+      spineHi: "#6C415A",
+      stroke: "#E8BAC8",
+      glow: "#B67D90",
       motif: "hallway",
       summary: "一间会下雨、有天光的 3D 书店，博客文章实时同步为架上的书。走进去，抽一本，翻开来读。"
     }
   ];
 
-  /* Minimal sculptural geometric art (ECM Records / Dieter Rams gallery aesthetic) */
-  function motifSvg(key, accent) {
-    var a = accent || "#d4c5a9";
-    var w = "rgba(255,255,255,0.48)";
-    var f = "rgba(255,255,255,0.12)";
-    switch (key) {
+  /* Sculptural collector album artworks (rich tonal fill + architectural geometry) */
+  function motifSvg(item) {
+    var a = item.stroke;
+    var light = item.lightSleeve;
+    var w = light ? "rgba(18,20,26,0.58)" : "rgba(255,255,255,0.62)";
+    var f = light ? "rgba(18,20,26,0.14)" : "rgba(255,255,255,0.14)";
+    var fillSoft = light ? "rgba(18,20,26,0.06)" : "rgba(255,255,255,0.06)";
+    var fillAccent = light ? "rgba(138,105,52,0.16)" : "rgba(255,255,255,0.11)";
+    var id = "g-" + item.no;
+
+    switch (item.motif) {
       case "wheat":
-        return '<svg viewBox="0 0 180 150" fill="none">' +
-          '<circle cx="90" cy="75" r="52" stroke="' + f + '" stroke-width="0.9"/>' +
-          '<path d="M90 124 V26" stroke="' + w + '" stroke-width="1"/>' +
-          '<path d="M90 96 C70 88 64 74 70 62 C80 69 87 80 90 96Z" stroke="' + a + '" stroke-width="1"/>' +
-          '<path d="M90 74 C110 66 116 52 110 40 C100 47 93 58 90 74Z" stroke="' + a + '" stroke-width="1"/>' +
-          '<circle cx="90" cy="26" r="2.2" fill="' + a + '"/>' +
+        return '<svg viewBox="0 0 180 156" fill="none">' +
+          '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="' + a + '" stop-opacity="0.45"/><stop offset="100%" stop-color="' + a + '" stop-opacity="0.06"/></linearGradient></defs>' +
+          '<circle cx="98" cy="68" r="46" fill="url(#' + id + ')"/>' +
+          '<circle cx="98" cy="68" r="46" stroke="' + f + '" stroke-width="1"/>' +
+          '<path d="M84 134 C84 94 84 54 84 22" stroke="' + w + '" stroke-width="1.3"/>' +
+          '<path d="M84 102 C62 92 56 76 62 62 C74 70 81 82 84 102Z" fill="' + fillAccent + '" stroke="' + a + '" stroke-width="1.2"/>' +
+          '<path d="M84 78 C106 68 112 52 106 38 C94 46 87 58 84 78Z" fill="' + fillAccent + '" stroke="' + a + '" stroke-width="1.2"/>' +
+          '<circle cx="84" cy="22" r="3" fill="' + a + '"/>' +
           '</svg>';
       case "protocol":
-        return '<svg viewBox="0 0 180 150" fill="none">' +
-          '<circle cx="90" cy="75" r="46" stroke="' + f + '" stroke-width="0.9"/>' +
-          '<rect x="52" y="37" width="76" height="76" stroke="' + w + '" stroke-width="0.9"/>' +
-          '<rect x="66" y="51" width="48" height="48" transform="rotate(45 90 75)" stroke="' + a + '" stroke-width="1"/>' +
-          '<circle cx="90" cy="75" r="3" fill="' + a + '"/>' +
+        return '<svg viewBox="0 0 180 156" fill="none">' +
+          '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="' + a + '" stop-opacity="0.34"/><stop offset="100%" stop-color="' + a + '" stop-opacity="0.02"/></linearGradient></defs>' +
+          '<rect x="38" y="26" width="84" height="84" fill="url(#' + id + ')" stroke="' + f + '" stroke-width="1"/>' +
+          '<rect x="58" y="46" width="84" height="84" fill="' + fillSoft + '" stroke="' + a + '" stroke-width="1.2"/>' +
+          '<circle cx="90" cy="78" r="18" fill="url(#' + id + ')" stroke="' + w + '" stroke-width="1.1"/>' +
+          '<circle cx="90" cy="78" r="3.5" fill="' + a + '"/>' +
           '</svg>';
       case "nodes":
-        return '<svg viewBox="0 0 180 150" fill="none">' +
-          '<circle cx="90" cy="75" r="54" stroke="' + f + '" stroke-width="0.9"/>' +
-          '<circle cx="90" cy="75" r="34" stroke="' + w + '" stroke-width="0.9"/>' +
-          '<circle cx="90" cy="75" r="14" stroke="' + a + '" stroke-width="1.1"/>' +
-          '<circle cx="90" cy="21" r="2.2" fill="' + a + '"/>' +
-          '<circle cx="124" cy="75" r="2.2" fill="' + w + '"/>' +
-          '<circle cx="56" cy="75" r="2.2" fill="' + a + '"/>' +
+        return '<svg viewBox="0 0 180 156" fill="none">' +
+          '<defs><radialGradient id="' + id + '" cx="38%" cy="35%" r="65%"><stop offset="0%" stop-color="' + a + '" stop-opacity="0.52"/><stop offset="100%" stop-color="' + a + '" stop-opacity="0.03"/></radialGradient></defs>' +
+          '<circle cx="90" cy="78" r="52" stroke="' + f + '" stroke-width="1"/>' +
+          '<circle cx="90" cy="78" r="34" fill="url(#' + id + ')" stroke="' + a + '" stroke-width="1.1"/>' +
+          '<ellipse cx="90" cy="78" rx="64" ry="20" transform="rotate(-22 90 78)" stroke="' + w + '" stroke-width="1"/>' +
+          '<circle cx="144" cy="56" r="4" fill="' + a + '"/>' +
+          '<circle cx="38" cy="99" r="2.8" fill="' + w + '"/>' +
           '</svg>';
       case "container":
-        return '<svg viewBox="0 0 180 150" fill="none">' +
-          '<polygon points="90,22 140,49 140,101 90,128 40,101 40,49" stroke="' + w + '" stroke-width="1"/>' +
-          '<polyline points="40,49 90,76 140,49" stroke="' + a + '" stroke-width="1"/>' +
-          '<line x1="90" y1="76" x2="90" y2="128" stroke="' + a + '" stroke-width="1"/>' +
-          '<polygon points="90,42 118,57 90,72 62,57" stroke="' + f + '" stroke-width="0.9"/>' +
+        return '<svg viewBox="0 0 180 156" fill="none">' +
+          '<polygon points="90,22 142,50 90,78 38,50" fill="rgba(38,99,118,0.16)" stroke="' + a + '" stroke-width="1.2"/>' +
+          '<polygon points="38,50 90,78 90,134 38,106" fill="rgba(18,29,34,0.14)" stroke="' + w + '" stroke-width="1.1"/>' +
+          '<polygon points="142,50 90,78 90,134 142,106" fill="rgba(38,99,118,0.08)" stroke="' + w + '" stroke-width="1.1"/>' +
+          '<polygon points="90,38 118,53 90,68 62,53" stroke="' + a + '" stroke-width="0.95" stroke-dasharray="3 3"/>' +
           '</svg>';
       case "hashmap":
-        return '<svg viewBox="0 0 180 150" fill="none">' +
-          '<line x1="34" y1="30" x2="34" y2="120" stroke="' + w + '" stroke-width="1"/>' +
-          '<line x1="34" y1="54" x2="78" y2="54" stroke="' + a + '" stroke-width="1"/>' +
-          '<path d="M78 54 L114 34 M78 54 L114 74 M114 34 L146 24 M114 34 L146 46 M114 74 L146 64 M114 74 L146 88" stroke="' + a + '" stroke-width="0.95"/>' +
-          '<line x1="34" y1="98" x2="126" y2="98" stroke="' + f + '" stroke-width="0.9" stroke-dasharray="3 4"/>' +
-          '<circle cx="34" cy="54" r="3" fill="' + a + '"/>' +
-          '<circle cx="78" cy="54" r="3" fill="' + a + '"/>' +
-          '<circle cx="114" cy="34" r="2.6" fill="#0d0d10" stroke="' + w + '" stroke-width="1.1"/>' +
-          '<circle cx="114" cy="74" r="2.6" fill="' + a + '"/>' +
-          '<circle cx="146" cy="24" r="2" fill="' + w + '"/>' +
-          '<circle cx="146" cy="46" r="2" fill="' + a + '"/>' +
-          '<circle cx="146" cy="64" r="2" fill="' + w + '"/>' +
-          '<circle cx="146" cy="88" r="2" fill="' + a + '"/>' +
+        return '<svg viewBox="0 0 180 156" fill="none">' +
+          '<defs><radialGradient id="' + id + '" cx="35%" cy="30%" r="70%"><stop offset="0%" stop-color="' + a + '" stop-opacity="0.40"/><stop offset="100%" stop-color="' + a + '" stop-opacity="0.02"/></radialGradient></defs>' +
+          '<circle cx="96" cy="78" r="52" fill="url(#' + id + ')"/>' +
+          '<rect x="24" y="28" width="18" height="100" fill="' + fillSoft + '" stroke="' + f + '" stroke-width="1"/>' +
+          '<rect x="24" y="54" width="18" height="22" fill="rgba(223,201,162,0.28)" stroke="' + a + '" stroke-width="1.2"/>' +
+          '<path d="M42 65 H78 M78 65 L114 42 M78 65 L114 88 M114 42 L148 30 M114 42 L148 54 M114 88 L148 76 M114 88 L148 102" stroke="' + a + '" stroke-width="1.15"/>' +
+          '<circle cx="78" cy="65" r="4" fill="' + a + '"/>' +
+          '<circle cx="114" cy="42" r="3.6" fill="#0d0d10" stroke="' + w + '" stroke-width="1.3"/>' +
+          '<circle cx="114" cy="88" r="3.6" fill="' + a + '"/>' +
+          '<circle cx="148" cy="30" r="2.6" fill="' + w + '"/>' +
+          '<circle cx="148" cy="54" r="2.6" fill="' + a + '"/>' +
+          '<circle cx="148" cy="76" r="2.6" fill="' + w + '"/>' +
+          '<circle cx="148" cy="102" r="2.6" fill="' + a + '"/>' +
           '</svg>';
       case "agent":
-        return '<svg viewBox="0 0 180 150" fill="none">' +
-          '<circle cx="74" cy="75" r="38" stroke="' + w + '" stroke-width="0.95"/>' +
-          '<circle cx="106" cy="75" r="38" stroke="' + a + '" stroke-width="1"/>' +
-          '<circle cx="90" cy="75" r="3" fill="' + a + '"/>' +
+        return '<svg viewBox="0 0 180 156" fill="none">' +
+          '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="' + a + '" stop-opacity="0.38"/><stop offset="100%" stop-color="' + a + '" stop-opacity="0.04"/></linearGradient></defs>' +
+          '<circle cx="70" cy="78" r="44" fill="url(#' + id + ')" stroke="' + w + '" stroke-width="1"/>' +
+          '<circle cx="110" cy="78" r="44" fill="' + fillSoft + '" stroke="' + a + '" stroke-width="1.2"/>' +
+          '<circle cx="90" cy="78" r="4" fill="' + a + '"/>' +
           '</svg>';
       case "telemetry":
-        return '<svg viewBox="0 0 180 150" fill="none">' +
-          '<line x1="26" y1="112" x2="154" y2="112" stroke="' + f + '" stroke-width="0.9"/>' +
-          '<path d="M28 102 C64 98 94 76 150 32" stroke="' + a + '" stroke-width="1.2"/>' +
-          '<path d="M28 66 C74 74 112 88 150 100" stroke="' + w + '" stroke-width="0.9" stroke-dasharray="3 4"/>' +
-          '<circle cx="150" cy="32" r="2.8" fill="' + a + '"/>' +
+        return '<svg viewBox="0 0 180 156" fill="none">' +
+          '<defs><linearGradient id="' + id + '" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="' + a + '" stop-opacity="0.38"/><stop offset="100%" stop-color="' + a + '" stop-opacity="0"/></linearGradient></defs>' +
+          '<path d="M24 114 C64 108 98 80 154 28 L154 122 L24 122 Z" fill="url(#' + id + ')"/>' +
+          '<path d="M24 114 C64 108 98 80 154 28" stroke="' + a + '" stroke-width="1.6"/>' +
+          '<path d="M24 72 C72 80 112 94 154 106" stroke="' + w + '" stroke-width="1" stroke-dasharray="3 4"/>' +
+          '<line x1="24" y1="122" x2="156" y2="122" stroke="' + f + '" stroke-width="1"/>' +
+          '<circle cx="154" cy="28" r="4" fill="' + a + '"/>' +
           '</svg>';
       case "compass":
-        return '<svg viewBox="0 0 180 150" fill="none">' +
-          '<circle cx="90" cy="75" r="50" stroke="' + f + '" stroke-width="0.9"/>' +
-          '<circle cx="90" cy="75" r="30" stroke="' + w + '" stroke-width="0.85"/>' +
-          '<line x1="90" y1="18" x2="90" y2="132" stroke="' + a + '" stroke-width="0.95"/>' +
-          '<line x1="33" y1="75" x2="147" y2="75" stroke="' + f + '" stroke-width="0.85"/>' +
-          '<circle cx="90" cy="75" r="3" fill="' + a + '"/>' +
+        return '<svg viewBox="0 0 180 156" fill="none">' +
+          '<circle cx="90" cy="78" r="52" fill="rgba(62,74,132,0.08)" stroke="' + w + '" stroke-width="1.1"/>' +
+          '<circle cx="90" cy="78" r="34" stroke="' + a + '" stroke-width="1" stroke-dasharray="3 4"/>' +
+          '<polygon points="90,30 98,78 90,90 82,78" fill="rgba(62,74,132,0.28)" stroke="' + a + '" stroke-width="1.1"/>' +
+          '<polygon points="90,126 96,78 90,66 84,78" stroke="' + w + '" stroke-width="0.9"/>' +
+          '<circle cx="90" cy="78" r="3.5" fill="' + a + '"/>' +
           '</svg>';
       default: /* hallway */
-        return '<svg viewBox="0 0 180 150" fill="none">' +
-          '<rect x="26" y="24" width="128" height="102" stroke="' + w + '" stroke-width="0.9"/>' +
-          '<rect x="52" y="42" width="76" height="66" stroke="' + a + '" stroke-width="1"/>' +
-          '<rect x="74" y="58" width="32" height="34" stroke="' + f + '" stroke-width="0.9"/>' +
-          '<line x1="26" y1="24" x2="74" y2="58" stroke="' + f + '" stroke-width="0.8"/>' +
-          '<line x1="154" y1="24" x2="106" y2="58" stroke="' + f + '" stroke-width="0.8"/>' +
-          '<line x1="26" y1="126" x2="74" y2="92" stroke="' + f + '" stroke-width="0.8"/>' +
-          '<line x1="154" y1="126" x2="106" y2="92" stroke="' + f + '" stroke-width="0.8"/>' +
+        return '<svg viewBox="0 0 180 156" fill="none">' +
+          '<defs><linearGradient id="' + id + '" x1="0.5" y1="0" x2="0.5" y2="1"><stop offset="0%" stop-color="' + a + '" stop-opacity="0.52"/><stop offset="100%" stop-color="' + a + '" stop-opacity="0.04"/></linearGradient></defs>' +
+          '<rect x="26" y="22" width="128" height="112" stroke="' + f + '" stroke-width="1"/>' +
+          '<rect x="52" y="40" width="76" height="76" stroke="' + w + '" stroke-width="1"/>' +
+          '<rect x="74" y="54" width="32" height="48" fill="url(#' + id + ')" stroke="' + a + '" stroke-width="1.2"/>' +
+          '<polygon points="74,102 106,102 136,134 44,134" fill="url(#' + id + ')" opacity="0.42"/>' +
+          '<line x1="26" y1="22" x2="74" y2="54" stroke="' + f + '" stroke-width="0.9"/>' +
+          '<line x1="154" y1="22" x2="106" y2="54" stroke="' + f + '" stroke-width="0.9"/>' +
           '</svg>';
     }
   }
@@ -360,13 +470,25 @@
   }
 
   function buildSleeveMarkup(item) {
+    var vars =
+      "--art-a:" + item.artA + ";" +
+      "--art-b:" + item.artB + ";" +
+      "--art-hi:" + item.artHi + ";" +
+      "--art-lo:" + item.artLo + ";" +
+      "--art-orb:" + item.artOrb + ";" +
+      "--art-ink:" + item.artInk + ";" +
+      "--art-muted:" + item.artMuted + ";" +
+      "--art-rule:" + item.artRule + ";" +
+      "--art-wm:" + item.artWm;
     return (
-      '<div class="sleeve-art" style="--art-a:' + item.artA + ';--art-b:' + item.artB + ';--art-hi:' + item.artHi + '">' +
+      '<div class="sleeve-art" style="' + vars + '">' +
+        '<div class="sleeve-orb" aria-hidden="true"></div>' +
+        '<div class="sleeve-big-no" aria-hidden="true">' + escapeHtml(item.no) + '</div>' +
         '<div class="sleeve-head">' +
-          '<span>' + escapeHtml(item.no) + '</span>' +
+          '<span>EDITION ' + escapeHtml(item.no) + '</span>' +
           '<span>' + escapeHtml(item.year) + '</span>' +
         '</div>' +
-        '<div class="sleeve-art-center">' + motifSvg(item.motif, item.stroke) + '</div>' +
+        '<div class="sleeve-art-center">' + motifSvg(item) + '</div>' +
         '<div class="sleeve-foot">' +
           '<div class="sleeve-title">' + escapeHtml(item.shortTitle) + '</div>' +
           '<div class="sleeve-sub">' + escapeHtml(item.subtitle) + '</div>' +
@@ -376,7 +498,11 @@
   }
 
   /* ==========================================================
-   * 3. Zero-Gravity C∞ 3D Cover Flow & Direct Wheel Flywheel
+   * 3. Zero-Gravity Elastic Cover Flow & Fluid Momentum Flywheel
+   *    · True continuous flywheel coasting (NO mechanical discrete ratchet!)
+   *    · Per-card staggered elastic follow-through (`cardPos[i]`)
+   *    · Dual-harmonic organic floating breath + curved 3D amphitheater arc
+   *    · Physical 18px album box spines + magnetic cursor parallax
    * ========================================================== */
   (function initCoverFlow() {
     var galleryBand = document.getElementById("home");
@@ -384,24 +510,28 @@
     var stageWrap = document.getElementById("cf-stage-wrap");
     var track = document.getElementById("cf-track");
     var glowEl = document.getElementById("cf-ambient-glow");
+    var floorPool = document.getElementById("cf-floor-pool");
     var metaInner = document.getElementById("cf-meta-inner");
     var metaKicker = document.getElementById("cf-meta-kicker");
     var metaTitle = document.getElementById("cf-meta-title");
     var metaDesc = document.getElementById("cf-meta-desc");
     var readBtn = document.getElementById("cf-read-btn");
     var scrubber = document.getElementById("cf-scrubber");
-    var floorPool = document.getElementById("cf-floor-pool");
     if (!stage || !track) return;
 
     var activeItems = GALLERY_ITEMS.slice();
     var nodes = [];
-    var currentPos = 4;     // Continuous C∞ camera position
-    var targetPos = 4;      // Target position (float during drag/wheel, integer on snap)
-    var velocity = 0;       // Units: covers / second
+
+    // Master fluid flywheel state
+    var cameraPos = 4;      // Smooth floating camera coordinate
+    var flyVel = 0;         // Free-gliding velocity (covers / sec)
+    var detentTarget = 4;   // Soft magnetic detent integer target
+    var mode = "detent";    // "free" | "detent" | "drag"
     var activeIndex = -1;
     var swapTimer = null;
 
-    var cardSize = 344;
+    var cardSize = 340;
+    var boxDepth = 18;
     var stageW = 1280;
     var inViewport = true;
     var rafId = null;
@@ -416,7 +546,9 @@
     function measure() {
       var cs = getComputedStyle(document.documentElement);
       var parsed = parseFloat(cs.getPropertyValue("--cf-size"));
+      var parsedDepth = parseFloat(cs.getPropertyValue("--cf-depth"));
       cardSize = isFinite(parsed) && parsed > 100 ? parsed : 320;
+      boxDepth = isFinite(parsedDepth) && parsedDepth > 4 ? parsedDepth : 18;
       stageW = stage.clientWidth || window.innerWidth;
     }
 
@@ -433,7 +565,10 @@
 
     function createCoverNode(item, idx) {
       var el = document.createElement("div");
-      el.className = "cf-item";
+      el.className = "cf-item" + (item.lightSleeve ? " is-light-sleeve" : "");
+      el.style.setProperty("--spine-lo", item.spineLo);
+      el.style.setProperty("--spine-mid", item.spineMid);
+      el.style.setProperty("--spine-hi", item.spineHi);
       el.setAttribute("role", "button");
       el.setAttribute("tabindex", "-1");
       el.setAttribute("aria-label", item.title);
@@ -451,12 +586,18 @@
           '<div class="cf-levitate-shadow" aria-hidden="true"></div>' +
           '<div class="cf-face-front">' +
             frontContent +
+            '<div class="cf-grain" aria-hidden="true"></div>' +
+            '<div class="cf-hinge-seam" aria-hidden="true"></div>' +
             '<div class="cf-specular" aria-hidden="true"></div>' +
             '<div class="cf-shade" aria-hidden="true"></div>' +
           '</div>' +
           '<div class="cf-face-back" aria-hidden="true"></div>' +
-          '<div class="cf-edge cf-edge-left" aria-hidden="true"><span class="cf-spine-mark"></span></div>' +
-          '<div class="cf-edge cf-edge-right" aria-hidden="true"><span class="cf-spine-mark"></span></div>' +
+          '<div class="cf-edge cf-edge-left" aria-hidden="true">' +
+            '<span class="cf-spine-no">' + escapeHtml(item.no) + '</span>' +
+            '<span class="cf-spine-label">' + escapeHtml(item.spineTag) + '</span>' +
+            '<span class="cf-spine-bar"></span>' +
+          '</div>' +
+          '<div class="cf-edge cf-edge-right" aria-hidden="true"></div>' +
           '<div class="cf-edge cf-edge-top" aria-hidden="true"></div>' +
           '<div class="cf-edge cf-edge-bottom" aria-hidden="true"></div>' +
           '<div class="cf-reflection" aria-hidden="true">' +
@@ -479,6 +620,7 @@
         el: el,
         item: item,
         index: idx,
+        cardPos: cameraPos,  // Individual elastic follow-through position!
         shade: el.querySelector(".cf-shade"),
         front: el.querySelector(".cf-face-front"),
         specular: el.querySelector(".cf-specular"),
@@ -492,8 +634,8 @@
           e.preventDefault();
           return;
         }
-        var nearest = clampIndex(Math.round(targetPos));
-        if (idx === nearest && Math.abs(currentPos - idx) < 0.32) {
+        var nearest = clampIndex(Math.round(cameraPos));
+        if (idx === nearest && Math.abs(cameraPos - idx) < 0.34) {
           window.location.href = item.url;
         } else {
           goTo(idx);
@@ -521,12 +663,8 @@
       activeIndex = idx;
       var item = activeItems[idx];
 
-      if (glowEl) {
-        glowEl.style.setProperty("--cf-glow", item.glow);
-      }
-      if (floorPool) {
-        floorPool.style.setProperty("--cf-glow", item.glow);
-      }
+      if (glowEl) glowEl.style.setProperty("--cf-glow", item.glow);
+      if (floorPool) floorPool.style.setProperty("--cf-glow", item.glow);
 
       if (scrubber) {
         scrubber.querySelectorAll(".cf-dot").forEach(function (d, i) {
@@ -543,7 +681,7 @@
         if (metaTitle) metaTitle.textContent = item.title;
         if (metaDesc) metaDesc.textContent = item.summary;
         if (readBtn) {
-          readBtn.textContent = item.cta;
+          readBtn.innerHTML = escapeHtml(item.cta) + ' <span class="arrow">→</span>';
           readBtn.setAttribute("href", item.url);
         }
       }
@@ -561,24 +699,35 @@
       }, 150);
     }
 
-    /* Smooth C∞ analytic rendering + zero-gravity floating buoyancy */
-    function renderFrame(pos, nowMs) {
+    /* Render each physical album box using its own elastically trailing `cardPos`! */
+    function renderFrame(dt, nowMs) {
       var narrow = stageW < 680;
-      var stackStep = cardSize * (narrow ? 0.23 : 0.31);
-      var centerBoost = cardSize * (narrow ? 0.46 : 0.61);
-      var maxAngle = narrow ? 44 : 48;
-      var activeZ = narrow ? 54 : 94;
-      var nearest = clampIndex(Math.round(pos));
+      var stackStep = cardSize * (narrow ? 0.24 : 0.32);
+      var centerBoost = cardSize * (narrow ? 0.46 : 0.62);
+      var maxAngle = narrow ? 44 : 49;
+      var activeZ = narrow ? 56 : 98;
+      var nearest = clampIndex(Math.round(cameraPos));
       var tSec = nowMs * 0.001;
       var isLight = currentTheme() === "light";
 
-      // Aerodynamic banking & buoyant lift proportional to glide speed
-      var bankRotY = clamp(velocity * 3.1, -10.0, 10.0);
-      var bankLift = Math.min(Math.abs(velocity) * 3.2, 11);
-
       for (var i = 0; i < nodes.length; i++) {
         var n = nodes[i];
-        var d = i - pos;
+
+        // Per-card progressive staggered elastic follow-through (center leads, outer wings trail like silk!)
+        if (reduceMotion) {
+          n.cardPos = cameraPos;
+        } else {
+          var dist = Math.abs(i - cameraPos);
+          var rate = Math.max(5.2, 16.5 - dist * 2.1);
+          var prevCard = n.cardPos;
+          n.cardPos += (cameraPos - n.cardPos) * (1 - Math.exp(-dt * rate));
+          // Distance-scaled progressive max lag preserves silky silk-ribbon wave even at high spin speed!
+          var maxLag = 0.055 + Math.min(dist, 4) * 0.072;
+          n.cardPos = clamp(n.cardPos, cameraPos - maxLag, cameraPos + maxLag);
+          var cardLocalVel = dt > 0.001 ? (n.cardPos - prevCard) / dt : 0;
+        }
+
+        var d = i - n.cardPos;
         var absD = Math.abs(d);
 
         if (absD > 4.6) {
@@ -593,30 +742,41 @@
         var gaussActive = Math.exp(-d * d * 1.45);
         var gaussWide = Math.exp(-d * d * 0.68);
 
-        // 1. Smooth C∞ horizontal spacing (wide clean crossover gap at |d|=0.5, zero 3D clipping)
+        // Local aerodynamic banking & buoyant glide lift from this card's own velocity
+        var localVel = reduceMotion ? 0 : cardLocalVel;
+        var bankRotY = clamp(localVel * 3.4, -11.0, 11.0);
+        var bankLift = Math.min(Math.abs(localVel) * 3.4, 12);
+
+        // 1. C∞ horizontal spacing (zero crossover 3D clipping)
         var x = d * stackStep + Math.tanh(d * 1.22) * centerBoost;
 
-        // 2. Smooth C∞ Y rotation + aerodynamic glide banking + magnetic cursor parallax
-        var rotY = -maxAngle * Math.tanh(d * 0.96) + bankRotY * (0.4 + 0.6 * gaussActive);
+        // 2. C∞ smooth 3D rotation + airflow banking + magnetic cursor parallax
+        var rotY = -maxAngle * Math.tanh(d * 0.96) + bankRotY * (0.42 + 0.58 * gaussActive);
         var rotX = 0;
         var rotZ = 0;
-        var floatY = -7.0 * gaussActive; // Active piece gently hovers slightly higher above wings
 
-        // 3. Zero-gravity floating harmonic breath + magnetic cursor parallax
+        // Subtle floating curved amphitheater arc: centerpiece hovers slightly higher above wings
+        var arcY = (1 - gaussWide) * 14 - 8 * gaussActive;
+        var floatY = arcY;
+
+        // 3. Dual-harmonic non-repetitive zero-gravity levitation breath
         if (!reduceMotion) {
-          var phase = tSec * 1.12 + i * 0.94;
-          floatY += Math.sin(phase) * (4.0 + gaussActive * 5.8) - bankLift * (0.35 + 0.65 * gaussActive);
-          rotX = Math.cos(phase * 0.84) * (0.8 + gaussActive * 1.0) - ptrY * 5.4 * gaussActive;
-          rotZ = Math.sin(phase * 0.60) * (0.28 + gaussActive * 0.38);
+          var p1 = tSec * 0.94 + i * 0.95;
+          var p2 = tSec * 0.43 + i * 1.65;
+          var breath = Math.sin(p1) * (3.6 + gaussActive * 5.0) + Math.sin(p2) * (1.3 + gaussActive * 1.8);
+          floatY += breath - bankLift * (0.38 + 0.62 * gaussActive);
+          rotX = Math.cos(p1 * 0.85) * (0.85 + gaussActive * 1.05) - ptrY * 5.4 * gaussActive;
+          rotZ = Math.sin(p2) * (0.32 + gaussActive * 0.42);
           rotY += ptrX * 6.4 * gaussActive;
         }
 
-        // 4. Smooth Z levitation bloom & scale (zero plane intersection during glide)
-        var z = activeZ * Math.exp(-d * d * 1.08) - (1 - Math.exp(-d * d * 0.65)) * 134 - absD * 42;
-        var scale = 0.76 + 0.31 * gaussWide;
+        // 4. Smooth Z levitation depth & scale bloom
+        var z = activeZ * Math.exp(-d * d * 1.08) - (1 - Math.exp(-d * d * 0.66)) * 142 - absD * 44;
+        var scale = 0.75 + 0.32 * gaussWide;
 
-        // 5. Soft depth dimming scrim
-        var shadeAlpha = clamp((1 - gaussWide) * 0.42 + Math.max(0, absD - 1.2) * 0.08, 0, 0.56);
+        // 5. Restrained depth dimming (keeps light parchment sleeves rich while emphasizing center)
+        var shadeMax = n.item.lightSleeve ? 0.44 : 0.56;
+        var shadeAlpha = clamp((1 - gaussWide) * 0.36 + Math.max(0, absD - 1.2) * 0.08, 0, shadeMax);
         var zIdx = Math.round(100 - absD * 12);
 
         n.el.style.transform =
@@ -626,35 +786,34 @@
           "rotateZ(" + rotZ.toFixed(2) + "deg) " +
           "scale(" + scale.toFixed(4) + ")";
         n.el.style.zIndex = String(zIdx);
-        n.el.classList.toggle("is-active", i === nearest && absD < 0.34);
+        n.el.classList.toggle("is-active", i === nearest && absD < 0.35);
 
-        if (n.shade) {
-          n.shade.style.opacity = shadeAlpha.toFixed(3);
-        }
+        if (n.shade) n.shade.style.opacity = shadeAlpha.toFixed(3);
 
-        // Detached grounded shadow scales inversely with floatY -> authentic floating weightlessness!
+        // Detached grounded floor shadow responds inversely to floatY (unmistakable levitation!)
+        var liftDelta = floatY - arcY;
         if (n.shadow) {
-          var sScale = 1 - floatY * 0.015;
-          var sAlpha = clamp((0.46 + 0.54 * gaussActive) * (1 - floatY * 0.018), 0.18, 0.96);
+          var sScale = 1 - liftDelta * 0.015;
+          var sAlpha = clamp((0.44 + 0.56 * gaussActive) * (1 - liftDelta * 0.018), 0.16, 0.95);
           n.shadow.style.transform =
-            "translate3d(0px, " + (-floatY * 0.92).toFixed(2) + "px, 0px) rotateX(82deg) scale(" + sScale.toFixed(3) + ")";
+            "translate3d(0px, " + (-liftDelta * 0.95).toFixed(2) + "px, 0px) rotateX(82deg) scale(" + sScale.toFixed(3) + ")";
           n.shadow.style.opacity = sAlpha.toFixed(3);
         }
 
-        // Moving satin glass specular highlight on active card
-        if (n.specular && gaussActive > 0.25) {
-          var mx = (50 + ptrX * 34).toFixed(1) + "%";
-          var my = (36 + ptrY * 30).toFixed(1) + "%";
-          n.specular.style.setProperty("--mx", mx);
-          n.specular.style.setProperty("--my", my);
+        if (n.specular && gaussActive > 0.22) {
+          n.specular.style.setProperty("--mx", (50 + ptrX * 34).toFixed(1) + "%");
+          n.specular.style.setProperty("--my", (34 + ptrY * 30).toFixed(1) + "%");
         }
 
-        // Solid albums for |d| <= 4.1 (zero gray translucency on light stone bg!)
         var edgeFade = absD > 4.15 ? Math.max(0, 1 - (absD - 4.15) / 0.45) : 1;
         if (n.front) n.front.style.opacity = edgeFade.toFixed(3);
+        // True optical floor reflection: recedes symmetrically downward & softens as the box levitates upward!
         if (n.refl) {
           var baseRefl = isLight ? 0.14 : 0.25;
-          n.refl.style.opacity = (edgeFade * baseRefl * (0.55 + 0.45 * gaussActive)).toFixed(3);
+          var reflOpt = clamp(1 + liftDelta * 0.022, 0.55, 1.2);
+          n.refl.style.transform =
+            "translate3d(0px, " + (-liftDelta * 1.85).toFixed(2) + "px, " + (boxDepth / 2).toFixed(1) + "px)";
+          n.refl.style.opacity = (edgeFade * baseRefl * (0.55 + 0.45 * gaussActive) * reflOpt).toFixed(3);
         }
         for (var e = 0; e < n.edges.length; e++) {
           n.edges[e].style.opacity = edgeFade.toFixed(3);
@@ -664,44 +823,64 @@
       syncMeta(nearest, false);
     }
 
-    /* Frame-delta normalized silky fluid spring loop */
+    /* Master Delta-Normalized Fluid Flywheel & Soft Magnetic Detent Loop */
     function tick(now) {
       rafId = null;
       if (document.hidden || !inViewport) return;
 
       var dt = Math.min(0.032, Math.max(0.004, (now - lastFrameTime) / 1000));
       lastFrameTime = now;
+      var maxIdx = Math.max(0, activeItems.length - 1);
 
-      // Damped cursor parallax tracking
-      var ptrLerp = 1 - Math.exp(-dt * 6.0);
+      // Damped magnetic cursor parallax
+      var ptrLerp = 1 - Math.exp(-dt * 5.5);
       ptrX += (ptrTargetX - ptrX) * ptrLerp;
       ptrY += (ptrTargetY - ptrY) * ptrLerp;
 
-      if (isDragging) {
-        var prev = currentPos;
-        var dragLerp = 1 - Math.exp(-dt * 20);
-        currentPos += (targetPos - currentPos) * dragLerp;
-        velocity = (currentPos - prev) / dt;
-      } else {
-        // Silky dreamy critically-damped floating spring (identical at 60/120/240Hz!)
-        var stiffness = 34;
-        var damping = 11.4;
-        var accel = (targetPos - currentPos) * stiffness - velocity * damping;
-        velocity += accel * dt;
-        currentPos += velocity * dt;
+      if (mode === "drag") {
+        var prev = cameraPos;
+        var dragLerp = 1 - Math.exp(-dt * 18);
+        cameraPos += (detentTarget - cameraPos) * dragLerp;
+        flyVel = (cameraPos - prev) / dt;
+      } else if (mode === "free") {
+        // Pure zero-gravity fluid coasting! Smooth exponential decay like magnetic air bearing
+        var friction = Math.exp(-dt * 3.55);
+        flyVel *= friction;
+        cameraPos += flyVel * dt;
 
-        if (Math.abs(targetPos - currentPos) < 0.0008 && Math.abs(velocity) < 0.004) {
-          currentPos = targetPos;
-          velocity = 0;
+        // Soft elastic boundary cushion if coasting past 0 or maxIdx
+        if (cameraPos < 0) {
+          cameraPos = Math.max(-0.28, cameraPos);
+          flyVel *= Math.exp(-dt * 14);
+          if (flyVel < 0) flyVel *= 0.6;
+        } else if (cameraPos > maxIdx) {
+          cameraPos = Math.min(maxIdx + 0.28, cameraPos);
+          flyVel *= Math.exp(-dt * 14);
+          if (flyVel > 0) flyVel *= 0.6;
+        }
+
+        // Transition gracefully into whisper-soft magnetic detent once drifting slowly
+        if (Math.abs(flyVel) < 0.62) {
+          detentTarget = clampIndex(Math.round(cameraPos + flyVel * 0.16));
+          mode = "detent";
+        }
+      } else {
+        // Ultra-smooth critically-damped magnetic detent cradle (never harsh, never bounces)
+        var stiffness = 24;
+        var damping = 9.8;
+        var accel = (detentTarget - cameraPos) * stiffness - flyVel * damping;
+        flyVel += accel * dt;
+        cameraPos += flyVel * dt;
+
+        if (Math.abs(detentTarget - cameraPos) < 0.0006 && Math.abs(flyVel) < 0.003) {
+          cameraPos = detentTarget;
+          flyVel = 0;
         }
       }
 
-      renderFrame(currentPos, now);
+      renderFrame(dt, now);
 
-      // Keep running gently for zero-gravity floating breath while visible in viewport
-      if (!reduceMotion) {
-        rafId = requestAnimationFrame(tick);
-      } else if (Math.abs(targetPos - currentPos) > 0.001 || Math.abs(velocity) > 0.005) {
+      if (!reduceMotion || mode !== "detent" || Math.abs(detentTarget - cameraPos) > 0.001) {
         rafId = requestAnimationFrame(tick);
       }
     }
@@ -715,16 +894,17 @@
 
     function goTo(idx) {
       var next = clampIndex(idx);
-      var diff = next - targetPos;
-      targetPos = next;
-      // Subtle floating impulse for responsive launch
+      var diff = next - cameraPos;
+      detentTarget = next;
+      mode = "detent";
       if (!reduceMotion && Math.abs(diff) > 0.01) {
-        velocity += clamp(diff * 1.4, -3.2, 3.2);
+        flyVel += clamp(diff * 1.15, -3.0, 3.0);
       }
       if (reduceMotion) {
-        currentPos = targetPos;
-        velocity = 0;
-        renderFrame(currentPos, performance.now());
+        cameraPos = detentTarget;
+        flyVel = 0;
+        for (var i = 0; i < nodes.length; i++) nodes[i].cardPos = cameraPos;
+        renderFrame(0.016, performance.now());
       } else {
         ensureLoop();
       }
@@ -733,26 +913,28 @@
     function mountDeck(items, startIdx) {
       activeItems = items.slice();
       track.innerHTML = "";
+      var initIdx = startIdx != null ? clampIndex(startIdx) : Math.floor(activeItems.length / 2);
+      cameraPos = initIdx;
+      detentTarget = initIdx;
+      flyVel = 0;
+      mode = "detent";
+      activeIndex = -1;
+
       nodes = activeItems.map(function (item, idx) {
         var n = createCoverNode(item, idx);
         track.appendChild(n.el);
         return n;
       });
       buildScrubber();
-      var initIdx = startIdx != null ? clampIndex(startIdx) : Math.floor(activeItems.length / 2);
-      currentPos = initIdx;
-      targetPos = initIdx;
-      velocity = 0;
-      activeIndex = -1;
-      renderFrame(currentPos, performance.now());
+      renderFrame(0.016, performance.now());
       syncMeta(initIdx, true);
       ensureLoop();
     }
 
-    /* ---- Magnetic Cursor Parallax inside Gallery ---- */
+    /* ---- Magnetic Cursor Parallax ---- */
     if (!isTouch && !reduceMotion && stageWrap) {
       stageWrap.addEventListener("pointermove", function (e) {
-        if (isDragging) return;
+        if (mode === "drag") return;
         var rect = stage.getBoundingClientRect();
         if (!rect.width || !rect.height) return;
         ptrTargetX = clamp(((e.clientX - rect.left) / rect.width - 0.5) * 2, -1, 1);
@@ -766,7 +948,6 @@
     }
 
     /* ---- Pointer Drag (Mouse + Touch with Vertical Page Scroll Yield) ---- */
-    var isDragging = false;
     var pointerId = null;
     var dragStartX = 0;
     var dragStartY = 0;
@@ -778,26 +959,28 @@
     var gestureLock = null;
 
     function startDrag(clientX, clientY) {
-      isDragging = true;
       gestureLock = null;
       wasDrag = false;
       dragStartX = clientX;
       dragStartY = clientY;
-      dragStartPos = currentPos;
+      dragStartPos = cameraPos;
       lastX = clientX;
       lastTime = performance.now();
       dragVelX = 0;
     }
 
     function moveDrag(clientX, clientY) {
-      if (!isDragging) return false;
+      if (pointerId === null) return false;
       var dx = clientX - dragStartX;
       var dy = clientY - dragStartY;
 
       if (!gestureLock) {
         if (Math.abs(dx) < 5 && Math.abs(dy) < 5) return false;
         gestureLock = Math.abs(dx) >= Math.abs(dy) ? "x" : "y";
-        if (gestureLock === "x") stage.classList.add("is-dragging");
+        if (gestureLock === "x") {
+          mode = "drag";
+          stage.classList.add("is-dragging");
+        }
       }
       if (gestureLock === "y") return false;
 
@@ -805,29 +988,34 @@
 
       var now = performance.now();
       var dt = Math.max(8, now - lastTime);
-      dragVelX = (clientX - lastX) / dt;
+      dragVelX = (clientX - lastX) / dt; // px / ms
       lastX = clientX;
       lastTime = now;
 
       var dragScale = Math.max(155, cardSize * 0.66);
       var raw = dragStartPos - dx / dragScale;
       var maxIdx = Math.max(0, activeItems.length - 1);
-      if (raw < 0) raw = raw * 0.25;
-      else if (raw > maxIdx) raw = maxIdx + (raw - maxIdx) * 0.25;
+      if (raw < 0) raw = raw * 0.24;
+      else if (raw > maxIdx) raw = maxIdx + (raw - maxIdx) * 0.24;
 
-      targetPos = raw;
+      detentTarget = raw;
       ensureLoop();
       return true;
     }
 
     function endDrag() {
-      if (!isDragging) return;
-      isDragging = false;
-      stage.classList.remove("is-dragging");
-      if (gestureLock === "x") {
-        var flick = -dragVelX * 0.82;
-        var projected = targetPos + clamp(flick, -2.0, 2.0);
-        targetPos = clampIndex(Math.round(projected));
+      if (mode === "drag") {
+        stage.classList.remove("is-dragging");
+        // Launch into silky free-coasting flywheel using pointer flick velocity!
+        var dragScale = Math.max(155, cardSize * 0.66);
+        var flickVel = clamp((-dragVelX * 1000) / dragScale, -9.5, 9.5);
+        if (Math.abs(flickVel) > 0.75) {
+          flyVel = flickVel;
+          mode = "free";
+        } else {
+          detentTarget = clampIndex(Math.round(cameraPos));
+          mode = "detent";
+        }
         ensureLoop();
         setTimeout(function () { wasDrag = false; }, 60);
       } else {
@@ -843,13 +1031,13 @@
     });
 
     window.addEventListener("pointermove", function (e) {
-      if (!isDragging || (pointerId !== null && e.pointerId !== pointerId)) return;
+      if (pointerId === null || e.pointerId !== pointerId) return;
       var consumed = moveDrag(e.clientX, e.clientY);
       if (consumed && e.cancelable) e.preventDefault();
     }, { passive: false });
 
     window.addEventListener("pointerup", function (e) {
-      if (pointerId !== null && e.pointerId !== pointerId) return;
+      if (pointerId === null || e.pointerId !== pointerId) return;
       pointerId = null;
       endDrag();
     });
@@ -858,15 +1046,13 @@
       endDrag();
     });
 
-    /* ---- Direct Mouse-Wheel & Trackpad Flywheel over Gallery Zone ----
-       Hover anywhere on the Cover Flow stage or metadata and spin your
-       mouse wheel (vertical OR horizontal) to glide seamlessly!
-       At index 0 (scrolling up) or last index (extra scroll down),
-       it gracefully releases to normal page scroll so you never feel trapped. */
-    var wheelSnapTimer = null;
+    /* ---- True Continuous Fluid Momentum Flywheel on Mouse Wheel & Trackpad ----
+       Hover anywhere in the floating gallery and roll your mouse wheel!
+       No rigid discrete click-clunk ratchet: every scroll injects smooth fluid
+       momentum into a zero-gravity flywheel, gliding seamlessly across covers
+       and softly cradling to rest via magnetic detent when speed eases. */
     var wheelBoundaryAccum = 0;
     var wheelResetTimer = null;
-    var wheelZone = stageWrap || stage;
 
     function onGalleryWheel(e) {
       var maxIdx = Math.max(0, activeItems.length - 1);
@@ -876,31 +1062,23 @@
       var raw = useX ? e.deltaX : e.deltaY;
       if (Math.abs(raw) < 1.5) return;
 
-      // Normalize line/page wheel units
       if (e.deltaMode === 1) raw *= 36;
       else if (e.deltaMode === 2) raw *= 320;
 
-      // Only capture vertical wheel when user is parked at the top gallery view:
-      // if scrolling UP while scrollY > 4, always let the page finish returning to top first!
+      // Only capture vertical wheel when parked at top gallery view:
+      // scrolling UP when scrollY > 4 always finishes returning to y=0 cleanly!
       if (!useX) {
         if (window.scrollY > 4 && raw < 0) return;
         if (window.scrollY > 80) return;
-      }
 
-      // Smart boundary release for vertical wheel so user can scroll page naturally past gallery
-      if (!useX) {
-        var atStart = Math.round(targetPos) <= 0 && currentPos <= 0.12 && raw < 0;
-        var atEnd = Math.round(targetPos) >= maxIdx && currentPos >= maxIdx - 0.12 && raw > 0;
-        if (atStart) {
-          return; // Already at top of page
-        }
+        var atStart = cameraPos <= 0.08 && flyVel <= 0.1 && raw < 0;
+        var atEnd = cameraPos >= maxIdx - 0.08 && flyVel >= -0.1 && raw > 0;
+        if (atStart) return;
         if (atEnd) {
           wheelBoundaryAccum += raw;
           clearTimeout(wheelResetTimer);
           wheelResetTimer = setTimeout(function () { wheelBoundaryAccum = 0; }, 520);
-          if (wheelBoundaryAccum > 180) {
-            return; // Graceful release to vertical page scroll below gallery!
-          }
+          if (wheelBoundaryAccum > 180) return; // Graceful release to archive below!
           e.preventDefault();
           return;
         }
@@ -909,30 +1087,18 @@
       wheelBoundaryAccum = 0;
       e.preventDefault();
 
-      var isNotchedMouse = Math.abs(raw) >= 65;
-      if (isNotchedMouse) {
-        // Desktop mouse wheel notch: crisp fluid single-step chaining (spin 3 clicks -> glide 3 covers!)
-        var dir = raw > 0 ? 1 : -1;
-        var baseTarget = Math.round(targetPos);
-        var nextTarget = clampIndex(baseTarget + dir);
-        if (nextTarget !== targetPos) {
-          targetPos = nextTarget;
-          velocity += dir * 2.5;
-        }
-      } else {
-        // Smooth laptop trackpad gesture: continuous proportional glide + soft snap on release
-        targetPos = clamp(targetPos + raw / 200, -0.18, maxIdx + 0.18);
-      }
-
+      // Continuous fluid impulse: integral of v0 * e^(-3.55t) = v0 / 3.55
+      // 1 desktop mouse notch (100px) -> v0 ≈ 3.65 -> glides effortlessly ~1.02 covers!
+      // Rapid multi-notch spin compounds smoothly into one continuous liquid wave!
+      var impulse = clamp(raw / 27.5, -5.2, 5.2);
+      // If reversing direction mid-flight, gently bleed old momentum first for responsive feel
+      if (flyVel * impulse < 0) flyVel *= 0.25;
+      flyVel = clamp(flyVel + impulse, -13.0, 13.0);
+      mode = "free";
       ensureLoop();
-      clearTimeout(wheelSnapTimer);
-      wheelSnapTimer = setTimeout(function () {
-        targetPos = clampIndex(Math.round(targetPos));
-        ensureLoop();
-      }, 150);
     }
 
-    (galleryBand || wheelZone).addEventListener("wheel", onGalleryWheel, { passive: false });
+    (galleryBand || stageWrap || stage).addEventListener("wheel", onGalleryWheel, { passive: false });
 
     /* ---- Keyboard Navigation ---- */
     document.addEventListener("keydown", function (e) {
@@ -940,17 +1106,17 @@
       if (tag === "INPUT" || tag === "TEXTAREA" || (e.target && e.target.isContentEditable)) return;
       if (e.key === "ArrowLeft") {
         e.preventDefault();
-        goTo(Math.round(targetPos) - 1);
+        goTo(Math.round(mode === "detent" ? detentTarget : cameraPos) - 1);
       } else if (e.key === "ArrowRight") {
         e.preventDefault();
-        goTo(Math.round(targetPos) + 1);
+        goTo(Math.round(mode === "detent" ? detentTarget : cameraPos) + 1);
       } else if (e.key === "Enter" && document.activeElement === stage) {
-        var cur = activeItems[clampIndex(Math.round(targetPos))];
+        var cur = activeItems[clampIndex(Math.round(cameraPos))];
         if (cur) window.location.href = cur.url;
       }
     });
 
-    /* ---- Borderless Category Filters ---- */
+    /* ---- Category Filters ---- */
     var filterBtns = document.querySelectorAll(".cf-filter-btn[data-filter]");
     filterBtns.forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -967,7 +1133,7 @@
       });
     });
 
-    /* ---- Visibility / Viewport Power Optimization ---- */
+    /* ---- Power-Saving Viewport & Tab Observers ---- */
     if ("IntersectionObserver" in window && galleryBand) {
       var vio = new IntersectionObserver(function (entries) {
         inViewport = entries[0].isIntersecting;
@@ -985,29 +1151,39 @@
       clearTimeout(resizeTimer);
       resizeTimer = setTimeout(function () {
         measure();
-        renderFrame(currentPos, performance.now());
+        renderFrame(0.016, performance.now());
       }, 120);
     });
 
     document.querySelectorAll("[data-theme-toggle]").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        renderFrame(currentPos, performance.now());
+        renderFrame(0.016, performance.now());
       });
     });
 
-    // Expose read-only diagnostics for automated physics verification
+    // Read-only telemetry for automated motion-wave verification
     window.__cfState = function () {
+      var spread = 0;
+      if (nodes.length > 1) {
+        var minP = nodes[0].cardPos, maxP = nodes[0].cardPos;
+        for (var i = 1; i < nodes.length; i++) {
+          if (nodes[i].cardPos < minP) minP = nodes[i].cardPos;
+          if (nodes[i].cardPos > maxP) maxP = nodes[i].cardPos;
+        }
+        spread = maxP - minP;
+      }
       return {
-        pos: Number(currentPos.toFixed(4)),
-        target: Number(targetPos.toFixed(4)),
-        vel: Number(velocity.toFixed(4)),
+        pos: Number(cameraPos.toFixed(4)),
+        vel: Number(flyVel.toFixed(4)),
+        mode: mode,
+        elasticSpread: Number(spread.toFixed(4)),
         active: activeIndex,
         count: activeItems.length
       };
     };
 
     measure();
-    mountDeck(GALLERY_ITEMS, 4); // Start symmetrically centered on NO.05 HashMap
+    mountDeck(GALLERY_ITEMS, 4); // Centerpiece NO.05 HashMap with symmetrical 4+1+4 collector boxes
   })();
 
   /* ==========================================================
@@ -1019,31 +1195,19 @@
     var phrases = (el.getAttribute("data-phrases") || "").split("|").filter(Boolean);
     if (!phrases.length || reduceMotion) return;
 
-    var pIdx = 0;
-    var cIdx = 0;
-    var deleting = false;
-
+    var pIdx = 0, cIdx = 0, deleting = false;
     function step() {
       if (document.hidden) { setTimeout(step, 500); return; }
       var full = phrases[pIdx];
       if (!deleting) {
         cIdx++;
         el.textContent = full.slice(0, cIdx);
-        if (cIdx >= full.length) {
-          deleting = true;
-          setTimeout(step, 2800);
-          return;
-        }
+        if (cIdx >= full.length) { deleting = true; setTimeout(step, 2800); return; }
         setTimeout(step, 64);
       } else {
         cIdx--;
         el.textContent = full.slice(0, cIdx);
-        if (cIdx <= 0) {
-          deleting = false;
-          pIdx = (pIdx + 1) % phrases.length;
-          setTimeout(step, 460);
-          return;
-        }
+        if (cIdx <= 0) { deleting = false; pIdx = (pIdx + 1) % phrases.length; setTimeout(step, 460); return; }
         setTimeout(step, 34);
       }
     }
