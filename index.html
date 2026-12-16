@@ -7,7 +7,7 @@
 <meta name="description" content="Java 后端源码深潜（HashMap / ConcurrentHashMap）、MySQL InnoDB 与 MVCC、Redis 高并发与 Lua 限流、MCP 协议与 Java AI Agent 工程实践。">
 <script>(function(){try{var s=localStorage.getItem('mjc-theme');var mode=s==='light'?'light':'dark';document.documentElement.setAttribute('data-theme',mode);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})()</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#030305">
+<meta name="theme-color" content="#080A10">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MJC no Gakushuu Note">
 <meta property="og:title" content="MJC no Gakushuu Note | Java 后端架构与 AI Agent 工程笔记">
@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261216v6a">
+<link rel="stylesheet" href="style.css?v=20261216v7b">
 </head>
 <body class="home-page">
 
@@ -62,6 +62,7 @@
   <!-- 1. Pure Unobstructed Full-Viewport 3D Collector Album Cover Flow -->
   <section class="cf-gallery-band" id="home" aria-label="3D Cover Flow 悬浮画廊">
     <div class="cf-ambient-glow" id="cf-ambient-glow" aria-hidden="true"></div>
+    <div class="cf-studio-horizon" id="cf-studio-horizon" aria-hidden="true"></div>
 
     <div class="cf-stage-wrap" id="cf-stage-wrap">
       <div class="cf-floor-pool" id="cf-floor-pool" aria-hidden="true"></div>
@@ -72,11 +73,11 @@
 
     <div class="cf-meta-panel" aria-live="polite">
       <div class="cf-meta-inner" id="cf-meta-inner">
-        <div class="cf-meta-kicker" id="cf-meta-kicker"><strong>05</strong> / 10 &nbsp;·&nbsp; 2026.12.14 &nbsp;·&nbsp; 高并发缓存</div>
-        <h1 class="cf-meta-title" id="cf-meta-title">Redis 高并发工程实战：缓存一致性、分布式锁 Watchdog 与 Lua 滑动窗口限流</h1>
-        <p class="cf-meta-desc" id="cf-meta-desc">系统总结 Cache-Aside 一致性、穿透击穿雪崩防线、Redisson 看门狗与 Fencing Token，附可上线 Spring Boot + Lua 滑动窗口限流源码。</p>
+        <div class="cf-meta-kicker" id="cf-meta-kicker"><span class="kicker-dot" aria-hidden="true"></span><strong>05</strong> / 10 &nbsp;·&nbsp; 2026.12.13 &nbsp;·&nbsp; AI Agent</div>
+        <h1 class="cf-meta-title" id="cf-meta-title">MCP 协议与 Java AI Agent 工程架构：从 JSON-RPC 传输到安全沙箱与 Token 治理</h1>
+        <p class="cf-meta-desc" id="cf-meta-desc">拆解 MCP JSON-RPC 2.0 协议帧、Java 四层工具网关、SQL 只读沙箱与 Prompt Caching / 预算熔断的 Token 成本治理。</p>
         <div class="cf-meta-cta-row">
-          <a class="cf-read-link" id="cf-read-btn" href="posts/redis-high-concurrency-patterns.html">阅读全文 <span class="arrow">→</span></a>
+          <a class="cf-read-link" id="cf-read-btn" href="posts/mcp-protocol-langchain4j-architecture.html">阅读全文 <span class="arrow">→</span></a>
         </div>
       </div>
 
@@ -116,7 +117,7 @@
       </div>
 
       <div class="monograph-list reveal">
-        <a class="mono-row" href="posts/concurrenthashmap-jdk18-internals.html">
+        <a class="mono-row" data-tone="gold" href="posts/concurrenthashmap-jdk18-internals.html">
           <span class="mono-idx">01</span>
           <span class="mono-domain">Java 核心</span>
           <div class="mono-main">
@@ -127,7 +128,7 @@
           <span class="mono-arrow">→</span>
         </a>
 
-        <a class="mono-row" href="posts/mysql-innodb-mvcc-locks.html">
+        <a class="mono-row" data-tone="bronze" href="posts/mysql-innodb-mvcc-locks.html">
           <span class="mono-idx">02</span>
           <span class="mono-domain">存储引擎</span>
           <div class="mono-main">
@@ -138,7 +139,7 @@
           <span class="mono-arrow">→</span>
         </a>
 
-        <a class="mono-row" href="posts/redis-high-concurrency-patterns.html">
+        <a class="mono-row" data-tone="ruby" href="posts/redis-high-concurrency-patterns.html">
           <span class="mono-idx">03</span>
           <span class="mono-domain">高并发缓存</span>
           <div class="mono-main">
@@ -149,7 +150,7 @@
           <span class="mono-arrow">→</span>
         </a>
 
-        <a class="mono-row" href="posts/mcp-protocol-langchain4j-architecture.html">
+        <a class="mono-row" data-tone="sapphire" href="posts/mcp-protocol-langchain4j-architecture.html">
           <span class="mono-idx">04</span>
           <span class="mono-domain">AI Agent</span>
           <div class="mono-main">
@@ -160,7 +161,7 @@
           <span class="mono-arrow">→</span>
         </a>
 
-        <a class="mono-row" href="posts/copilot-personal-agent-research.html">
+        <a class="mono-row" data-tone="sapphire" href="posts/copilot-personal-agent-research.html">
           <span class="mono-idx">05</span>
           <span class="mono-domain">协议研究</span>
           <div class="mono-main">
@@ -171,7 +172,7 @@
           <span class="mono-arrow">→</span>
         </a>
 
-        <a class="mono-row" href="posts/deepseek-qq-astrbot-napcat-guide.html">
+        <a class="mono-row" data-tone="amethyst" href="posts/deepseek-qq-astrbot-napcat-guide.html">
           <span class="mono-idx">06</span>
           <span class="mono-domain">工程手册</span>
           <div class="mono-main">
@@ -182,7 +183,7 @@
           <span class="mono-arrow">→</span>
         </a>
 
-        <a class="mono-row" href="posts/windows-docker-linux-mysql.html">
+        <a class="mono-row" data-tone="cyan" href="posts/windows-docker-linux-mysql.html">
           <span class="mono-idx">07</span>
           <span class="mono-domain">DevOps</span>
           <div class="mono-main">
@@ -193,7 +194,7 @@
           <span class="mono-arrow">→</span>
         </a>
 
-        <a class="mono-row" href="posts/hashmap-source-analysis.html">
+        <a class="mono-row" data-tone="gold" href="posts/hashmap-source-analysis.html">
           <span class="mono-idx">08</span>
           <span class="mono-domain">Java 核心</span>
           <div class="mono-main">
@@ -204,7 +205,7 @@
           <span class="mono-arrow">→</span>
         </a>
 
-        <a class="mono-row" href="posts/ai-agent-differentiation.html">
+        <a class="mono-row" data-tone="emerald" href="posts/ai-agent-differentiation.html">
           <span class="mono-idx">09</span>
           <span class="mono-domain">AI Agent</span>
           <div class="mono-main">
@@ -231,7 +232,7 @@
 
       <div class="sim-grid reveal">
         <!-- Simulator A: JDK 1.8 HashMap Bitwise & Resize Simulator -->
-        <div class="sim-card" id="sim-hashmap">
+        <div class="sim-card" id="sim-hashmap" data-tone="gold">
           <div class="sim-head">
             <div>
               <div class="sim-kicker">LAB 01 · JDK 1.8 BITWISE</div>
@@ -276,7 +277,7 @@
         </div>
 
         <!-- Simulator B: Redis ZSET Lua Sliding-Window Rate Limiter -->
-        <div class="sim-card" id="sim-redis">
+        <div class="sim-card" id="sim-redis" data-tone="ruby">
           <div class="sim-head">
             <div>
               <div class="sim-kicker">LAB 02 · REDIS ZSET + LUA</div>
@@ -350,7 +351,7 @@
       </div>
 
       <div class="labs-row reveal">
-        <article class="lab-item">
+        <article class="lab-item" data-tone="bronze">
           <div>
             <div class="lab-meta">01 · WebGL 3D Space · RSS Live Sync</div>
             <h3 class="lab-name">樱花书店 · 3D 实时书架</h3>
@@ -362,7 +363,7 @@
           </div>
         </article>
 
-        <article class="lab-item">
+        <article class="lab-item" data-tone="ruby">
           <div>
             <div class="lab-meta">02 · Multi-Model Arena · 10 LLM Bots</div>
             <h3 class="lab-name">AI 坦克动荡 · 五厂十雄</h3>
@@ -374,10 +375,10 @@
           </div>
         </article>
 
-        <article class="lab-item">
+        <article class="lab-item" data-tone="sapphire">
           <div>
             <div class="lab-meta">03 · Reproducible Protocol Audit · Node.js</div>
-            <h3 class="lab-name">Copilot Agent 协议离线实证库</h3>
+            <h3 class="lab-name">Copilot Agent 离线实证库</h3>
             <p class="lab-desc">零第三方依赖的 Node.js 离线复现实验，对 3 个开源代理的 SignalR 协议、模型路由与工具解析做源码级证伪与固定提交归档。</p>
           </div>
           <div class="lab-links">
@@ -401,27 +402,27 @@
       </div>
 
       <div class="roadmap-flow reveal">
-        <div class="flow-step">
+        <div class="flow-step" data-tone="gold">
           <div class="flow-idx">01</div>
           <div class="flow-name">Java 底层内核</div>
           <div class="flow-desc">集合源码 / JUC 并发 / JVM 调优</div>
         </div>
-        <div class="flow-step">
+        <div class="flow-step" data-tone="emerald">
           <div class="flow-idx">02</div>
           <div class="flow-name">Spring 生态</div>
           <div class="flow-desc">Boot 3.x / IoC &amp; AOP / 事务传播</div>
         </div>
-        <div class="flow-step">
+        <div class="flow-step" data-tone="ruby">
           <div class="flow-idx">03</div>
           <div class="flow-name">存储与高并发</div>
           <div class="flow-desc">InnoDB MVCC / Redis 锁与限流</div>
         </div>
-        <div class="flow-step">
+        <div class="flow-step" data-tone="sapphire">
           <div class="flow-idx">04</div>
           <div class="flow-name">AI Agent 工程</div>
           <div class="flow-desc">LangChain4j / MCP / 沙箱与计费</div>
         </div>
-        <div class="flow-step">
+        <div class="flow-step" data-tone="cyan">
           <div class="flow-idx">05</div>
           <div class="flow-name">云原生与自研</div>
           <div class="flow-desc">Docker / CI/CD / 轻量中间件</div>
@@ -442,42 +443,42 @@
       </div>
 
       <div class="grid4 reveal">
-        <div class="skill-card">
+        <div class="skill-card" data-tone="gold">
           <div class="skill-head"><span class="skill-name">Java 核心与 JUC</span><span class="skill-pct">65%</span></div>
           <div class="skill-desc">HashMap / ConcurrentHashMap 源码 · CAS · 锁升级 · JVM 内存模型</div>
           <div class="progress-bar"><div class="progress-fill" data-width="65%" style="width:65%"></div></div>
         </div>
-        <div class="skill-card">
+        <div class="skill-card" data-tone="emerald">
           <div class="skill-head"><span class="skill-name">Spring 全家桶</span><span class="skill-pct">50%</span></div>
           <div class="skill-desc">Boot 3.x · MVC · MyBatis-Plus · Bean 生命周期与事务传播</div>
           <div class="progress-bar"><div class="progress-fill" data-width="50%" style="width:50%"></div></div>
         </div>
-        <div class="skill-card">
+        <div class="skill-card" data-tone="ruby">
           <div class="skill-head"><span class="skill-name">MySQL &amp; Redis</span><span class="skill-pct">55%</span></div>
           <div class="skill-desc">InnoDB B+ 树 / MVCC / 间隙锁 · Redis 缓存一致性 / Lua 滑动窗口</div>
           <div class="progress-bar"><div class="progress-fill" data-width="55%" style="width:55%"></div></div>
         </div>
-        <div class="skill-card">
+        <div class="skill-card" data-tone="sapphire">
           <div class="skill-head"><span class="skill-name">AI Agent 工程</span><span class="skill-pct">45%</span></div>
           <div class="skill-desc">LangChain4j · MCP 协议 · SQL 只读沙箱 · Token 成本治理</div>
           <div class="progress-bar"><div class="progress-fill" data-width="45%" style="width:45%"></div></div>
         </div>
-        <div class="skill-card">
+        <div class="skill-card" data-tone="cyan">
           <div class="skill-head"><span class="skill-name">Linux &amp; DevOps</span><span class="skill-pct">35%</span></div>
           <div class="skill-desc">Docker / WSL2 容器编排 · 镜像加速 · GitHub Actions CI</div>
           <div class="progress-bar"><div class="progress-fill" data-width="35%" style="width:35%"></div></div>
         </div>
-        <div class="skill-card">
+        <div class="skill-card" data-tone="bronze">
           <div class="skill-head"><span class="skill-name">系统设计</span><span class="skill-pct">30%</span></div>
           <div class="skill-desc">高并发限流 · 分布式锁与脑裂防护 · 异步解耦 · 可观测性</div>
           <div class="progress-bar"><div class="progress-fill" data-width="30%" style="width:30%"></div></div>
         </div>
-        <div class="skill-card">
+        <div class="skill-card" data-tone="amethyst">
           <div class="skill-head"><span class="skill-name">算法与数据结构</span><span class="skill-pct">25%</span></div>
           <div class="skill-desc">树/图/DP 专题持续刷题 · 时间空间复杂度与工程取舍</div>
           <div class="progress-bar"><div class="progress-fill" data-width="25%" style="width:25%"></div></div>
         </div>
-        <div class="skill-card">
+        <div class="skill-card" data-tone="gold">
           <div class="skill-head"><span class="skill-name">原生前端与图形</span><span class="skill-pct">40%</span></div>
           <div class="skill-desc">零框架手写 3D CSS 封面流 · WebGL 书店 · 物理弹道模拟</div>
           <div class="progress-bar"><div class="progress-fill" data-width="40%" style="width:40%"></div></div>
@@ -498,32 +499,32 @@
       </div>
 
       <div class="grid3 reveal">
-        <div class="data-card">
+        <div class="data-card" data-tone="gold">
           <span class="card-code">01 · Core Runtime</span>
           <div class="skill-name">Java · 后端主方向</div>
           <div class="skill-desc">SE 核心 / 集合与 JUC 源码 / 并发容器与无锁机制 / JVM 内存模型<br><strong>定位：源码级深入理解</strong></div>
         </div>
-        <div class="data-card">
+        <div class="data-card" data-tone="emerald">
           <span class="card-code">02 · Framework</span>
           <div class="skill-name">Spring 生态</div>
           <div class="skill-desc">Spring Boot 3.x / MVC / MyBatis-Plus / 声明式事务与异常隔离<br><strong>定位：主力业务与网关框架</strong></div>
         </div>
-        <div class="data-card">
+        <div class="data-card" data-tone="ruby">
           <span class="card-code">03 · Data &amp; Cache</span>
           <div class="skill-name">MySQL + Redis</div>
           <div class="skill-desc">InnoDB 索引与锁调优 · Redis 分布式锁 Watchdog + Lua 原子脚本<br><strong>定位：懂底层原理、能排查死锁与热点</strong></div>
         </div>
-        <div class="data-card is-featured">
+        <div class="data-card is-featured" data-tone="sapphire">
           <span class="card-code">04 · AI Engineering</span>
           <div class="skill-name">MCP + LangChain4j Agent</div>
           <div class="skill-desc">JSON-RPC MCP 工具适配 · ReAct 循环控制 · SQL 只读沙箱与 Token 治理<br><strong>定位：差异化核心竞争力</strong></div>
         </div>
-        <div class="data-card">
+        <div class="data-card" data-tone="cyan">
           <span class="card-code">05 · Infrastructure</span>
           <div class="skill-name">Docker &amp; 自动化部署</div>
           <div class="skill-desc">Linux 日常运维 / Docker Compose 编排 / 静态站 RSS 自动构建流水线<br><strong>定位：能独立完成环境搭建与上线</strong></div>
         </div>
-        <div class="data-card">
+        <div class="data-card" data-tone="amethyst">
           <span class="card-code">06 · Research &amp; Craft</span>
           <div class="skill-name">协议逆向与零依赖前端</div>
           <div class="skill-desc">Node.js 离线协议验证 · 原生 CSS 3D 物理引擎与 Canvas / WebGL 互动实验<br><strong>定位：用可运行作品证明工程质感</strong></div>
@@ -552,6 +553,6 @@
   </div>
 </footer>
 
-<script src="app.js?v=20261216v6a"></script>
+<script src="app.js?v=20261216v7b"></script>
 </body>
 </html>
