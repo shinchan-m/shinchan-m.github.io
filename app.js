@@ -389,39 +389,39 @@
       summary: "从 16KB 数据页推导出三层 B+ 树两千万行容量，拆解 Undo Log 版本链、ReadView 可见性算法与经典间隙锁死锁复现。"
     },
     {
-      id: "bookstore-3d",
+      id: "core-refinery-3d",
       no: "10",
-      spineTag: "3D SPACE",
+      spineTag: "3D PLANT",
       year: "LIVE 3D",
-      title: "樱花书店 · 走进我的 3D 书架",
-      shortTitle: "樱花 3D 书店",
-      subtitle: "WEBGL SPACE · RSS SYNC",
-      category: "互动作品",
+      title: "内核炼厂 · 3D 重工业架构展厅",
+      shortTitle: "3D 内核炼厂",
+      subtitle: "WEBGL PLANT · LIVE FLOW",
+      category: "3D 工业展厅",
       date: "LIVE · 3D",
       cover: "assets/covers/10.jpg",
-      url: "book/index.html",
-      cta: "走进 3D 书店",
-      keywords: "樱花 3D 书店 WebGL RSS 书架 沉浸式阅读 互动作品",
+      url: "foundry/index.html",
+      cta: "进入 3D 炼厂",
+      keywords: "内核炼厂 3D 工业 镇海炼化 Three.js WebGL 架构展厅 MCP Redis InnoDB ConcurrentHashMap 管廊 压测",
       lightSleeve: false,
-      artA: "#2B1E1D",
-      artB: "#0E0A0A",
-      artHi: "rgba(228, 174, 166, 0.28)",
-      artLo: "rgba(142, 86, 80, 0.24)",
-      artOrb: "rgba(224, 164, 156, 0.34)",
-      artInk: "#FAF4F3",
-      artMuted: "rgba(242, 220, 218, 0.54)",
-      artRule: "rgba(234, 188, 182, 0.15)",
+      artA: "#0B2234",
+      artB: "#040B12",
+      artHi: "rgba(108, 230, 255, 0.30)",
+      artLo: "rgba(245, 184, 65, 0.24)",
+      artOrb: "rgba(62, 184, 226, 0.34)",
+      artInk: "#F0F8FC",
+      artMuted: "rgba(196, 224, 240, 0.56)",
+      artRule: "rgba(138, 210, 240, 0.18)",
       artWm: "rgba(255, 255, 255, 0.055)",
-      spineLo: "#181212",
-      spineMid: "#362624",
-      spineHi: "#684843",
-      spineAccent: "#DF9C96",
-      stroke: "#E8C0B8",
-      glow: "#C67872",
-      glow2: "#6C829E",
-      accent: "#DF9E96",
-      motif: "hallway",
-      summary: "一间会下雨、有天光的 3D 书店，本站全部 9 篇技术专著通过 RSS 实时同步为架上的实体书。走进去，抽一本，翻开来读。"
+      spineLo: "#091826",
+      spineMid: "#173C58",
+      spineHi: "#2E6D96",
+      spineAccent: "#6CE6FF",
+      stroke: "#8CE8FF",
+      glow: "#2588B8",
+      glow2: "#F0AE3E",
+      accent: "#6CE6FF",
+      motif: "telemetry",
+      summary: "以镇海炼化重工业夜景美学打造的 Three.js 3D 架构工坊：46m MCP 主蒸馏塔、五座 Redis Lua 裂解炉与立体管廊，支持实时链路与压测仿真。"
     }
   ];
 
@@ -1843,11 +1843,11 @@
   })();
 
   /* ==========================================================
-   * 8. Giscus Comments / Guestbook (Home + Posts, excludes /book/)
+   * 8. Giscus Comments / Guestbook (Home + Posts, excludes /foundry/)
    * ========================================================== */
   (function initGiscus() {
     if (!GISCUS.repoId || !GISCUS.categoryId) return;
-    if (/\/book(\/|$)/.test(location.pathname)) return;
+    if (/\/(foundry|book)(\/|$)/.test(location.pathname)) return;
     var footer = document.querySelector("footer.site-footer");
     if (!footer || !footer.parentNode) return;
 

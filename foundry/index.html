@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>内核炼厂 · CORE REFINERY 3D | MJC no Gakushuu Note</title>
+<meta name="description" content="以现代石化重工业夜景美学重构 Java 后端与 AI Agent 分布式架构：可交互 3D 蒸馏塔、热裂解限流炉阵、InnoDB 加氢反应器与立体钢铁管廊。">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#040B12">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="foundry.css?v=20261217a">
+</head>
+<body>
+
+<canvas id="refinery-canvas" aria-label="内核炼厂 3D 现代工业架构互动场景"></canvas>
+
+<!-- Subtle atmospheric top/bottom cinema vignette -->
+<div class="cinema-vignette" aria-hidden="true"></div>
+
+<!-- Top Industrial Minimal Header -->
+<header class="hud-top">
+  <div class="hud-brand">
+    <span class="beacon-dot" aria-hidden="true"></span>
+    <a href="../index.html#home" class="brand-code">MJC // CORE REFINERY 3D</a>
+    <span class="brand-sub">分布式架构重工业内核展厅</span>
+  </div>
+
+  <nav class="cam-pills" aria-label="机位视角">
+    <button type="button" class="cam-btn is-active" data-cam="aerial">01 航拍全景</button>
+    <button type="button" class="cam-btn" data-cam="tower">02 主塔仰视</button>
+    <button type="button" class="cam-btn" data-cam="furnace">03 炉阵管廊</button>
+    <button type="button" class="cam-btn" data-cam="silos">04 罐区巡检</button>
+  </nav>
+
+  <div class="hud-actions">
+    <button type="button" class="hud-chip" id="btn-orbit" aria-pressed="true" title="开关自动巡航">自动巡航 ON</button>
+    <a class="hud-back" href="../index.html#home">← 返回画廊</a>
+  </div>
+</header>
+
+<!-- Whisper-quiet Left Live Telemetry Strip -->
+<aside class="hud-telemetry" aria-live="polite">
+  <div class="tele-row">
+    <span class="tele-label">PLANT LOAD</span>
+    <span class="tele-val" id="tele-qps">2,840 QPS</span>
+  </div>
+  <div class="tele-row">
+    <span class="tele-label">P99 LATENCY</span>
+    <span class="tele-val" id="tele-lat">14.2 ms</span>
+  </div>
+  <div class="tele-row">
+    <span class="tele-label">ACTIVE FLOW</span>
+    <span class="tele-val is-cyan" id="tele-mode">NOMINAL · STEADY</span>
+  </div>
+  <div class="tele-trace" id="tele-trace">点击任意 3D 装置塔体查看底层架构，或启动下方实时链路仿真。</div>
+</aside>
+
+<!-- Hover Tooltip (follows pointer over 3D units) -->
+<div class="unit-tooltip" id="unit-tooltip" aria-hidden="true"></div>
+
+<!-- Collapsible Right Unit Engineering Inspector Drawer -->
+<aside class="inspector" id="inspector" aria-label="工业装置技术规格" aria-hidden="true">
+  <div class="insp-head">
+    <div>
+      <div class="insp-code" id="insp-code">UNIT 01 · FRACTIONATOR</div>
+      <h2 class="insp-title" id="insp-title">MCP &amp; AI Agent 主蒸馏塔</h2>
+    </div>
+    <button type="button" class="insp-close" id="insp-close" aria-label="关闭详情面板">×</button>
+  </div>
+
+  <p class="insp-desc" id="insp-desc"></p>
+
+  <div class="insp-metrics" id="insp-metrics"></div>
+
+  <div class="insp-specs">
+    <div class="insp-specs-head">CORE MECHANISMS</div>
+    <ul class="insp-list" id="insp-list"></ul>
+  </div>
+
+  <div class="insp-foot">
+    <a class="insp-cta" id="insp-link" href="../posts/mcp-protocol-langchain4j-architecture.html">阅读对应技术专著 <span>→</span></a>
+  </div>
+</aside>
+
+<!-- Bottom Frosted Industrial Control Dock -->
+<footer class="hud-bottom">
+  <div class="sim-dock" role="group" aria-label="实时架构仿真模式">
+    <button type="button" class="sim-mode-btn is-active" data-sim="nominal">
+      <span class="dot cyan"></span>稳态巡航
+    </button>
+    <button type="button" class="sim-mode-btn" data-sim="mcp">
+      <span class="dot cyan"></span>MCP 链路追踪
+    </button>
+    <button type="button" class="sim-mode-btn" data-sim="spike">
+      <span class="dot amber"></span>12K QPS 突发压测
+    </button>
+    <button type="button" class="sim-mode-btn" data-sim="mvcc">
+      <span class="dot red"></span>MVCC / 间隙锁巡检
+    </button>
+  </div>
+
+  <div class="unit-quickbar" aria-label="快捷定位装置">
+    <button type="button" class="uq-btn" data-focus="mcp">U01 MCP主塔</button>
+    <button type="button" class="uq-btn" data-focus="redis">U02 Redis炉阵</button>
+    <button type="button" class="uq-btn" data-focus="innodb">U03 InnoDB塔组</button>
+    <button type="button" class="uq-btn" data-focus="chm">U04 并发罐区</button>
+    <button type="button" class="uq-btn" data-focus="pipe">U05 传输管廊</button>
+  </div>
+
+  <div class="hud-hint">拖拽旋转 · 滚轮缩放 · 点击装置查看源码</div>
+</footer>
+
+<script type="module" src="foundry.js?v=20261217a"></script>
+</body>
+</html>
