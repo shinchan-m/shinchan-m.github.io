@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MySQL InnoDB 底层原理：B+ 树、MVCC ReadView 与间隙锁死锁实录 | MJC no Gakushuu Note</title>
+<meta name="description" content="从 16KB 数据页推导出三层 B+ 树两千万行容量，拆解 Undo Log 版本链、ReadView 可见性算法与经典间隙锁死锁复现。">
+<script>(function(){try{var s=localStorage.getItem('mjc-theme');var mode=s==='light'?'light':'dark';document.documentElement.setAttribute('data-theme',mode);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})()</script>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#030305">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="MJC no Gakushuu Note">
+<meta property="og:title" content="MySQL InnoDB 底层原理：B+ 树、MVCC ReadView 与间隙锁死锁实录">
+<meta property="og:description" content="从 16KB 数据页推导出三层 B+ 树两千万行容量，拆解 Undo Log 版本链、ReadView 可见性算法与经典间隙锁死锁复现。">
+<meta property="og:url" content="https://shinchan-m.github.io/posts/mysql-innodb-mvcc-locks.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-15">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="MySQL InnoDB 底层原理：B+ 树、MVCC ReadView 与间隙锁死锁实录">
+<meta name="twitter:description" content="从 16KB 数据页推导出三层 B+ 树两千万行容量，拆解 Undo Log 版本链、ReadView 可见性算法与经典间隙锁死锁复现。">
+<link rel="canonical" href="https://shinchan-m.github.io/posts/mysql-innodb-mvcc-locks.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=20261216v6a">
+</head>
+<body class="post-page">
+
+<header class="site-nav">
+  <div class="nav-inner">
+    <a class="nav-brand" href="../index.html">
+      <span class="brand-mark-bar" aria-hidden="true"></span>
+      <span>MJC</span>
+      <span class="brand-sep">/</span>
+      <span>NOTE</span>
+    </a>
+
+    <nav class="nav-links" aria-label="文章导航">
+      <a href="../index.html#home">画廊</a>
+      <a href="../index.html#archive">专著</a>
+      <a href="../index.html#playground">实验室</a>
+      <a href="../book/index.html" class="nav-ext">3D 书店 ↗</a>
+      <a href="../tank/index.html" class="nav-ext">AI 坦克 ↗</a>
+    </nav>
+
+    <div class="nav-controls">
+      <button type="button" class="ctrl-link" data-cmdk-open aria-label="全站搜索 (Ctrl+K)">
+        <span>搜索</span>
+        <span class="kbd-pill">⌘K</span>
+      </button>
+      <button type="button" class="ctrl-link" data-theme-toggle aria-label="切换曜石深黑与画廊浅白">
+        <span class="theme-orb" aria-hidden="true"></span>
+        <span data-theme-label>深色</span>
+      </button>
+      <a class="ctrl-link" href="../index.html#archive">← 目录</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <article class="post-shell">
+    <div class="post-breadcrumb">
+      <span><a href="../index.html">MJC NOTE</a> / <a href="../index.html#home">ARCHIVE</a></span>
+      <span>2026-12-15</span>
+    </div>
+
+    <header class="post-header">
+      <h1>MySQL InnoDB 底层原理：B+ 树、MVCC ReadView 与间隙锁死锁实录</h1>
+      <div class="post-meta"><span class="tag">MySQL</span> <span class="tag">InnoDB</span> <span class="tag">MVCC</span> <span class="tag">数据库</span></div>
+      <p class="post-summary">从 16KB 数据页推导出三层 B+ 树两千万行容量，拆解 Undo Log 版本链、ReadView 可见性算法与经典间隙锁死锁复现。</p>
+    </header>
+
+    <div class="post-content card">
+<p>写业务 SQL 的时候，MySQL 看起来像一个黑盒；一旦线上出现慢查询雪崩、幻读或者 <code>Deadlock found when trying to get lock</code>，不懂 InnoDB 的页结构、MVCC 版本链和行锁范围规则，排查只能靠猜。</p>
+      <p>这篇笔记从底层 16KB 数据页出发，把 <strong>B+ 树三层容量推导、MVCC ReadView 可见性算法、RC/RR 锁范围矩阵</strong> 以及一个<strong>可完整复现的间隙锁死锁案例</strong>串成一条清晰主线。</p>
+      <h2 id="innodb-b">一、InnoDB B+ 树：为什么三层就能扛住两千万行？</h2>
+      <p>InnoDB 默认的磁盘 I/O 最小单位是 <strong>Page（16 KB = 16,384 字节）</strong>。之所以用 B+ 树而不是二叉树、红黑树或 B 树，核心目标只有一个：<strong>把树高死死压在 3 层以内，让一次主键检索最多只发生 1～3 次磁盘 I/O（且非叶子节点常驻 Buffer Pool 内存）</strong>。</p>
+      <p>我们来算一笔精确账：</p>
+      <ul>
+      <li><strong>非叶子节点（索引页）</strong>：只存「主键值 + 子页指针」。假设主键为 <code>BIGINT</code>（8 字节），页指针为 6 字节，一条索引项仅占 <code>14 字节</code>。扣除页头页尾约 1KB，单个 16KB 索引页可存放：
+        <code>15,360 / 14 ≈ 1,097</code> 个子页指针（工程上按填充率估算约 <strong>1,000～1,170 叉</strong>）。</li>
+      <li><strong>叶子节点（数据页）</strong>：存放完整行记录。假设单行业务数据占 <code>1 KB</code>，一页可存约 <strong>15 行</strong>。</li>
+      <li><strong>三层 B+ 树理论承载量</strong>：</li>
+      <li>第 1 层（根节点）：1 页 → 指向约 1,100 个二级索引页</li>
+      <li>第 2 层（中间层）：1,100 页 → 指向 <code>1,100 × 1,100 ≈ 121 万</code> 个叶子数据页</li>
+      <li>第 3 层（叶子层）：<code>121 万 × 15 ≈ 1,815 万 ～ 2,100 万</code> 行记录！</li>
+      </ul>
+      <blockquote>
+      <p>这也是为什么业界流传「单表超过两千万行建议评估分表或归档」的真正物理原因——树高一旦从 3 层涨到 4 层，且 Buffer Pool 放不下索引层时，随机回表 I/O 会断崖式放大。</p>
+      </blockquote>
+      <h3 id="vs">聚簇索引 vs 二级索引与「回表」</h3>
+      <ul>
+      <li><strong>聚簇索引（Clustered Index）</strong>：叶子节点直接存整行数据，物理上按主键有序（这就是为什么<strong>强烈建议自增/趋势递增主键</strong>——随机 UUID 会导致高频页分裂 Page Split 和大量磁盘碎片）。</li>
+      <li><strong>二级索引（Secondary Index）</strong>：叶子节点只存「索引列值 + 主键 ID」。若 <code>SELECT</code> 需要的字段不在二级索引里，就需要拿主键去聚簇索引再查一次，称为<strong>回表</strong>；如果二级索引已经包含所有查询列（<code>EXPLAIN</code> 中 <code>Extra</code> 出现 <code>Using index</code>），就是<strong>覆盖索引</strong>，直接省掉回表。</li>
+      </ul>
+      <h2 id="mvcc-undo-log-readview">二、MVCC 底层真相：Undo Log 版本链与 ReadView</h2>
+      <p>InnoDB 能在不加读锁的前提下实现「读不阻塞写、写不阻塞读」（快照读），靠的是隐藏列、Undo Log 版本链与 <code>ReadView</code> 三件套协同工作。</p>
+      <p>每一行聚簇索引记录背后都藏着两个关键系统列：</p>
+      <ul>
+      <li><code>DB_TRX_ID</code>（6 字节）：最后一次修改该行的事务 ID（全局严格递增）。</li>
+      <li><code>DB_ROLL_PTR</code>（7 字节）：回滚指针，指向 <code>Undo Log</code> 中该行的上一个历史版本，串成一条单向版本链。</li>
+      </ul>
+      <pre><code class="language-text">当前行 (id=10, name=&quot;v3&quot;, trx_id=205)
+         │ roll_ptr
+         ▼
+      Undo v2 (id=10, name=&quot;v2&quot;, trx_id=201)
+         │ roll_ptr
+         ▼
+      Undo v1 (id=10, name=&quot;v1&quot;, trx_id=195)  ← 事务 202 的 ReadView 命中此处！
+      </code></pre>
+      <h3 id="readview">ReadView 四元组与精确可见性判定</h3>
+      <p>当事务发起快照读时，InnoDB 生成一个 <code>ReadView</code>，记录当前时刻活跃（未提交）的事务快照：</p>
+      <table>
+      <thead>
+      <tr>
+      <th>字段</th>
+      <th>含义</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+      <td><code>m_ids</code></td>
+      <td>生成 ReadView 时，系统内所有活跃且未提交的事务 ID 集合</td>
+      </tr>
+      <tr>
+      <td><code>min_trx_id</code></td>
+      <td><code>m_ids</code> 中的最小值（低水位）</td>
+      </tr>
+      <tr>
+      <td><code>max_trx_id</code></td>
+      <td>系统即将分配给下一个新事务的 ID（高水位，注意不是 <code>m_ids</code> 最大值）</td>
+      </tr>
+      <tr>
+      <td><code>creator_trx_id</code></td>
+      <td>创建当前 ReadView 的事务自身 ID</td>
+      </tr>
+      </tbody>
+      </table>
+      <p>遍历版本链时，针对每个版本的 <code>trx_id</code> 按固定顺序判断四条规则：</p>
+      <ol>
+      <li><code>trx_id == creator_trx_id</code>：是自己修改的数据 → <strong>可见</strong>。</li>
+      <li><code>trx_id &lt; min_trx_id</code>：该版本在 ReadView 创建前早已提交 → <strong>可见</strong>。</li>
+      <li><code>trx_id &gt;= max_trx_id</code>：该版本在 ReadView 创建之后才开启 → <strong>不可见</strong>，顺着 <code>roll_ptr</code> 找旧版本。</li>
+      <li><code>min_trx_id &lt;= trx_id &lt; max_trx_id</code>：
+         - 若 <code>trx_id</code> 在 <code>m_ids</code> 中：创建快照时它还没提交 → <strong>不可见</strong>，继续找旧版本；
+         - 若 <code>trx_id</code> 不在 <code>m_ids</code> 中：创建快照时它已经提交 → <strong>可见</strong>。</li>
+      </ol>
+      <h3 id="rc-rr">RC 与 RR 的本质差异只有一句话</h3>
+      <ul>
+      <li><strong>READ COMMITTED（读已提交）</strong>：<strong>每一次 <code>SELECT</code> 语句</strong>都会重新生成一个新的 <code>ReadView</code>，因此能立刻看到别人刚刚提交的最新数据。</li>
+      <li><strong>REPEATABLE READ（可重复读，MySQL 默认）</strong>：<strong>仅在事务内第一次 <code>SELECT</code> 时</strong>生成一次 <code>ReadView</code> 并复用至事务结束，保证同一事务里反复快照读结果完全一致。</li>
+      </ul>
+      <blockquote>
+      <p>容易忽略的细节：RR 级别下，MVCC 解决的是<strong>快照读</strong>下的幻读；一旦你在事务里执行 <code>UPDATE</code> / <code>DELETE</code> / <code>SELECT ... FOR UPDATE</code>（<strong>当前读</strong>），就会绕过快照读看到最新已提交记录——此时防止并发插入幻行的机制不再是 MVCC，而是 <strong>Next-Key Lock（临键锁）</strong>。</p>
+      </blockquote>
+      <h2 id="innodb-next-key-lock">三、InnoDB 行锁、间隙锁与 Next-Key Lock 规则</h2>
+      <p>InnoDB 的锁默认加在<strong>索引记录</strong>上（如果 <code>WHERE</code> 条件没走索引导致全表扫描，会退化为锁住聚簇索引全部记录与间隙，极易拖垮并发！）。在 RR 隔离级别下，默认加锁基本单位是 <strong>Next-Key Lock = 左开右闭区间 <code>(prev, curr]</code></strong>，但会针对唯一索引做精准退化：</p>
+      <table>
+      <thead>
+      <tr>
+      <th>查询条件（RR 级别 <code>FOR UPDATE</code>）</th>
+      <th>索引类型</th>
+      <th>实际加锁范围</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+      <td>等值查询且<strong>命中</strong>记录（如 <code>id = 10</code>）</td>
+      <td>唯一索引 / 主键</td>
+      <td>退化为 <strong>Record Lock（仅锁 <code>10</code> 这一行）</strong></td>
+      </tr>
+      <tr>
+      <td>等值查询但<strong>未命中</strong>（如表中有 <code>5, 15</code>，查 <code>id = 10</code>）</td>
+      <td>唯一索引 / 主键</td>
+      <td>退化为 <strong>Gap Lock <code>(5, 15)</code></strong>，阻止向该区间插入</td>
+      </tr>
+      <tr>
+      <td>等值查询且命中记录（如 <code>age = 20</code>）</td>
+      <td>普通非唯一索引</td>
+      <td>对命中项加 <strong>Next-Key Lock <code>(prev, 20]</code></strong>，并向后扫描到第一个不满足项加 <strong>Gap Lock <code>(20, next)</code></strong></td>
+      </tr>
+      <tr>
+      <td>范围查询（如 <code>id &gt;= 10 AND id &lt; 20</code>）</td>
+      <td>主键 / 普通索引</td>
+      <td>逐个索引区间加 <strong>Next-Key Lock</strong>，直至第一个越界记录（MySQL 8.0.18+ 对唯一索引上限有优化）</td>
+      </tr>
+      </tbody>
+      </table>
+      <h2 id="insert">四、经典死锁现场复现：<code>INSERT</code> + 间隙锁互相等待</h2>
+      <p>很多同学以为「表里根本没有这条数据，怎么还会死锁？」——恰恰相反，<strong>高并发下最常见的 InnoDB 死锁就是「查无此行 → 拿间隙锁 → 插入意向锁互相阻塞」</strong>！</p>
+      <p>假设表 <code>orders</code> 现有主键 <code>id = 10</code> 和 <code>id = 20</code>（不存在 <code>id = 15</code>），隔离级别为默认 RR：</p>
+      <pre><code class="language-sql">-- T1                                    -- T2
+      BEGIN;                                   BEGIN;
+      -- 1. 查 id=15 不存在，获取 Gap Lock (10, 20)
+      SELECT * FROM orders
+        WHERE id = 15 FOR UPDATE;
+                                               -- 2. Gap Lock 之间彼此兼容！
+                                               --    T2 也顺利拿到 Gap Lock (10, 20)
+                                               SELECT * FROM orders
+                                                 WHERE id = 15 FOR UPDATE;
+      -- 3. T1 尝试插入 id=15，申请插入意向锁，
+      --    被 T2 的 Gap Lock (10, 20) 阻塞等待
+      INSERT INTO orders(id, amount)
+        VALUES (15, 100);
+                                               -- 4. T2 尝试插入 id=15，申请插入意向锁，
+                                               --    被 T1 的 Gap Lock (10, 20) 阻塞 → 环路形成！
+                                               INSERT INTO orders(id, amount)
+                                                 VALUES (15, 100);
+                                               -- ERROR 1213 (40001): Deadlock found!
+      </code></pre>
+      <h3 id="_1">线上排查与根治手段</h3>
+      <ol>
+      <li><strong>第一时间抓取现场</strong>：执行 <code>SHOW ENGINE INNODB STATUS\G</code>，重点看 <code>LATEST DETECTED DEADLOCK</code> 段里的 <code>HOLDS THE LOCK(S)</code> 与 <code>WAITING FOR THIS LOCK TO BE GRANTED</code>（如果看到 <code>lock_mode X locks gap before rec insert intention waiting</code>，基本 100% 就是上述场景）。</li>
+      <li><strong>用 <code>INSERT ... ON DUPLICATE KEY UPDATE</code> 或唯一约束兜底</strong>：不要用「先 <code>SELECT ... FOR UPDATE</code> 判空，不存在再 <code>INSERT</code>」的两段式反模式，直接利用数据库唯一索引的原子性 <code>INSERT IGNORE</code> / 捕获 <code>DuplicateKeyException</code> 重试更新。</li>
+      <li><strong>互联网高并发业务评估切换到 RC 隔离级别</strong>：在不需要 RR 强一致快照的场景下，将隔离级别设为 <code>READ COMMITTED</code> + <code>binlog_format = ROW</code>，InnoDB 会禁用大部分 Gap Lock，死锁率通常能直接下降一个数量级。</li>
+      <li><strong>保持固定加锁顺序、缩短事务体积</strong>：禁止在数据库事务内部做 RPC / 大模型 HTTP 调用，把外部网络耗时全部移出 <code>@Transactional</code> 边界之外。</li>
+      </ol>
+      <div style="text-align:center">
+        <a href="../index.html#home" class="back-link">← 返回作品画廊</a>
+      </div>
+    </div>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div>
+      <div class="footer-links">
+        <a href="https://shinchan-m.github.io">shinchan-m.github.io</a>
+        <a href="https://github.com/shinchan-m" target="_blank" rel="noopener">GitHub ↗</a>
+        <a href="../feed.xml">RSS 2.0 ↗</a>
+        <a href="../book/index.html">3D 书店 ↗</a>
+        <a href="../tank/index.html">AI 坦克 ↗</a>
+      </div>
+      <div class="footer-tagline">深度优先 · 源码级理解 · AI Agent 差异化 · Built in Wuxi</div>
+    </div>
+    <div class="footer-right">
+      MJC NO GAKUSHUU NOTE<br>
+      NOIR EDITION · COVER FLOW
+    </div>
+  </div>
+</footer>
+
+<script src="../app.js?v=20261216v6a"></script>
+</body>
+</html>

@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ConcurrentHashMap 源码深潜：CAS、synchronized 桶锁与多线程协同扩容 | MJC no Gakushuu Note</title>
+<meta name="description" content="对照 OpenJDK 8 源码拆解 sizeCtl 状态机、桶头锁、ForwardingNode 多线程协同扩容与防伪共享的 CounterCell 分段计数。">
+<script>(function(){try{var s=localStorage.getItem('mjc-theme');var mode=s==='light'?'light':'dark';document.documentElement.setAttribute('data-theme',mode);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})()</script>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#030305">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="MJC no Gakushuu Note">
+<meta property="og:title" content="ConcurrentHashMap 源码深潜：CAS、synchronized 桶锁与多线程协同扩容">
+<meta property="og:description" content="对照 OpenJDK 8 源码拆解 sizeCtl 状态机、桶头锁、ForwardingNode 多线程协同扩容与防伪共享的 CounterCell 分段计数。">
+<meta property="og:url" content="https://shinchan-m.github.io/posts/concurrenthashmap-jdk18-internals.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-16">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="ConcurrentHashMap 源码深潜：CAS、synchronized 桶锁与多线程协同扩容">
+<meta name="twitter:description" content="对照 OpenJDK 8 源码拆解 sizeCtl 状态机、桶头锁、ForwardingNode 多线程协同扩容与防伪共享的 CounterCell 分段计数。">
+<link rel="canonical" href="https://shinchan-m.github.io/posts/concurrenthashmap-jdk18-internals.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=20261216v6a">
+</head>
+<body class="post-page">
+
+<header class="site-nav">
+  <div class="nav-inner">
+    <a class="nav-brand" href="../index.html">
+      <span class="brand-mark-bar" aria-hidden="true"></span>
+      <span>MJC</span>
+      <span class="brand-sep">/</span>
+      <span>NOTE</span>
+    </a>
+
+    <nav class="nav-links" aria-label="文章导航">
+      <a href="../index.html#home">画廊</a>
+      <a href="../index.html#archive">专著</a>
+      <a href="../index.html#playground">实验室</a>
+      <a href="../book/index.html" class="nav-ext">3D 书店 ↗</a>
+      <a href="../tank/index.html" class="nav-ext">AI 坦克 ↗</a>
+    </nav>
+
+    <div class="nav-controls">
+      <button type="button" class="ctrl-link" data-cmdk-open aria-label="全站搜索 (Ctrl+K)">
+        <span>搜索</span>
+        <span class="kbd-pill">⌘K</span>
+      </button>
+      <button type="button" class="ctrl-link" data-theme-toggle aria-label="切换曜石深黑与画廊浅白">
+        <span class="theme-orb" aria-hidden="true"></span>
+        <span data-theme-label>深色</span>
+      </button>
+      <a class="ctrl-link" href="../index.html#archive">← 目录</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <article class="post-shell">
+    <div class="post-breadcrumb">
+      <span><a href="../index.html">MJC NOTE</a> / <a href="../index.html#home">ARCHIVE</a></span>
+      <span>2026-12-16</span>
+    </div>
+
+    <header class="post-header">
+      <h1>ConcurrentHashMap 源码深潜：CAS、synchronized 桶锁与多线程协同扩容</h1>
+      <div class="post-meta"><span class="tag">Java</span> <span class="tag">JUC并发</span> <span class="tag">源码分析</span></div>
+      <p class="post-summary">对照 OpenJDK 8 源码拆解 sizeCtl 状态机、桶头锁、ForwardingNode 多线程协同扩容与防伪共享的 CounterCell 分段计数。</p>
+    </header>
+
+    <div class="post-content card">
+<p>读懂 <code>HashMap</code> 之后，面试官下一句几乎必问：「并发场景下为什么不能用 <code>HashMap</code>，<code>ConcurrentHashMap</code> 在 JDK 1.8 里到底做了哪些底层改造？」</p>
+      <p>这篇笔记直接对照 OpenJDK 8 的 <code>java.util.concurrent.ConcurrentHashMap</code> 源码，把最容易背混的四件事彻底讲透：<strong><code>sizeCtl</code> 状态机、CAS + 桶头 <code>synchronized</code> 的锁粒度、<code>ForwardingNode</code> 与多线程协同扩容 <code>helpTransfer()</code>、以及规避伪共享的 <code>CounterCell</code> 分段计数</strong>。</p>
+      <h2 id="jdk-18-segment-synchronized">为什么 JDK 1.8 放弃 Segment 分段锁，改回 synchronized？</h2>
+      <p>很多资料把 JDK 1.7 和 1.8 的区别简化成一句话「1.7 用分段锁，1.8 用 CAS + synchronized」，但这并没有回答最关键的问题：<strong>为什么 1.8 反而用了曾经被嫌弃「重」的 <code>synchronized</code>？</strong></p>
+      <table>
+      <thead>
+      <tr>
+      <th>维度</th>
+      <th>JDK 1.7（<code>Segment[]</code> + <code>HashEntry[]</code>）</th>
+      <th>JDK 1.8（<code>Node[]</code> + 桶头锁）</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+      <td>并发度上限</td>
+      <td>固定为 <code>Segment</code> 数组长度（默认 16），扩容无法提升并发度</td>
+      <td>与哈希桶数组长度 <code>table.length</code> 同步增长，扩容后锁竞争线性下降</td>
+      </tr>
+      <tr>
+      <td>锁实现</td>
+      <td>每个 <code>Segment</code> 继承 <code>ReentrantLock</code>，带来额外对象头与 AQS 节点开销</td>
+      <td>桶头 <code>Node</code> 直接作为监视器锁，配合 JDK 6+ 的偏向/轻量级锁与锁粗化</td>
+      </tr>
+      <tr>
+      <td>内存寻址</td>
+      <td>两次哈希定位（先定位 <code>Segment</code>，再定位桶），缓存局部性更差</td>
+      <td>一次 <code>(n - 1) &amp; spread(hash)</code> 直接命中桶，CPU L1 Cache 命中率更高</td>
+      </tr>
+      <tr>
+      <td>哈希冲突退化</td>
+      <td>链表最坏 <code>O(n)</code></td>
+      <td>链表长度 ≥ 8 且容量 ≥ 64 转为 <code>TreeBin</code>（红黑树封装节点），最坏 <code>O(log n)</code></td>
+      </tr>
+      <tr>
+      <td>扩容并发</td>
+      <td>单线程锁住整个 <code>Segment</code> 独占扩容</td>
+      <td>所有写线程碰到 <code>MOVED</code> 占位节点自动加入 <code>helpTransfer()</code> 协同搬迁</td>
+      </tr>
+      </tbody>
+      </table>
+      <blockquote>
+      <p>换句话说，JDK 1.8 的设计哲学是：<strong>用更细的锁粒度（桶级）+ 无锁读（<code>volatile</code> 内存语义）+ 热点分散（扩容协作与分段计数）</strong>，把争用压到极致。</p>
+      </blockquote>
+      <h2 id="sizectl">核心控制字 <code>sizeCtl</code> 的五种状态</h2>
+      <p>读懂 <code>ConcurrentHashMap</code> 的钥匙就是成员变量 <code>private transient volatile int sizeCtl;</code>。同一个 <code>int</code> 字段在不同阶段承载了完全不同的协议含义：</p>
+      <table>
+      <thead>
+      <tr>
+      <th><code>sizeCtl</code> 的值</th>
+      <th>语义说明</th>
+      <th>触发位置</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+      <td><code>0</code></td>
+      <td>默认值，表示哈希表尚未初始化，首次插入时默认分配 <code>16</code></td>
+      <td>无参构造</td>
+      </tr>
+      <tr>
+      <td><code>&gt; 0</code>（表未初始化）</td>
+      <td>构造时传入的初始容量（会向上对齐到 2 的幂）</td>
+      <td><code>new ConcurrentHashMap(cap)</code></td>
+      </tr>
+      <tr>
+      <td><code>&gt; 0</code>（表已初始化）</td>
+      <td>下一次触发扩容的阈值，等价于 <code>n - (n &gt;&gt;&gt; 2)</code> 即 <code>0.75n</code></td>
+      <td><code>initTable()</code> / <code>transfer()</code> 结束后</td>
+      </tr>
+      <tr>
+      <td><code>-1</code></td>
+      <td>某个线程正在执行 <code>initTable()</code> 初始化数组，其余线程调用 <code>Thread.yield()</code> 自旋让出 CPU</td>
+      <td><code>initTable()</code> CAS 置 <code>-1</code></td>
+      </tr>
+      <tr>
+      <td><code>&lt; -1</code>（如 <code>-(1 + n)</code> 或高 16 位戳 + 低 16 位线程数）</td>
+      <td>正在进行多线程扩容；高 16 位为容量识别戳 <code>resizeStamp(n)</code>，低 16 位记录当前参与扩容的线程数 <code>+ 1</code></td>
+      <td><code>addCount()</code> / <code>helpTransfer()</code></td>
+      </tr>
+      </tbody>
+      </table>
+      <pre><code class="language-java">// 1. 初始化数组时的无锁竞争（JDK 1.8 简化核心逻辑）
+      private final Node&lt;K,V&gt;[] initTable() {
+          Node&lt;K,V&gt;[] tab; int sc;
+          while ((tab = table) == null || tab.length == 0) {
+              if ((sc = sizeCtl) &lt; 0)
+                  Thread.yield(); // 其他线程正在初始化，礼让自旋
+              else if (U.compareAndSwapInt(this, SIZECTL, sc, -1)) {
+                  try {
+                      if ((tab = table) == null || tab.length == 0) {
+                          int n = (sc &gt; 0) ? sc : DEFAULT_CAPACITY;
+                          @SuppressWarnings(&quot;unchecked&quot;)
+                          Node&lt;K,V&gt;[] nt = (Node&lt;K,V&gt;[])new Node&lt;?,?&gt;[n];
+                          table = tab = nt;
+                          sc = n - (n &gt;&gt;&gt; 2); // 0.75 * n
+                      }
+                  } finally {
+                      sizeCtl = sc;
+                  }
+                  break;
+              }
+          }
+          return tab;
+      }
+      </code></pre>
+      <h2 id="putval-cas"><code>putVal()</code> 写入全路径：能 CAS 就不加锁</h2>
+      <p>与 <code>HashMap</code> 不同，<code>ConcurrentHashMap</code> 不允许 <code>key == null</code> 或 <code>value == null</code>（为了消除二义性：<code>get(k)</code> 返回 <code>null</code> 时，在并发环境下无法用 <code>containsKey(k)</code> 原子区分「键不存在」还是「值为 null」）。</p>
+      <p><code>putVal()</code> 的执行被精心拆分成四条分支：</p>
+      <ol>
+      <li><strong>哈希扩散</strong>：<code>spread(h) = (h ^ (h &gt;&gt;&gt; 16)) &amp; HASH_BITS</code>，其中 <code>HASH_BITS = 0x7fffffff</code> 强制将符号位清零，确保普通节点的哈希值一定是非负数；<strong>负数哈希值专门留给控制节点</strong>（<code>MOVED = -1</code> 表示扩容迁移中，<code>TREEBIN = -2</code> 表示红黑树代理根，<code>RESERVED = -3</code> 表示 <code>computeIfAbsent</code> 临时占位）。</li>
+      <li><strong>空桶无锁写入</strong>：通过 <code>tabAt(tab, i)</code>（底层 <code>Unsafe.getObjectVolatile</code> 保证读取最新主存引用）发现桶为空时，直接用 <code>casTabAt(tab, i, null, new Node&lt;&gt;(...))</code> 写入，成功立刻返回，全程零锁。</li>
+      <li><strong>遇到扩容哨兵</strong>：若桶头节点的 <code>fh == MOVED (-1)</code>，说明其他线程正在搬迁该桶，当前写线程<strong>不干等</strong>，直接调用 <code>helpTransfer(tab, f)</code> 领取一段连续桶下标一起搬数据。</li>
+      <li><strong>冲突桶局部加锁</strong>：对桶头节点 <code>f</code> 执行 <code>synchronized (f)</code>，再次校验 <code>tabAt(tab, i) == f</code>（Double-Check 防止加锁瞬间被扩容迁走），然后遍历链表尾插或委托给 <code>TreeBin.putTreeVal()</code> 插入红黑树。</li>
+      </ol>
+      <pre><code class="language-java">// 无锁读的核心：get() 全程不加任何锁！
+      public V get(Object key) {
+          Node&lt;K,V&gt;[] tab; Node&lt;K,V&gt; e, p; int n, eh; K ek;
+          int h = spread(key.hashCode());
+          if ((tab = table) != null &amp;&amp; (n = tab.length) &gt; 0 &amp;&amp;
+              (e = tabAt(tab, (n - 1) &amp; h)) != null) {
+              if ((eh = e.hash) == h) {
+                  if ((ek = e.key) == key || (ek != null &amp;&amp; key.equals(ek)))
+                      return e.val; // Node.val 与 Node.next 均为 volatile
+              }
+              else if (eh &lt; 0) // MOVED 转发到 nextTable，或 TREEBIN 走红黑树查找
+                  return (p = e.find(h, key)) != null ? p.val : null;
+              while ((e = e.next) != null) {
+                  if (e.hash == h &amp;&amp; ((ek = e.key) == key || (ek != null &amp;&amp; key.equals(ek))))
+                      return e.val;
+              }
+          }
+          return null;
+      }
+      </code></pre>
+      <blockquote>
+      <p>关键点：<code>get()</code> 之所以能完全无锁还能保证弱一致性，靠的是三重 <code>volatile</code> 约束：<code>table</code> 数组引用本身、<code>tabAt()</code> 的 volatile 数组元素读语义、以及 <code>Node</code> 内部 <code>volatile V val</code> 和 <code>volatile Node&lt;K,V&gt; next</code> 的可见性与禁止重排序保证。</p>
+      </blockquote>
+      <h2 id="forwardingnode-stride">多线程协同扩容：<code>ForwardingNode</code> 与分片步长 <code>stride</code></h2>
+      <p>这是整个 JUC 里最优雅的工程设计之一。如果数组从 100 万扩容到 200 万，单线程搬迁会造成长时间 STW 级写阻塞；<code>ConcurrentHashMap</code> 把旧数组切分成若干固定步长的任务片，让所有碰到的线程一起并发搬迁：</p>
+      <pre><code class="language-text">oldTab (length = 64, stride = 16)
+      [ 0 .. 15 ]   [ 16 .. 31 ]   [ 32 .. 47 ]   [ 48 .. 63 ]
+          ▲              ▲              ▲              ▲
+        待领取       Thread C 搬迁   Thread B 搬迁   Thread A 已完成
+                                                   (旧桶置为 ForwardingNode → nextTab)
+      </code></pre>
+      <ul>
+      <li><strong>任务分配指针 <code>transferIndex</code></strong>：从旧数组末尾 <code>n</code> 往 <code>0</code> 递减。每个线程通过 CAS 将 <code>transferIndex</code> 减去 <code>stride</code>（多核下为 <code>(n &gt;&gt;&gt; 3) / NCPU</code>，最小 <code>16</code>），从而无锁独占 <code>[bound, i]</code> 这一段桶区间。</li>
+      <li><strong>单桶迁移与 <code>lastRun</code> 复用优化</strong>：对当前旧桶头加 <code>synchronized (f)</code>，和 <code>HashMap</code> 一样利用 <code>(p.hash &amp; n) == 0</code> 拆分为 <code>ln</code>（低位链）和 <code>hn</code>（高位链）。额外亮点是 JDK 1.8 会先扫描找到链表尾部最后一段<strong>连续具有相同高低位标志</strong>的子链 <code>lastRun</code>，直接整段复用不再 <code>new Node</code>，减少 GC 压力。</li>
+      <li><strong>放哨兵与读流量无感转发</strong>：旧桶搬迁完成后，立刻通过 <code>setTabAt(tab, i, fwd)</code> 放入 <code>ForwardingNode</code>（内部持有 <code>nextTable</code> 引用且 <code>hash == MOVED</code>）。此时：</li>
+      <li><strong>读线程</strong>落到已迁走的旧桶，调用 <code>ForwardingNode.find()</code> 会透明跳转到 <code>nextTable</code> 继续查询，全程不阻塞。</li>
+      <li><strong>写线程</strong>落到该桶，看到 <code>MOVED</code> 就立刻调用 <code>helpTransfer()</code> 帮着领下一段步长继续搬。</li>
+      </ul>
+      <h2 id="countercell-contended">分段计数 <code>CounterCell[]</code> 与 <code>@Contended</code> 伪共享防御</h2>
+      <p>如果每次 <code>put()</code> 都在单一 <code>volatile long baseCount</code> 上做 CAS 累加，64 核高并发下所有 CPU 核心的缓存行会疯狂失效（Cache Line Ping-Pong），吞吐量直接腰斩。</p>
+      <p><code>ConcurrentHashMap</code> 直接复用了 <code>LongAdder</code> 的思想：</p>
+      <ol>
+      <li>竞争轻时，优先 CAS 更新 <code>baseCount</code>。</li>
+      <li>一旦 CAS 失败，立即按线程探针哈希 <code>ThreadLocalRandom.getProbe()</code> 映射到 <code>CounterCell[]</code> 数组的某个独立槽位做 CAS 累加。</li>
+      <li>每个 <code>CounterCell</code> 类都标注了 <code>@sun.misc.Contended</code>，JVM 会在其前后填充共 <strong>128 字节（覆盖常见 64B CPU 缓存行）</strong>，确保不同核心修改相邻槽位时绝不触发<strong>伪共享（False Sharing）</strong>。</li>
+      <li>调用 <code>mappingCount()</code>（推荐替代 <code>size()</code>，返回 <code>long</code> 不溢出）时，把 <code>baseCount</code> 与所有非空 <code>CounterCell.value</code> 求和即可。</li>
+      </ol>
+      <h2 id="_1">真实生产踩坑清单</h2>
+      <ol>
+      <li><strong>JDK 8 的 <code>computeIfAbsent</code> 递归死循环 Bug</strong>：在 JDK 8 中，如果 <code>computeIfAbsent(k1, key -&gt; map.computeIfAbsent(k2, ...))</code> 里的 <code>k1</code> 和 <code>k2</code> 恰好落入<strong>同一个哈希桶</strong>，外层先对桶头加锁并写入 <code>ReservationNode (hash = -3)</code>，内层进入同一个桶会死等外层释放，导致永久自锁（JDK 9 已抛 <code>IllegalStateException</code> 修复）。生产上避免在回调里嵌套操作同一个 <code>ConcurrentHashMap</code>。</li>
+      <li><strong>复合操作不具备原子性</strong>：<code>if (!map.containsKey(k)) map.put(k, v)</code> 是典型的竞态漏洞，必须改用原子方法 <code>putIfAbsent</code> / <code>compute</code> / <code>merge</code>。</li>
+      <li><strong>预估初始容量避免多次扩容</strong>：虽然传入 <code>new ConcurrentHashMap(1000)</code>，底层会按 <code>tableSizeFor(cap + (cap &gt;&gt;&gt; 1) + 1)</code> 计算成 <code>2048</code>（比 <code>HashMap</code> 更保守，直接留足 0.75 负载余量），提前预估数据量可以省掉大量多线程 <code>transfer()</code> 开销。</li>
+      <li><strong>不要在高频路径依赖 <code>size()</code> 做精确门控</strong>：<code>size()</code> 是并发近似快照，且上限受限于 <code>Integer.MAX_VALUE</code>；限流与配额统计应使用独立原子计数器或 Redis Lua。</li>
+      </ol>
+      <div style="text-align:center">
+        <a href="../index.html#home" class="back-link">← 返回作品画廊</a>
+      </div>
+    </div>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div>
+      <div class="footer-links">
+        <a href="https://shinchan-m.github.io">shinchan-m.github.io</a>
+        <a href="https://github.com/shinchan-m" target="_blank" rel="noopener">GitHub ↗</a>
+        <a href="../feed.xml">RSS 2.0 ↗</a>
+        <a href="../book/index.html">3D 书店 ↗</a>
+        <a href="../tank/index.html">AI 坦克 ↗</a>
+      </div>
+      <div class="footer-tagline">深度优先 · 源码级理解 · AI Agent 差异化 · Built in Wuxi</div>
+    </div>
+    <div class="footer-right">
+      MJC NO GAKUSHUU NOTE<br>
+      NOIR EDITION · COVER FLOW
+    </div>
+  </div>
+</footer>
+
+<script src="../app.js?v=20261216v6a"></script>
+</body>
+</html>

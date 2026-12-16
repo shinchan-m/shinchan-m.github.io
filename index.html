@@ -3,24 +3,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MJC no Gakushuu Note | Java 后端实习精进路线</title>
-<meta name="description" content="Java 后端实习学习路线 - 江南大学 211 - 源码级理解 + AI Agent 差异化">
+<title>MJC no Gakushuu Note | Java 后端架构与 AI Agent 工程笔记</title>
+<meta name="description" content="Java 后端源码深潜（HashMap / ConcurrentHashMap）、MySQL InnoDB 与 MVCC、Redis 高并发与 Lua 限流、MCP 协议与 Java AI Agent 工程实践。">
 <script>(function(){try{var s=localStorage.getItem('mjc-theme');var mode=s==='light'?'light':'dark';document.documentElement.setAttribute('data-theme',mode);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})()</script>
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <meta name="theme-color" content="#030305">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="MJC no Gakushuu Note">
-<meta property="og:title" content="MJC no Gakushuu Note | Java 后端实习精进路线">
-<meta property="og:description" content="江南大学 211 计算机 · 大二 · 源码级理解 + AI Agent 差异化 · 大二学年冲刺计划、技能树、技术栈全景、2026 就业市场数据">
+<meta property="og:title" content="MJC no Gakushuu Note | Java 后端架构与 AI Agent 工程笔记">
+<meta property="og:description" content="源码级理解 + 高并发存储 + MCP & LangChain4j AI Agent 工程架构 + 在线交互式原理实验室。">
 <meta property="og:url" content="https://shinchan-m.github.io/">
 <meta property="og:locale" content="zh_CN">
 <meta name="twitter:card" content="summary">
-<meta name="twitter:title" content="MJC no Gakushuu Note | Java 后端实习精进路线">
-<meta name="twitter:description" content="江南大学 211 计算机 · 大二 · 源码级理解 + AI Agent 差异化 · 大二学年冲刺计划全公开">
+<meta name="twitter:title" content="MJC no Gakushuu Note | Java 后端架构与 AI Agent 工程笔记">
+<meta name="twitter:description" content="源码级理解 + 高并发存储 + MCP & LangChain4j AI Agent 工程架构">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261216v5b">
+<link rel="stylesheet" href="style.css?v=20261216v6a">
 </head>
 <body class="home-page">
 
@@ -34,18 +34,22 @@
     </a>
 
     <nav class="nav-links" aria-label="主导航">
-      <a href="#home" class="is-active">作品</a>
-      <a href="#overview">概览</a>
-      <a href="#roadmap">路线</a>
+      <a href="#home" class="is-active">画廊</a>
+      <a href="#archive">专著</a>
+      <a href="#playground">实验室</a>
+      <a href="#overview">作品</a>
       <a href="#skills">技能</a>
-      <a href="#data">数据</a>
       <a href="#stack">技术栈</a>
       <a href="book/index.html" class="nav-ext">3D 书店 ↗</a>
       <a href="tank/index.html" class="nav-ext">AI 坦克 ↗</a>
     </nav>
 
     <div class="nav-controls">
-      <button type="button" class="ctrl-link" data-theme-toggle aria-label="切换曜石深黑与石灰浅白">
+      <button type="button" class="ctrl-link" data-cmdk-open aria-label="全站搜索 (Ctrl+K)">
+        <span>搜索</span>
+        <span class="kbd-pill">⌘K</span>
+      </button>
+      <button type="button" class="ctrl-link" data-theme-toggle aria-label="切换曜石深黑与画廊浅白">
         <span class="theme-orb" aria-hidden="true"></span>
         <span data-theme-label>深色</span>
       </button>
@@ -55,20 +59,9 @@
 </header>
 
 <main>
-  <!-- 1. Pure Full-Viewport Zero-Gravity 3D Cover Flow Gallery -->
+  <!-- 1. Pure Unobstructed Full-Viewport 3D Collector Album Cover Flow -->
   <section class="cf-gallery-band" id="home" aria-label="3D Cover Flow 悬浮画廊">
     <div class="cf-ambient-glow" id="cf-ambient-glow" aria-hidden="true"></div>
-
-    <div class="cf-top-bar" id="blog">
-      <div class="cf-filters" role="tablist" aria-label="作品分类">
-        <button type="button" class="cf-filter-btn is-active" data-filter="all" role="tab" aria-selected="true">全部</button>
-        <button type="button" class="cf-filter-btn" data-filter="Java核心" role="tab" aria-selected="false">Java 核心</button>
-        <button type="button" class="cf-filter-btn" data-filter="AI Agent" role="tab" aria-selected="false">AI Agent</button>
-        <button type="button" class="cf-filter-btn" data-filter="踩坑实录" role="tab" aria-selected="false">踩坑实录</button>
-        <button type="button" class="cf-filter-btn" data-filter="就业真相" role="tab" aria-selected="false">就业真相</button>
-        <button type="button" class="cf-filter-btn" data-filter="青春文学" role="tab" aria-selected="false">青春文学</button>
-      </div>
-    </div>
 
     <div class="cf-stage-wrap" id="cf-stage-wrap">
       <div class="cf-floor-pool" id="cf-floor-pool" aria-hidden="true"></div>
@@ -79,11 +72,11 @@
 
     <div class="cf-meta-panel" aria-live="polite">
       <div class="cf-meta-inner" id="cf-meta-inner">
-        <div class="cf-meta-kicker" id="cf-meta-kicker"><strong>05</strong> / 09 &nbsp;·&nbsp; 2026.07.01 &nbsp;·&nbsp; Java核心</div>
-        <h1 class="cf-meta-title" id="cf-meta-title">HashMap 源码深度解析：从 put 到 resize</h1>
-        <p class="cf-meta-desc" id="cf-meta-desc">逐行分析扰动函数、哈希冲突、红黑树转换阈值与 JDK 1.8 位运算扩容——不背八股，真正看懂源码。</p>
+        <div class="cf-meta-kicker" id="cf-meta-kicker"><strong>05</strong> / 10 &nbsp;·&nbsp; 2026.12.14 &nbsp;·&nbsp; 高并发缓存</div>
+        <h1 class="cf-meta-title" id="cf-meta-title">Redis 高并发工程实战：缓存一致性、分布式锁 Watchdog 与 Lua 滑动窗口限流</h1>
+        <p class="cf-meta-desc" id="cf-meta-desc">系统总结 Cache-Aside 一致性、穿透击穿雪崩防线、Redisson 看门狗与 Fencing Token，附可上线 Spring Boot + Lua 滑动窗口限流源码。</p>
         <div class="cf-meta-cta-row">
-          <a class="cf-read-link" id="cf-read-btn" href="posts/hashmap-source-analysis.html">阅读全文 <span class="arrow">→</span></a>
+          <a class="cf-read-link" id="cf-read-btn" href="posts/redis-high-concurrency-patterns.html">阅读全文 <span class="arrow">→</span></a>
         </div>
       </div>
 
@@ -92,51 +85,262 @@
       </div>
     </div>
 
-    <a class="cf-scroll-anchor" href="#overview" aria-label="向下浏览个人概览与成长档案">ARCHIVE ↓</a>
+    <a class="cf-scroll-anchor" href="#archive" aria-label="向下浏览全部技术专著与实验室">ARCHIVE ↓</a>
 
     <noscript>
       <div class="container" style="margin-top:24px">
         <ul>
-          <li><a href="posts/mai-sui-yu-yang.html">麦穗与羊 (2026-11-18)</a></li>
+          <li><a href="posts/concurrenthashmap-jdk18-internals.html">ConcurrentHashMap 源码深潜：CAS、synchronized 桶锁与多线程协同扩容 (2026-12-16)</a></li>
+          <li><a href="posts/mysql-innodb-mvcc-locks.html">MySQL InnoDB 底层原理：B+ 树、MVCC ReadView 与间隙锁死锁实录 (2026-12-15)</a></li>
+          <li><a href="posts/redis-high-concurrency-patterns.html">Redis 高并发工程实战：缓存一致性、分布式锁 Watchdog 与 Lua 滑动窗口限流 (2026-12-14)</a></li>
+          <li><a href="posts/mcp-protocol-langchain4j-architecture.html">MCP 协议与 Java AI Agent 工程架构：从 JSON-RPC 传输到安全沙箱与 Token 治理 (2026-12-13)</a></li>
           <li><a href="posts/copilot-personal-agent-research.html">个人版 Microsoft Copilot 的编程 Agent 接入研究 (2026-11-11)</a></li>
           <li><a href="posts/deepseek-qq-astrbot-napcat-guide.html">AstrBot + NapCat + DeepSeek 通用 QQ 机器人接入教程 (2026-10-28)</a></li>
           <li><a href="posts/windows-docker-linux-mysql.html">在 Windows 上用 Docker 跑 Linux 版 MySQL 的完整过程 (2026-10-10)</a></li>
           <li><a href="posts/hashmap-source-analysis.html">HashMap 源码深度解析：从 put 到 resize (2026-07-01)</a></li>
           <li><a href="posts/ai-agent-differentiation.html">AI Agent + Java：大二生的差异化竞争策略 (2026-06-25)</a></li>
-          <li><a href="posts/job-market-2026-truth.html">2026 就业市场真相：Java 没死，但 CRUD 的窗口已经关闭 (2026-06-24)</a></li>
-          <li><a href="posts/java-roadmap-14-weeks.html">Java 后端实习路线：从 0 到 Offer 的 14 周冲刺计划 (2026-06-23)</a></li>
         </ul>
       </div>
     </noscript>
   </section>
 
-  <!-- 2. Editorial Profile, Precision Metrics & Flagship Interactive Works -->
+  <!-- 2. Technical Monograph Directory (Full High-Density Archive) -->
+  <section class="section-band" id="archive">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <div class="eyebrow">01 · Technical Monographs</div>
+          <h2>全部深度技术专著</h2>
+        </div>
+        <span class="section-sub">共 9 篇原创源码与架构实录 · 按 ⌘K 快速检索任意技术关键词</span>
+      </div>
+
+      <div class="monograph-list reveal">
+        <a class="mono-row" href="posts/concurrenthashmap-jdk18-internals.html">
+          <span class="mono-idx">01</span>
+          <span class="mono-domain">Java 核心</span>
+          <div class="mono-main">
+            <div class="mono-title">ConcurrentHashMap 源码深潜：CAS、synchronized 桶锁与多线程协同扩容</div>
+            <div class="mono-kw">sizeCtl 状态机 · ForwardingNode 步长搬迁 · @Contended 防伪共享 · computeIfAbsent 死锁剖析</div>
+          </div>
+          <span class="mono-meta">2026.12.16 · 8 min</span>
+          <span class="mono-arrow">→</span>
+        </a>
+
+        <a class="mono-row" href="posts/mysql-innodb-mvcc-locks.html">
+          <span class="mono-idx">02</span>
+          <span class="mono-domain">存储引擎</span>
+          <div class="mono-main">
+            <div class="mono-title">MySQL InnoDB 底层原理：B+ 树、MVCC ReadView 与间隙锁死锁实录</div>
+            <div class="mono-kw">16KB 数据页三层两千万行推导 · Undo Log 版本链 · Next-Key Lock 退化矩阵 · 死锁现场复现</div>
+          </div>
+          <span class="mono-meta">2026.12.15 · 9 min</span>
+          <span class="mono-arrow">→</span>
+        </a>
+
+        <a class="mono-row" href="posts/redis-high-concurrency-patterns.html">
+          <span class="mono-idx">03</span>
+          <span class="mono-domain">高并发缓存</span>
+          <div class="mono-main">
+            <div class="mono-title">Redis 高并发工程实战：缓存一致性、分布式锁 Watchdog 与 Lua 滑动窗口限流</div>
+            <div class="mono-kw">Cache-Aside 与 Binlog 解耦 · Redisson 看门狗 &amp; Fencing Token · ZSET Lua 原子限流源码</div>
+          </div>
+          <span class="mono-meta">2026.12.14 · 8 min</span>
+          <span class="mono-arrow">→</span>
+        </a>
+
+        <a class="mono-row" href="posts/mcp-protocol-langchain4j-architecture.html">
+          <span class="mono-idx">04</span>
+          <span class="mono-domain">AI Agent</span>
+          <div class="mono-main">
+            <div class="mono-title">MCP 协议与 Java AI Agent 工程架构：从 JSON-RPC 传输到安全沙箱与 Token 治理</div>
+            <div class="mono-kw">JSON-RPC 2.0 传输帧 · JSqlParser 只读沙箱 · CompletableFuture 超时隔离 · Prompt Caching 降本</div>
+          </div>
+          <span class="mono-meta">2026.12.13 · 8 min</span>
+          <span class="mono-arrow">→</span>
+        </a>
+
+        <a class="mono-row" href="posts/copilot-personal-agent-research.html">
+          <span class="mono-idx">05</span>
+          <span class="mono-domain">协议研究</span>
+          <div class="mono-main">
+            <div class="mono-title">个人版 Microsoft Copilot 的编程 Agent 接入研究</div>
+            <div class="mono-kw">3 个代理仓库源码审计 · SignalR Chathub 协议 · 4 组离线复现实验与 Node.js 验证脚本</div>
+          </div>
+          <span class="mono-meta">2026.11.11 · 9 min</span>
+          <span class="mono-arrow">→</span>
+        </a>
+
+        <a class="mono-row" href="posts/deepseek-qq-astrbot-napcat-guide.html">
+          <span class="mono-idx">06</span>
+          <span class="mono-domain">工程手册</span>
+          <div class="mono-main">
+            <div class="mono-title">AstrBot + NapCat + DeepSeek 通用 QQ 机器人接入教程</div>
+            <div class="mono-kw">27 章完整部署手册 · OneBot 协议连通 · 长期记忆、语音插件与线上故障排查清单</div>
+          </div>
+          <span class="mono-meta">2026.10.28 · 18 min</span>
+          <span class="mono-arrow">→</span>
+        </a>
+
+        <a class="mono-row" href="posts/windows-docker-linux-mysql.html">
+          <span class="mono-idx">07</span>
+          <span class="mono-domain">DevOps</span>
+          <div class="mono-main">
+            <div class="mono-title">在 Windows 上用 Docker 跑 Linux 版 MySQL 的完整过程</div>
+            <div class="mono-kw">WSL2 --web-download · 自定义 D 盘数据卷挂载 · 国内镜像加速与开机自启配置实录</div>
+          </div>
+          <span class="mono-meta">2026.10.10 · 6 min</span>
+          <span class="mono-arrow">→</span>
+        </a>
+
+        <a class="mono-row" href="posts/hashmap-source-analysis.html">
+          <span class="mono-idx">08</span>
+          <span class="mono-domain">Java 核心</span>
+          <div class="mono-main">
+            <div class="mono-title">HashMap 源码深度解析：从 put 到 resize</div>
+            <div class="mono-kw">高位异或扰动函数 · 2 的幂位掩码定位 · 红黑树转换阈值 · lo / hi 链位运算免 rehash 扩容</div>
+          </div>
+          <span class="mono-meta">2026.07.01 · 5 min</span>
+          <span class="mono-arrow">→</span>
+        </a>
+
+        <a class="mono-row" href="posts/ai-agent-differentiation.html">
+          <span class="mono-idx">09</span>
+          <span class="mono-domain">AI Agent</span>
+          <div class="mono-main">
+            <div class="mono-title">AI Agent + Java：大二生的差异化竞争策略</div>
+            <div class="mono-kw">Spring Boot + LangChain4j + DeepSeek · 5 个自研 @Tool 工具 · 限流重试与 Mock 单元测试</div>
+          </div>
+          <span class="mono-meta">2026.06.25 · 5 min</span>
+          <span class="mono-arrow">→</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Interactive Backend Engineering Micro-Simulators -->
+  <section class="section-band" id="playground">
+    <div class="container">
+      <div class="section-head reveal">
+        <div>
+          <div class="eyebrow">02 · Interactive Engineering Labs</div>
+          <h2>交互式原理实验室</h2>
+        </div>
+        <span class="section-sub">把枯燥的底层位运算与限流算法变成可直接上手压测的实时仪表盘</span>
+      </div>
+
+      <div class="sim-grid reveal">
+        <!-- Simulator A: JDK 1.8 HashMap Bitwise & Resize Simulator -->
+        <div class="sim-card" id="sim-hashmap">
+          <div class="sim-head">
+            <div>
+              <div class="sim-kicker">LAB 01 · JDK 1.8 BITWISE</div>
+              <h3 class="sim-title">HashMap 扰动哈希与 2× 扩容位运算仪</h3>
+            </div>
+            <a class="sim-link" href="posts/hashmap-source-analysis.html">读源码 ↗</a>
+          </div>
+
+          <div class="sim-controls">
+            <input class="sim-input" id="hm-key" type="text" value="hashmap" maxlength="40" aria-label="输入测试 Key 字符串" placeholder="输入任意 Key...">
+            <div class="sim-btn-group" role="group" aria-label="桶数组容量">
+              <button type="button" class="sim-seg is-active" data-hm-cap="16">n=16</button>
+              <button type="button" class="sim-seg" data-hm-cap="32">n=32</button>
+              <button type="button" class="sim-seg" data-hm-cap="64">n=64</button>
+            </div>
+          </div>
+
+          <div class="sim-chips" aria-label="快捷示例 Key">
+            <button type="button" class="sim-chip" data-hm-sample="hashmap">hashmap</button>
+            <button type="button" class="sim-chip" data-hm-sample="spring">spring</button>
+            <button type="button" class="sim-chip" data-hm-sample="redis">redis</button>
+            <button type="button" class="sim-chip" data-hm-sample="mysql">mysql</button>
+            <button type="button" class="sim-chip" data-hm-sample="mcp-agent">mcp-agent</button>
+          </div>
+
+          <div class="sim-readout">
+            <div class="bit-row">
+              <span class="bit-label">h = key.hashCode()</span>
+              <span class="bit-val" id="hm-raw-h">—</span>
+            </div>
+            <div class="bit-row">
+              <span class="bit-label">hash = h ^ (h &gt;&gt;&gt; 16)</span>
+              <span class="bit-val" id="hm-spread-h">—</span>
+            </div>
+            <div class="bit-row">
+              <span class="bit-label">index = (n - 1) &amp; hash</span>
+              <span class="bit-val" id="hm-index-out">—</span>
+            </div>
+            <div class="bucket-strip" id="hm-buckets" aria-label="哈希桶槽位分布"></div>
+            <div class="sim-verdict" id="hm-verdict">—</div>
+          </div>
+        </div>
+
+        <!-- Simulator B: Redis ZSET Lua Sliding-Window Rate Limiter -->
+        <div class="sim-card" id="sim-redis">
+          <div class="sim-head">
+            <div>
+              <div class="sim-kicker">LAB 02 · REDIS ZSET + LUA</div>
+              <h3 class="sim-title">滑动窗口限流器实时压测仪</h3>
+            </div>
+            <a class="sim-link" href="posts/redis-high-concurrency-patterns.html">看 Lua 脚本 ↗</a>
+          </div>
+
+          <div class="sim-controls">
+            <button type="button" class="sim-action-btn is-primary" id="sw-send">发送请求</button>
+            <button type="button" class="sim-action-btn" id="sw-burst">突发 3×</button>
+            <button type="button" class="sim-action-btn" id="sw-reset">清空</button>
+            <div class="sim-btn-group" role="group" aria-label="限流配额">
+              <button type="button" class="sim-seg is-active" data-sw-limit="5">5 req / 6s</button>
+              <button type="button" class="sim-seg" data-sw-limit="8">8 req / 6s</button>
+            </div>
+          </div>
+
+          <div class="sw-status-row">
+            <span class="sw-badge is-ok" id="sw-badge">READY · 200 OK</span>
+            <span class="sw-quota" id="sw-quota">活跃窗口 <strong>0</strong> / 5</span>
+          </div>
+
+          <div class="sw-track" id="sw-track" aria-label="滑动窗口时间轴">
+            <div class="sw-gridline" style="left:25%"></div>
+            <div class="sw-gridline" style="left:50%"></div>
+            <div class="sw-gridline" style="left:75%"></div>
+            <span class="sw-edge-label left">NOW</span>
+            <span class="sw-edge-label right">-6.0s (EXPIRE)</span>
+          </div>
+
+          <pre class="sim-log" id="sw-log">等待触发请求… 点击「发送请求」或「突发 3×」观察 ZREMRANGEBYSCORE + ZCARD + ZADD 实时原子判定。</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Engineering Profile, Verified Metrics & Flagship Interactive Works -->
   <section class="section-band" id="overview">
     <div class="container">
       <div class="overview-grid reveal">
         <div>
-          <div class="eyebrow">Jiangnan Univ. 211 · CS 2025 · Java Backend</div>
-          <h2 class="overview-title">Java 后端实习精进路线</h2>
-          <p class="overview-sub">源码级理解 + AI Agent 差异化 + 自研中间件 + 开源贡献。目标 2027 年拿下第一份日常实习。</p>
+          <div class="eyebrow">03 · Engineering Works &amp; Profile</div>
+          <h2 class="overview-title">深度优先的 Java 后端与 AI 工程实践</h2>
+          <p class="overview-sub">江南大学 211 计算机 · 聚焦 JDK/数据库底层源码、高并发中间件与 Spring Boot + MCP / LangChain4j AI Agent 工程架构。</p>
           <div class="binft-line">
             <span class="binft-dot" aria-hidden="true"></span>
-            <span id="binft" data-phrases="青青陵上柏，磊磊涧中石。|人生天地间，忽如远行客。|今日份的代码，写完了吗？|Java · Spring · MySQL · Redis · AI Agent|每 50 分钟起身，这不是可选项|目标：2027 年第一份日常实习">今日份的代码，写完了吗？</span>
+            <span id="binft" data-phrases="青青陵上柏，磊磊涧中石。|人生天地间，忽如远行客。|源码级理解 · AI Agent 差异化 · 工程可复现|Java · Spring Boot · MySQL · Redis · MCP|用真实代码和可复现实验代替空谈">源码级理解 · AI Agent 差异化 · 工程可复现</span>
             <span class="binft-cursor" aria-hidden="true"></span>
           </div>
         </div>
 
-        <div class="metrics-row" aria-label="核心指标">
+        <div class="metrics-row" aria-label="核心工程产出">
           <div class="metric-item">
-            <div class="metric-num">08</div>
-            <div class="metric-label">篇原创博文</div>
+            <div class="metric-num">09</div>
+            <div class="metric-label">篇硬核技术专著</div>
           </div>
           <div class="metric-item">
-            <div class="metric-num">03</div>
-            <div class="metric-label">个落地项目</div>
+            <div class="metric-num">04</div>
+            <div class="metric-label">个互动 / 实证作品</div>
           </div>
           <div class="metric-item">
-            <div class="metric-num">1:35+</div>
-            <div class="metric-label">初级岗竞争比</div>
+            <div class="metric-num">0 KB</div>
+            <div class="metric-label">前端外部框架依赖</div>
           </div>
           <div class="metric-item">
             <div class="metric-num">2027</div>
@@ -149,8 +353,8 @@
         <article class="lab-item">
           <div>
             <div class="lab-meta">01 · WebGL 3D Space · RSS Live Sync</div>
-            <h3 class="lab-name">樱花书店 · 走进我的 3D 书架</h3>
-            <p class="lab-desc">一间会下雨、有天光的 3D 书店，博客文章实时同步为架上的书。走进去，抽一本，翻开来读。</p>
+            <h3 class="lab-name">樱花书店 · 3D 实时书架</h3>
+            <p class="lab-desc">一间会下雨、有天光的 WebGL 3D 书店，本站全部 9 篇技术专著通过 RSS 2.0 实时同步为架上的实体书，可第一人称漫游翻阅。</p>
           </div>
           <div class="lab-links">
             <a class="text-cta" href="book/index.html">走进 3D 书店 ↗</a>
@@ -160,244 +364,129 @@
 
         <article class="lab-item">
           <div>
-            <div class="lab-meta">02 · Multi-Model Arena · 10 AI Bots</div>
+            <div class="lab-meta">02 · Multi-Model Arena · 10 LLM Bots</div>
             <h3 class="lab-name">AI 坦克动荡 · 五厂十雄</h3>
-            <p class="lab-desc">10 位大模型 AI 同场混战的迷宫反弹坦克大战，一枪毙命、炮弹连弹 10+ 次。可直接观战，也能按 WASD + 空格亲自下场挑战。</p>
+            <p class="lab-desc">10 位大模型 AI 同场混战的迷宫反弹坦克竞技场，支持连续 10+ 次物理折射弹道。可直接观战，也能按 WASD + 空格亲自下场对战。</p>
           </div>
           <div class="lab-links">
             <a class="text-cta" href="tank/index.html?mode=play">亲自参战 ↗</a>
             <a class="text-cta muted" href="tank/index.html?mode=watch">观战 AI ↗</a>
           </div>
         </article>
+
+        <article class="lab-item">
+          <div>
+            <div class="lab-meta">03 · Reproducible Protocol Audit · Node.js</div>
+            <h3 class="lab-name">Copilot Agent 协议离线实证库</h3>
+            <p class="lab-desc">零第三方依赖的 Node.js 离线复现实验，对 3 个开源代理的 SignalR 协议、模型路由与工具解析做源码级证伪与固定提交归档。</p>
+          </div>
+          <div class="lab-links">
+            <a class="text-cta" href="posts/copilot-personal-agent-research.html">阅读研究报告 ↗</a>
+            <a class="text-cta muted" href="https://github.com/shinchan-m/shinchan-m.github.io/tree/main/research/copilot-personal-agent" target="_blank" rel="noopener">复现脚本 ↗</a>
+          </div>
+        </article>
       </div>
     </div>
   </section>
 
-  <!-- 3. 01 · Learning Roadmap -->
+  <!-- 5. 04 · Engineering Depth Architecture Path -->
   <section class="section-band" id="roadmap">
     <div class="container">
       <div class="section-head reveal">
         <div>
-          <div class="eyebrow">01 · Architecture Path</div>
-          <h2>学习路线总览</h2>
+          <div class="eyebrow">04 · Architecture Path</div>
+          <h2>技术纵深演进路线</h2>
         </div>
-        <span class="section-sub">深度优先 · 源码级理解 + AI Agent 差异化</span>
+        <span class="section-sub">拒绝浅尝辄止 · 每一步沉淀可验证的源码笔记或工程产出</span>
       </div>
 
       <div class="roadmap-flow reveal">
         <div class="flow-step">
           <div class="flow-idx">01</div>
-          <div class="flow-name">Java 核心</div>
-          <div class="flow-desc">JVM / 并发 / 集合源码</div>
+          <div class="flow-name">Java 底层内核</div>
+          <div class="flow-desc">集合源码 / JUC 并发 / JVM 调优</div>
         </div>
         <div class="flow-step">
           <div class="flow-idx">02</div>
-          <div class="flow-name">Spring 全家桶</div>
-          <div class="flow-desc">Boot / Cloud / MVC</div>
+          <div class="flow-name">Spring 生态</div>
+          <div class="flow-desc">Boot 3.x / IoC &amp; AOP / 事务传播</div>
         </div>
         <div class="flow-step">
           <div class="flow-idx">03</div>
-          <div class="flow-name">数据库与缓存</div>
-          <div class="flow-desc">MySQL / Redis</div>
+          <div class="flow-name">存储与高并发</div>
+          <div class="flow-desc">InnoDB MVCC / Redis 锁与限流</div>
         </div>
         <div class="flow-step">
           <div class="flow-idx">04</div>
-          <div class="flow-name">AI Agent</div>
-          <div class="flow-desc">LangChain4j / MCP</div>
+          <div class="flow-name">AI Agent 工程</div>
+          <div class="flow-desc">LangChain4j / MCP / 沙箱与计费</div>
         </div>
         <div class="flow-step">
           <div class="flow-idx">05</div>
-          <div class="flow-name">工程部署</div>
-          <div class="flow-desc">Docker / Linux / CI</div>
-        </div>
-      </div>
-      <p class="section-note">策略：不追广度追深度 · AI 已从加分项变成必选项 · 项目深度 &gt; 背八股</p>
-    </div>
-  </section>
-
-  <!-- 4. 02 · Sophomore Sprint Schedule -->
-  <section class="section-band" id="weekly">
-    <div class="container">
-      <div class="section-head reveal">
-        <div>
-          <div class="eyebrow">02 · Timeline 2026.09 — 2027.08</div>
-          <h2>大二学年冲刺计划</h2>
-        </div>
-        <span class="section-sub">每个阶段留下可验证的产出（笔记 / commit / offer）</span>
-      </div>
-
-      <div class="timeline reveal">
-        <div class="ti">
-          <div class="ti-week">2026.09 — 10</div>
-          <div class="ti-topic">Java 核心 &amp; JVM 二轮收束成源码级笔记系列；AI Agent 项目 v2（MCP 工具链）</div>
-          <div class="ti-tags"><span class="tag">Java</span><span class="tag">JVM</span><span class="tag">MCP</span></div>
-        </div>
-        <div class="ti">
-          <div class="ti-week">2026.11 — 12</div>
-          <div class="ti-topic">Spring 源码专题（Bean / 事务 / AOP）+ 自研 ORM/RPC 收尾；LeetCode DP 与图专题</div>
-          <div class="ti-tags"><span class="tag">Spring源码</span><span class="tag">自研</span><span class="tag">算法</span></div>
-        </div>
-        <div class="ti">
-          <div class="ti-week">2027.01 — 02 · 寒假</div>
-          <div class="ti-topic">项目工程化：Docker Compose + GitHub Actions CI；技术博客输出冲刺；简历 v2</div>
-          <div class="ti-tags"><span class="tag">Docker</span><span class="tag">CI</span><span class="tag">简历</span></div>
-        </div>
-        <div class="ti">
-          <div class="ti-week">2027.03 — 04</div>
-          <div class="ti-topic">春招日常实习投递（江浙沪第一梯队）；面试复盘库按周迭代</div>
-          <div class="ti-tags"><span class="tag">实习</span><span class="tag">面试</span></div>
-        </div>
-        <div class="ti">
-          <div class="ti-week">2027.05 — 06</div>
-          <div class="ti-topic">MySQL / Redis 面试专项 + 系统设计入门；offer 对比与入职准备</div>
-          <div class="ti-tags"><span class="tag">MySQL</span><span class="tag">Redis</span><span class="tag">Offer</span></div>
-        </div>
-        <div class="ti">
-          <div class="ti-week">2027.07 — 08</div>
-          <div class="ti-topic">暑期日常实习在岗；夜间深潜中间件（Redis 源码 / 消息队列）</div>
-          <div class="ti-tags"><span class="tag">实习</span><span class="tag">中间件</span></div>
+          <div class="flow-name">云原生与自研</div>
+          <div class="flow-desc">Docker / CI/CD / 轻量中间件</div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 5. 03 · Core Skills Tree -->
+  <!-- 6. 05 · Core Capability Matrix -->
   <section class="section-band" id="skills">
     <div class="container">
       <div class="section-head reveal">
         <div>
-          <div class="eyebrow">03 · Capability Matrix</div>
-          <h2>核心技能树</h2>
+          <div class="eyebrow">05 · Capability Matrix</div>
+          <h2>核心工程能力矩阵</h2>
         </div>
-        <span class="section-sub">8 大工程域 · 持续推进中</span>
+        <span class="section-sub">8 大工程域 · 持续深潜</span>
       </div>
 
       <div class="grid4 reveal">
         <div class="skill-card">
-          <div class="skill-head"><span class="skill-name">Java 核心</span><span class="skill-pct">50%</span></div>
-          <div class="skill-desc">集合源码 · JVM 调优 · JUC 并发 · 锁升级</div>
+          <div class="skill-head"><span class="skill-name">Java 核心与 JUC</span><span class="skill-pct">65%</span></div>
+          <div class="skill-desc">HashMap / ConcurrentHashMap 源码 · CAS · 锁升级 · JVM 内存模型</div>
+          <div class="progress-bar"><div class="progress-fill" data-width="65%" style="width:65%"></div></div>
+        </div>
+        <div class="skill-card">
+          <div class="skill-head"><span class="skill-name">Spring 全家桶</span><span class="skill-pct">50%</span></div>
+          <div class="skill-desc">Boot 3.x · MVC · MyBatis-Plus · Bean 生命周期与事务传播</div>
           <div class="progress-bar"><div class="progress-fill" data-width="50%" style="width:50%"></div></div>
         </div>
         <div class="skill-card">
-          <div class="skill-head"><span class="skill-name">Spring 全家桶</span><span class="skill-pct">35%</span></div>
-          <div class="skill-desc">Boot 3.x · Cloud Alibaba · Bean 生命周期</div>
+          <div class="skill-head"><span class="skill-name">MySQL &amp; Redis</span><span class="skill-pct">55%</span></div>
+          <div class="skill-desc">InnoDB B+ 树 / MVCC / 间隙锁 · Redis 缓存一致性 / Lua 滑动窗口</div>
+          <div class="progress-bar"><div class="progress-fill" data-width="55%" style="width:55%"></div></div>
+        </div>
+        <div class="skill-card">
+          <div class="skill-head"><span class="skill-name">AI Agent 工程</span><span class="skill-pct">45%</span></div>
+          <div class="skill-desc">LangChain4j · MCP 协议 · SQL 只读沙箱 · Token 成本治理</div>
+          <div class="progress-bar"><div class="progress-fill" data-width="45%" style="width:45%"></div></div>
+        </div>
+        <div class="skill-card">
+          <div class="skill-head"><span class="skill-name">Linux &amp; DevOps</span><span class="skill-pct">35%</span></div>
+          <div class="skill-desc">Docker / WSL2 容器编排 · 镜像加速 · GitHub Actions CI</div>
           <div class="progress-bar"><div class="progress-fill" data-width="35%" style="width:35%"></div></div>
         </div>
         <div class="skill-card">
-          <div class="skill-head"><span class="skill-name">数据库</span><span class="skill-pct">30%</span></div>
-          <div class="skill-desc">MySQL 索引优化 · Redis 集群 · 缓存策略</div>
+          <div class="skill-head"><span class="skill-name">系统设计</span><span class="skill-pct">30%</span></div>
+          <div class="skill-desc">高并发限流 · 分布式锁与脑裂防护 · 异步解耦 · 可观测性</div>
           <div class="progress-bar"><div class="progress-fill" data-width="30%" style="width:30%"></div></div>
         </div>
         <div class="skill-card">
-          <div class="skill-head"><span class="skill-name">AI Agent</span><span class="skill-pct">15%</span></div>
-          <div class="skill-desc">LangChain4j · Function Calling · MCP 协议</div>
-          <div class="progress-bar"><div class="progress-fill" data-width="15%" style="width:15%"></div></div>
+          <div class="skill-head"><span class="skill-name">算法与数据结构</span><span class="skill-pct">25%</span></div>
+          <div class="skill-desc">树/图/DP 专题持续刷题 · 时间空间复杂度与工程取舍</div>
+          <div class="progress-bar"><div class="progress-fill" data-width="25%" style="width:25%"></div></div>
         </div>
         <div class="skill-card">
-          <div class="skill-head"><span class="skill-name">DevOps</span><span class="skill-pct">10%</span></div>
-          <div class="skill-desc">Docker · Linux · CI/CD · 阿里云部署</div>
-          <div class="progress-bar"><div class="progress-fill" data-width="10%" style="width:10%"></div></div>
-        </div>
-        <div class="skill-card">
-          <div class="skill-head"><span class="skill-name">系统设计</span><span class="skill-pct">10%</span></div>
-          <div class="skill-desc">秒杀系统 · 短链 · 排行榜 · CAP/BASE</div>
-          <div class="progress-bar"><div class="progress-fill" data-width="10%" style="width:10%"></div></div>
-        </div>
-        <div class="skill-card">
-          <div class="skill-head"><span class="skill-name">算法</span><span class="skill-pct">05%</span></div>
-          <div class="skill-desc">LeetCode 80 题 · 33 Easy + 37 Medium</div>
-          <div class="progress-bar"><div class="progress-fill" data-width="5%" style="width:5%"></div></div>
-        </div>
-        <div class="skill-card">
-          <div class="skill-head"><span class="skill-name">Go 语言</span><span class="skill-pct">00%</span></div>
-          <div class="skill-desc">辅助语言 · 高并发场景 · 简历加分</div>
-          <div class="progress-bar"><div class="progress-fill" data-width="0%" style="width:0%"></div></div>
+          <div class="skill-head"><span class="skill-name">原生前端与图形</span><span class="skill-pct">40%</span></div>
+          <div class="skill-desc">零框架手写 3D CSS 封面流 · WebGL 书店 · 物理弹道模拟</div>
+          <div class="progress-bar"><div class="progress-fill" data-width="40%" style="width:40%"></div></div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 6. 04 · 2026 Market Data -->
-  <section class="section-band" id="data">
-    <div class="container">
-      <div class="section-head reveal">
-        <div>
-          <div class="eyebrow">04 · Market Telemetry 2026</div>
-          <h2>2026 就业市场真实数据</h2>
-        </div>
-        <span class="section-sub">Java 没死，但纯 CRUD 窗口已经关闭</span>
-      </div>
-
-      <div class="data-table-wrap reveal">
-        <table class="spec-table">
-          <thead>
-            <tr>
-              <th>指标</th>
-              <th>数据</th>
-              <th>趋势研判</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr><td>全国 Java 在招岗位</td><td class="col-num">~42,000</td><td class="col-trend">↓8%（AI 岗 ↑200%+）</td></tr>
-            <tr><td>应届生 / 实习岗位</td><td class="col-num">~11,000</td><td class="col-trend">↓15%</td></tr>
-            <tr><td>初级岗竞争比</td><td class="col-num">1:35+</td><td class="col-trend">最惨烈</td></tr>
-            <tr><td>纯 Java 应届薪资（一线）</td><td class="col-num">~14.5 万/年</td><td class="col-trend">涨幅不足 10%</td></tr>
-            <tr><td>Java + AI 复合岗位</td><td class="col-num">爆发增长 12 倍</td><td class="col-trend">薪资溢价 30–50%</td></tr>
-            <tr><td>阿里系 Java 岗要求 AI 技能</td><td class="col-num">超 80%</td><td class="col-trend">去年不到 30%</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p class="section-note">数据截至 2026 年中，用于判断趋势而非精确值；投递前请以最新招聘报告与目标公司 JD 复核。</p>
-    </div>
-  </section>
-
-  <!-- 7. 05 · Regional Deployment Map -->
-  <section class="section-band" id="regions">
-    <div class="container">
-      <div class="section-head reveal">
-        <div>
-          <div class="eyebrow">05 · Regional Strategy</div>
-          <h2>全国投递作战地图</h2>
-        </div>
-        <span class="section-sub">海投 100+ 家 · 阶梯式覆盖</span>
-      </div>
-
-      <div class="grid3 reveal">
-        <div class="data-card">
-          <span class="card-code">Zone 01 · Primary</span>
-          <div class="skill-name">长三角</div>
-          <div class="skill-desc">上海 / 苏州 / 无锡 / 杭州 / 南京<br><strong>~38,000 岗位</strong> · 通勤方便 · 大二友好</div>
-        </div>
-        <div class="data-card">
-          <span class="card-code">Zone 02 · South</span>
-          <div class="skill-name">珠三角</div>
-          <div class="skill-desc">深圳 / 广州<br><strong>~12,000 岗位</strong> · 腾讯 / 华为 / 数字化 IT</div>
-        </div>
-        <div class="data-card">
-          <span class="card-code">Zone 03 · North</span>
-          <div class="skill-name">北京</div>
-          <div class="skill-desc"><strong>~15,000 岗位</strong> · 字节 / 美团 / 京东<br>211 本科简历门槛偏高，精准出击</div>
-        </div>
-        <div class="data-card">
-          <span class="card-code">Zone 04 · Southwest</span>
-          <div class="skill-name">成渝</div>
-          <div class="skill-desc">成都 / 重庆<br><strong>~6,000 岗位</strong> · 生活成本低 · 银行科技</div>
-        </div>
-        <div class="data-card">
-          <span class="card-code">Zone 05 · Central</span>
-          <div class="skill-name">中西部省会</div>
-          <div class="skill-desc">武汉 / 西安 / 长沙 / 合肥<br><strong>~8,000 岗位</strong> · 竞争少 · 命中率高</div>
-        </div>
-        <div class="data-card is-featured">
-          <span class="card-code">Execution · Tactic</span>
-          <div class="skill-name">投递总策略</div>
-          <div class="skill-desc">海投全国 <strong>100+ 家</strong><br>先江浙沪 → 深圳 / 北京 → 全国撒网</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 8. 06 · Tech Stack Panorama -->
+  <!-- 7. 06 · Tech Stack Panorama -->
   <section class="section-band" id="stack">
     <div class="container">
       <div class="section-head reveal">
@@ -405,62 +494,41 @@
           <div class="eyebrow">06 · Stack Panorama</div>
           <h2>技术栈全景</h2>
         </div>
-        <span class="section-sub">与技能树互补：现在就能上手什么</span>
+        <span class="section-sub">当前可独立交付的工程栈</span>
       </div>
 
       <div class="grid3 reveal">
         <div class="data-card">
-          <span class="card-code">01 · Core</span>
-          <div class="skill-name">Java · 主方向</div>
-          <div class="skill-desc">SE 核心 / 集合源码 / JUC 并发 / JVM 内存模型与调优<br><strong>熟练度：能讲源码级</strong></div>
+          <span class="card-code">01 · Core Runtime</span>
+          <div class="skill-name">Java · 后端主方向</div>
+          <div class="skill-desc">SE 核心 / 集合与 JUC 源码 / 并发容器与无锁机制 / JVM 内存模型<br><strong>定位：源码级深入理解</strong></div>
         </div>
         <div class="data-card">
           <span class="card-code">02 · Framework</span>
-          <div class="skill-name">Spring 全家桶</div>
-          <div class="skill-desc">Boot 3.x / MVC / MyBatis-Plus / Bean 生命周期与事务传播<br><strong>熟练度：项目主框架</strong></div>
+          <div class="skill-name">Spring 生态</div>
+          <div class="skill-desc">Spring Boot 3.x / MVC / MyBatis-Plus / 声明式事务与异常隔离<br><strong>定位：主力业务与网关框架</strong></div>
         </div>
         <div class="data-card">
-          <span class="card-code">03 · Storage</span>
-          <div class="skill-name">数据库</div>
-          <div class="skill-desc">MySQL 索引 / 事务 / 锁实践 · Redis 缓存三件套 + 分布式锁<br><strong>熟练度：懂原理、有实操</strong></div>
+          <span class="card-code">03 · Data &amp; Cache</span>
+          <div class="skill-name">MySQL + Redis</div>
+          <div class="skill-desc">InnoDB 索引与锁调优 · Redis 分布式锁 Watchdog + Lua 原子脚本<br><strong>定位：懂底层原理、能排查死锁与热点</strong></div>
         </div>
-        <div class="data-card">
+        <div class="data-card is-featured">
           <span class="card-code">04 · AI Engineering</span>
-          <div class="skill-name">AI 工程</div>
-          <div class="skill-desc">LangChain4j / Function Calling / MCP · Agent 循环 + 限流/计费工程化<br><strong>熟练度：有完整落地项目</strong></div>
+          <div class="skill-name">MCP + LangChain4j Agent</div>
+          <div class="skill-desc">JSON-RPC MCP 工具适配 · ReAct 循环控制 · SQL 只读沙箱与 Token 治理<br><strong>定位：差异化核心竞争力</strong></div>
         </div>
         <div class="data-card">
-          <span class="card-code">05 · Infra</span>
-          <div class="skill-name">DevOps</div>
-          <div class="skill-desc">Linux 日常 / Docker Compose 部署 / GitHub Pages 静态化流水线<br><strong>熟练度：能独立上线服务</strong></div>
+          <span class="card-code">05 · Infrastructure</span>
+          <div class="skill-name">Docker &amp; 自动化部署</div>
+          <div class="skill-desc">Linux 日常运维 / Docker Compose 编排 / 静态站 RSS 自动构建流水线<br><strong>定位：能独立完成环境搭建与上线</strong></div>
         </div>
         <div class="data-card">
-          <span class="card-code">06 · Bonus</span>
-          <div class="skill-name">加分项</div>
-          <div class="skill-desc">Go 入门 · 前端三件套（本站纯原生手写）· 网络 / OS 科班基础<br><strong>熟练度：能用、在补深</strong></div>
+          <span class="card-code">06 · Research &amp; Craft</span>
+          <div class="skill-name">协议逆向与零依赖前端</div>
+          <div class="skill-desc">Node.js 离线协议验证 · 原生 CSS 3D 物理引擎与 Canvas / WebGL 互动实验<br><strong>定位：用可运行作品证明工程质感</strong></div>
         </div>
       </div>
-    </div>
-  </section>
-
-  <!-- 9. 07 · 30-Second Elevator Pitch -->
-  <section class="section-band" id="pitch">
-    <div class="container">
-      <div class="section-head reveal">
-        <div>
-          <div class="eyebrow">07 · Profile</div>
-          <h2>30 秒自我介绍</h2>
-        </div>
-        <span class="section-sub">江南大学（211）· CS 2025 级 · Java Backend</span>
-      </div>
-
-      <blockquote class="pitch-block reveal">
-        “211 CS 大二，Java 后端方向，独立开发了
-        <strong>Spring Boot + LangChain4j AI Agent 项目</strong>，
-        Agent 自动调用工具分析数据生成报告，
-        对 <strong>MCP 协议和 Function Calling</strong> 有实际经验，
-        还为本站搭了一间 <strong>可以走进去的 3D 博客书店</strong> 与 <strong>AI 十大模型坦克大战</strong>。”
-      </blockquote>
     </div>
   </section>
 </main>
@@ -475,15 +543,15 @@
         <a href="book/index.html">3D 书店 ↗</a>
         <a href="tank/index.html">AI 坦克 ↗</a>
       </div>
-      <div class="footer-tagline">深度优先 · 源码级理解 · AI Agent 差异化 · Built in Wuxi</div>
+      <div class="footer-tagline">深度优先 · 源码级理解 · AI Agent 工程化 · Built in Wuxi</div>
     </div>
     <div class="footer-right">
       MJC NO GAKUSHUU NOTE<br>
-      NOIR EDITION · COVER FLOW
+      COLLECTOR EDITION · ⌘K SEARCH
     </div>
   </div>
 </footer>
 
-<script src="app.js?v=20261216v5b"></script>
+<script src="app.js?v=20261216v6a"></script>
 </body>
 </html>

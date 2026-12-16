@@ -68,90 +68,25 @@
   syncThemeUI();
 
   /* ==========================================================
-   * 2. 9 Collector-Grade Physical Album Box Editions
-   *    Alternating dark obsidian & sculptural light parchment/platinum
-   *    collector sleeves for authentic museum tonal rhythm!
-   *    Set `cover: "assets/..."` on any item to display a 1:1 photo.
+   * 2. 10 Curated Collector-Grade Technical & Interactive Editions
+   *    100% hardcore engineering, systems architecture & live works
+   *    Zero fluff · Symmetrical dark/platinum collector rhythm
    * ========================================================== */
   var GALLERY_ITEMS = [
     {
-      id: "mai-sui-yu-yang",
-      no: "01",
-      spineTag: "FICTION",
-      year: "2026.11",
-      title: "麦穗与羊",
-      shortTitle: "麦穗与羊",
-      subtitle: "COLLECTOR EDITION · 109P",
-      category: "青春文学",
-      cats: ["青春文学"],
-      date: "2026.11.18",
-      cover: "assets/covers/01.jpg",
-      url: "posts/mai-sui-yu-yang.html",
-      cta: "阅读全文",
-      lightSleeve: false,
-      artA: "#2B2218",
-      artB: "#0E0B08",
-      artHi: "rgba(232, 184, 108, 0.28)",
-      artLo: "rgba(156, 114, 58, 0.22)",
-      artOrb: "rgba(216, 168, 92, 0.34)",
-      artInk: "#F6F1E7",
-      artMuted: "rgba(236, 224, 204, 0.54)",
-      artRule: "rgba(226, 202, 166, 0.16)",
-      artWm: "rgba(255, 255, 255, 0.055)",
-      spineLo: "#120D08",
-      spineMid: "#2A2015",
-      spineHi: "#4E3C26",
-      stroke: "#DFB674",
-      glow: "#C99A58",
-      motif: "wheat",
-      summary: "一段关于杨沫与宋穗的青春故事，从九年级的同桌开始。含 109 页网页精排阅读版与原版 PDF。"
-    },
-    {
-      id: "copilot-personal-agent-research",
-      no: "02",
-      spineTag: "AGENT LAB",
-      year: "2026.11",
-      title: "个人版 Microsoft Copilot 的编程 Agent 接入研究",
-      shortTitle: "Copilot Agent 研究",
-      subtitle: "OFFLINE LABS · 04",
-      category: "AI Agent",
-      cats: ["AI Agent"],
-      date: "2026.11.11",
-      cover: "assets/covers/02.jpg",
-      url: "posts/copilot-personal-agent-research.html",
-      cta: "阅读全文",
-      lightSleeve: false,
-      artA: "#142238",
-      artB: "#080D16",
-      artHi: "rgba(118, 174, 245, 0.26)",
-      artLo: "rgba(44, 86, 156, 0.28)",
-      artOrb: "rgba(96, 158, 242, 0.34)",
-      artInk: "#F3F6FA",
-      artMuted: "rgba(216, 228, 246, 0.52)",
-      artRule: "rgba(186, 212, 248, 0.14)",
-      artWm: "rgba(255, 255, 255, 0.055)",
-      spineLo: "#080D16",
-      spineMid: "#142238",
-      spineHi: "#2C4872",
-      stroke: "#9CC4FA",
-      glow: "#5888D6",
-      motif: "protocol",
-      summary: "用四组离线实验区分消费者 Copilot 的普通聊天兼容、模型标签与真正的工具调用。附固定提交与可复现脚本。"
-    },
-    {
       id: "deepseek-qq-astrbot-napcat-guide",
-      no: "03",
+      no: "01",
       spineTag: "HANDBOOK",
       year: "2026.10",
       title: "AstrBot + NapCat + DeepSeek 通用 QQ 机器人接入教程",
-      shortTitle: "QQ 机器人手册",
+      shortTitle: "QQ 机器人全手册",
       subtitle: "ONEBOT · 27 CHAPTERS",
-      category: "AI Agent",
-      cats: ["AI Agent", "踩坑实录"],
+      category: "工程手册",
       date: "2026.10.28",
-      cover: "assets/covers/03.jpg",
+      cover: "assets/covers/01.jpg",
       url: "posts/deepseek-qq-astrbot-napcat-guide.html",
       cta: "阅读全文",
+      keywords: "AstrBot NapCat DeepSeek OneBot QQ 机器人 长期记忆 语音 插件 部署 排障",
       lightSleeve: false,
       artA: "#1D1F2A",
       artB: "#090A0E",
@@ -171,19 +106,211 @@
       summary: "按 27 个章节完整拆解 NapCat 登录、OneBot 连接、DeepSeek 模型、长期记忆、语音与故障排查。"
     },
     {
-      id: "windows-docker-linux-mysql",
+      id: "copilot-personal-agent-research",
+      no: "02",
+      spineTag: "AGENT LAB",
+      year: "2026.11",
+      title: "个人版 Microsoft Copilot 的编程 Agent 接入研究",
+      shortTitle: "Copilot Agent 研究",
+      subtitle: "OFFLINE LABS · SIGNALR",
+      category: "协议研究",
+      date: "2026.11.11",
+      cover: "assets/covers/02.jpg",
+      url: "posts/copilot-personal-agent-research.html",
+      cta: "阅读研究报告",
+      keywords: "Copilot Microsoft Agent SignalR Chathub Codex Claude Code Hermes 工具调用 离线复现 Node.js",
+      lightSleeve: false,
+      artA: "#142238",
+      artB: "#080D16",
+      artHi: "rgba(118, 174, 245, 0.26)",
+      artLo: "rgba(44, 86, 156, 0.28)",
+      artOrb: "rgba(96, 158, 242, 0.34)",
+      artInk: "#F3F6FA",
+      artMuted: "rgba(216, 228, 246, 0.52)",
+      artRule: "rgba(186, 212, 248, 0.14)",
+      artWm: "rgba(255, 255, 255, 0.055)",
+      spineLo: "#080D16",
+      spineMid: "#142238",
+      spineHi: "#2C4872",
+      stroke: "#9CC4FA",
+      glow: "#5888D6",
+      motif: "protocol",
+      summary: "审计 3 个开源代理源码，用 4 组离线实验区分普通聊天兼容、模型标签与真正工具调用，附可复现脚本。"
+    },
+    {
+      id: "concurrenthashmap-jdk18-internals",
+      no: "03",
+      spineTag: "JUC CORE",
+      year: "2026.12",
+      title: "ConcurrentHashMap 源码深潜：CAS、synchronized 桶锁与多线程协同扩容",
+      shortTitle: "ConcurrentHashMap",
+      subtitle: "CAS · SIZECTL · TRANSFER",
+      category: "Java 核心",
+      date: "2026.12.16",
+      cover: "assets/covers/03.jpg",
+      url: "posts/concurrenthashmap-jdk18-internals.html",
+      cta: "阅读全文",
+      keywords: "ConcurrentHashMap JUC CAS synchronized sizeCtl ForwardingNode helpTransfer CounterCell Contended 伪共享 扩容 并发",
+      lightSleeve: true,
+      artA: "#EAEAE6",
+      artB: "#CECEC8",
+      artHi: "rgba(255, 255, 255, 0.80)",
+      artLo: "rgba(116, 114, 106, 0.18)",
+      artOrb: "rgba(154, 150, 138, 0.26)",
+      artInk: "#151513",
+      artMuted: "rgba(21, 21, 19, 0.52)",
+      artRule: "rgba(21, 21, 19, 0.14)",
+      artWm: "rgba(21, 21, 19, 0.06)",
+      spineLo: "#B2B2AC",
+      spineMid: "#CECEC8",
+      spineHi: "#E6E6E0",
+      stroke: "#484742",
+      glow: "#B8B6AC",
+      motif: "compass",
+      summary: "对照 OpenJDK 8 源码拆解 sizeCtl 状态机、桶头锁、ForwardingNode 多线程协同扩容与防伪共享的 CounterCell 计数。"
+    },
+    {
+      id: "hashmap-source-analysis",
       no: "04",
+      spineTag: "JDK CORE",
+      year: "2026.07",
+      title: "HashMap 源码深度解析：从 put 到 resize",
+      shortTitle: "HashMap 源码解析",
+      subtitle: "JDK 1.8 · PUT TO RESIZE",
+      category: "Java 核心",
+      date: "2026.07.01",
+      cover: "assets/covers/04.jpg",
+      url: "posts/hashmap-source-analysis.html",
+      cta: "阅读全文",
+      keywords: "HashMap JDK 1.8 put resize 扰动函数 红黑树 treeifyBin 哈希冲突 位运算 扩容",
+      lightSleeve: false,
+      artA: "#242019",
+      artB: "#0B0B0D",
+      artHi: "rgba(226, 204, 164, 0.26)",
+      artLo: "rgba(164, 134, 86, 0.22)",
+      artOrb: "rgba(218, 192, 144, 0.34)",
+      artInk: "#F6F4EF",
+      artMuted: "rgba(232, 224, 210, 0.54)",
+      artRule: "rgba(222, 204, 172, 0.16)",
+      artWm: "rgba(255, 255, 255, 0.055)",
+      spineLo: "#12110F",
+      spineMid: "#26231D",
+      spineHi: "#4C4436",
+      stroke: "#DFC9A2",
+      glow: "#C8B088",
+      motif: "hashmap",
+      summary: "逐行分析扰动函数、哈希冲突、红黑树转换阈值与 JDK 1.8 位运算免 rehash 扩容——不背八股，真正看懂源码。"
+    },
+    {
+      id: "redis-high-concurrency-patterns",
+      no: "05",
+      spineTag: "REDIS LUA",
+      year: "2026.12",
+      title: "Redis 高并发工程实战：缓存一致性、分布式锁 Watchdog 与 Lua 滑动窗口限流",
+      shortTitle: "Redis 高并发实战",
+      subtitle: "CACHE · WATCHDOG · LUA",
+      category: "高并发缓存",
+      date: "2026.12.14",
+      cover: "assets/covers/05.jpg",
+      url: "posts/redis-high-concurrency-patterns.html",
+      cta: "阅读全文",
+      keywords: "Redis 缓存一致性 Cache-Aside 延迟双删 Binlog 穿透 击穿 雪崩 Redisson Watchdog Fencing Token ZSET Lua 滑动窗口 限流",
+      lightSleeve: false,
+      artA: "#2A1216",
+      artB: "#0B0608",
+      artHi: "rgba(216, 102, 118, 0.28)",
+      artLo: "rgba(134, 42, 58, 0.24)",
+      artOrb: "rgba(196, 78, 96, 0.34)",
+      artInk: "#FAF2F4",
+      artMuted: "rgba(240, 210, 216, 0.54)",
+      artRule: "rgba(224, 146, 160, 0.16)",
+      artWm: "rgba(255, 255, 255, 0.055)",
+      spineLo: "#14080A",
+      spineMid: "#301319",
+      spineHi: "#5E2531",
+      stroke: "#E29AA6",
+      glow: "#B84D62",
+      motif: "telemetry",
+      summary: "系统总结 Cache-Aside 一致性、穿透击穿雪崩防线、Redisson 看门狗与 Fencing Token，附可上线 Spring Boot + Lua 滑动窗口限流源码。"
+    },
+    {
+      id: "mcp-protocol-langchain4j-architecture",
+      no: "06",
+      spineTag: "MCP ARCH",
+      year: "2026.12",
+      title: "MCP 协议与 Java AI Agent 工程架构：从 JSON-RPC 传输到安全沙箱与 Token 治理",
+      shortTitle: "MCP 与 Agent 架构",
+      subtitle: "JSON-RPC · SANDBOX · TOKEN",
+      category: "AI Agent",
+      date: "2026.12.13",
+      cover: "assets/covers/06.jpg",
+      url: "posts/mcp-protocol-langchain4j-architecture.html",
+      cta: "阅读全文",
+      keywords: "MCP Model Context Protocol JSON-RPC SSE stdio LangChain4j Java Agent JSqlParser SQL沙箱 Prompt Caching Token 治理 超时隔离",
+      lightSleeve: false,
+      artA: "#101B2B",
+      artB: "#06090F",
+      artHi: "rgba(146, 190, 245, 0.26)",
+      artLo: "rgba(56, 94, 148, 0.24)",
+      artOrb: "rgba(124, 174, 238, 0.32)",
+      artInk: "#F2F6FC",
+      artMuted: "rgba(210, 224, 244, 0.52)",
+      artRule: "rgba(176, 206, 244, 0.15)",
+      artWm: "rgba(255, 255, 255, 0.055)",
+      spineLo: "#080D15",
+      spineMid: "#152338",
+      spineHi: "#2E4B72",
+      stroke: "#A8CCF8",
+      glow: "#6494D4",
+      motif: "protocol",
+      summary: "拆解 MCP JSON-RPC 2.0 协议帧、Java 四层工具网关、SQL 只读沙箱与 Prompt Caching / 预算熔断的 Token 成本治理。"
+    },
+    {
+      id: "ai-agent-differentiation",
+      no: "07",
+      spineTag: "AI + JAVA",
+      year: "2026.06",
+      title: "AI Agent + Java：大二生的差异化竞争策略",
+      shortTitle: "AI Agent + Java",
+      subtitle: "SPRING BOOT · LANGCHAIN4J",
+      category: "AI Agent",
+      date: "2026.06.25",
+      cover: "assets/covers/07.jpg",
+      url: "posts/ai-agent-differentiation.html",
+      cta: "阅读全文",
+      keywords: "AI Agent Java Spring Boot LangChain4j DeepSeek @Tool ReAct Think Act Observe CompletableFuture 单元测试",
+      lightSleeve: false,
+      artA: "#122620",
+      artB: "#070E0C",
+      artHi: "rgba(116, 204, 168, 0.26)",
+      artLo: "rgba(42, 114, 88, 0.24)",
+      artOrb: "rgba(96, 188, 152, 0.32)",
+      artInk: "#F2F7F5",
+      artMuted: "rgba(206, 232, 222, 0.52)",
+      artRule: "rgba(164, 218, 198, 0.14)",
+      artWm: "rgba(255, 255, 255, 0.055)",
+      spineLo: "#07100E",
+      spineMid: "#132924",
+      spineHi: "#28544A",
+      stroke: "#9ADCC2",
+      glow: "#4F9B83",
+      motif: "agent",
+      summary: "用 Spring Boot + LangChain4j + DeepSeek 打造完整 Agent 系统：自研 5 个 @Tool 工具、超时控制、限流与 Mock 单测。"
+    },
+    {
+      id: "windows-docker-linux-mysql",
+      no: "08",
       spineTag: "DEVOPS",
       year: "2026.10",
       title: "在 Windows 上用 Docker 跑 Linux 版 MySQL 的完整过程",
       shortTitle: "Docker · Linux MySQL",
       subtitle: "WSL2 · MYSQL 8.0.26",
-      category: "踩坑实录",
-      cats: ["踩坑实录"],
+      category: "DevOps",
       date: "2026.10.10",
-      cover: "assets/covers/04.jpg",
+      cover: "assets/covers/08.jpg",
       url: "posts/windows-docker-linux-mysql.html",
       cta: "阅读全文",
+      keywords: "Docker Windows WSL2 Linux MySQL 8.0.26 DataGrip 镜像加速 D盘 挂载 开机自启",
       lightSleeve: true,
       artA: "#E7ECEA",
       artB: "#C9D0CE",
@@ -203,83 +330,19 @@
       summary: "不用虚拟机，通过 WSL2 + Docker Desktop 在 Windows 里部署 Linux MySQL 8.0.26，数据放 D 盘并开机自启。"
     },
     {
-      id: "hashmap-source-analysis",
-      no: "05",
-      spineTag: "JDK CORE",
-      year: "2026.07",
-      title: "HashMap 源码深度解析：从 put 到 resize",
-      shortTitle: "HashMap 源码解析",
-      subtitle: "JDK 1.8 · PUT TO RESIZE",
-      category: "Java核心",
-      cats: ["Java核心"],
-      date: "2026.07.01",
-      cover: "assets/covers/05.jpg",
-      url: "posts/hashmap-source-analysis.html",
+      id: "mysql-innodb-mvcc-locks",
+      no: "09",
+      spineTag: "INNODB",
+      year: "2026.12",
+      title: "MySQL InnoDB 底层原理：B+ 树、MVCC ReadView 与间隙锁死锁实录",
+      shortTitle: "MySQL InnoDB 内核",
+      subtitle: "B+ TREE · MVCC · GAP LOCK",
+      category: "存储引擎",
+      date: "2026.12.15",
+      cover: "assets/covers/09.jpg",
+      url: "posts/mysql-innodb-mvcc-locks.html",
       cta: "阅读全文",
-      lightSleeve: false,
-      artA: "#242019",
-      artB: "#0B0B0D",
-      artHi: "rgba(226, 204, 164, 0.26)",
-      artLo: "rgba(164, 134, 86, 0.22)",
-      artOrb: "rgba(218, 192, 144, 0.34)",
-      artInk: "#F6F4EF",
-      artMuted: "rgba(232, 224, 210, 0.54)",
-      artRule: "rgba(222, 204, 172, 0.16)",
-      artWm: "rgba(255, 255, 255, 0.055)",
-      spineLo: "#12110F",
-      spineMid: "#26231D",
-      spineHi: "#4C4436",
-      stroke: "#DFC9A2",
-      glow: "#C8B088",
-      motif: "hashmap",
-      summary: "逐行分析扰动函数、哈希冲突、红黑树转换阈值与 JDK 1.8 位运算扩容——不背八股，真正看懂源码。"
-    },
-    {
-      id: "ai-agent-differentiation",
-      no: "06",
-      spineTag: "AI + JAVA",
-      year: "2026.06",
-      title: "AI Agent + Java：大二生的差异化竞争策略",
-      shortTitle: "AI Agent + Java",
-      subtitle: "SPRING BOOT · LANGCHAIN4J",
-      category: "AI Agent",
-      cats: ["AI Agent", "Java核心"],
-      date: "2026.06.25",
-      cover: "assets/covers/06.jpg",
-      url: "posts/ai-agent-differentiation.html",
-      cta: "阅读全文",
-      lightSleeve: false,
-      artA: "#122620",
-      artB: "#070E0C",
-      artHi: "rgba(116, 204, 168, 0.26)",
-      artLo: "rgba(42, 114, 88, 0.24)",
-      artOrb: "rgba(96, 188, 152, 0.32)",
-      artInk: "#F2F7F5",
-      artMuted: "rgba(206, 232, 222, 0.52)",
-      artRule: "rgba(164, 218, 198, 0.14)",
-      artWm: "rgba(255, 255, 255, 0.055)",
-      spineLo: "#07100E",
-      spineMid: "#132924",
-      spineHi: "#28544A",
-      stroke: "#9ADCC2",
-      glow: "#4F9B83",
-      motif: "agent",
-      summary: "95% 的候选人简历上没有 AI 项目。用 Spring Boot + LangChain4j + DeepSeek 打造完整 Agent 系统。"
-    },
-    {
-      id: "job-market-2026-truth",
-      no: "07",
-      spineTag: "INSIGHT",
-      year: "2026.06",
-      title: "2026 就业市场真相：Java 没死，但 CRUD 的窗口已经关闭",
-      shortTitle: "2026 就业真相",
-      subtitle: "MARKET · 42,000 ROLES",
-      category: "就业真相",
-      cats: ["就业真相"],
-      date: "2026.06.24",
-      cover: "assets/covers/07.jpg",
-      url: "posts/job-market-2026-truth.html",
-      cta: "阅读全文",
+      keywords: "MySQL InnoDB B+树 16KB 聚簇索引 回表 覆盖索引 MVCC Undo Log ReadView RC RR Next-Key Lock 间隙锁 死锁",
       lightSleeve: false,
       artA: "#2E1916",
       artB: "#0E0808",
@@ -296,54 +359,22 @@
       stroke: "#E8B09E",
       glow: "#B87654",
       motif: "telemetry",
-      summary: "全国 Java 岗 ~42,000，初级岗竞争比 1:35+，阿里系超 80% 要求 AI 技能。用真实数据拆解破局路线。"
-    },
-    {
-      id: "java-roadmap-14-weeks",
-      no: "08",
-      spineTag: "ROADMAP",
-      year: "2026.06",
-      title: "Java 后端实习路线：从 0 到 Offer 的 14 周冲刺计划",
-      shortTitle: "14 周到 Offer",
-      subtitle: "14W SPRINT · 2027 INTERN",
-      category: "Java核心",
-      cats: ["Java核心", "就业真相"],
-      date: "2026.06.23",
-      cover: "assets/covers/08.jpg",
-      url: "posts/java-roadmap-14-weeks.html",
-      cta: "阅读全文",
-      lightSleeve: true,
-      artA: "#EAEAE6",
-      artB: "#CECEC8",
-      artHi: "rgba(255, 255, 255, 0.80)",
-      artLo: "rgba(116, 114, 106, 0.18)",
-      artOrb: "rgba(154, 150, 138, 0.26)",
-      artInk: "#151513",
-      artMuted: "rgba(21, 21, 19, 0.52)",
-      artRule: "rgba(21, 21, 19, 0.14)",
-      artWm: "rgba(21, 21, 19, 0.06)",
-      spineLo: "#B2B2AC",
-      spineMid: "#CECEC8",
-      spineHi: "#E6E6E0",
-      stroke: "#484742",
-      glow: "#B8B6AC",
-      motif: "compass",
-      summary: "面向 2027 年第一份日常实习，逐天拆解 14 周核心模块——从 Java 源码基础到 AI Agent 工程部署。"
+      summary: "从 16KB 数据页推导出三层 B+ 树两千万行容量，拆解 Undo Log 版本链、ReadView 可见性算法与经典间隙锁死锁复现。"
     },
     {
       id: "bookstore-3d",
-      no: "09",
+      no: "10",
       spineTag: "3D SPACE",
       year: "LIVE 3D",
       title: "樱花书店 · 走进我的 3D 书架",
       shortTitle: "樱花 3D 书店",
       subtitle: "WEBGL SPACE · RSS SYNC",
-      category: "青春文学",
-      cats: ["AI Agent", "青春文学"],
+      category: "互动作品",
       date: "LIVE · 3D",
-      cover: "assets/covers/09.jpg",
+      cover: "assets/covers/10.jpg",
       url: "book/index.html",
       cta: "走进 3D 书店",
+      keywords: "樱花 3D 书店 WebGL RSS 书架 沉浸式阅读 互动作品",
       lightSleeve: false,
       artA: "#2B1E1D",
       artB: "#0E0A0A",
@@ -360,7 +391,7 @@
       stroke: "#E8C0B8",
       glow: "#C68B82",
       motif: "hallway",
-      summary: "一间会下雨、有天光的 3D 书店，博客文章实时同步为架上的书。走进去，抽一本，翻开来读。"
+      summary: "一间会下雨、有天光的 3D 书店，本站全部 9 篇技术专著通过 RSS 实时同步为架上的实体书。走进去，抽一本，翻开来读。"
     }
   ];
 
@@ -1123,8 +1154,9 @@
 
     (galleryBand || stageWrap || stage).addEventListener("wheel", onGalleryWheel, { passive: false });
 
-    /* ---- Keyboard Navigation ---- */
+    /* ---- Keyboard Navigation (yields when Cmd+K search modal is open) ---- */
     document.addEventListener("keydown", function (e) {
+      if (document.body.classList.contains("cmdk-open")) return;
       var tag = (e.target && e.target.tagName) || "";
       if (tag === "INPUT" || tag === "TEXTAREA" || (e.target && e.target.isContentEditable)) return;
       if (e.key === "ArrowLeft") {
@@ -1137,23 +1169,6 @@
         var cur = activeItems[clampIndex(Math.round(cameraPos))];
         if (cur) window.location.href = cur.url;
       }
-    });
-
-    /* ---- Category Filters ---- */
-    var filterBtns = document.querySelectorAll(".cf-filter-btn[data-filter]");
-    filterBtns.forEach(function (btn) {
-      btn.addEventListener("click", function () {
-        var cat = btn.getAttribute("data-filter");
-        filterBtns.forEach(function (b) {
-          var on = b === btn;
-          b.classList.toggle("is-active", on);
-          b.setAttribute("aria-selected", on ? "true" : "false");
-        });
-        var subset = cat === "all"
-          ? GALLERY_ITEMS
-          : GALLERY_ITEMS.filter(function (it) { return it.cats.indexOf(cat) >= 0; });
-        mountDeck(subset, Math.floor(subset.length / 2));
-      });
     });
 
     /* ---- Power-Saving Viewport & Tab Observers ---- */
@@ -1206,7 +1221,400 @@
     };
 
     measure();
-    mountDeck(GALLERY_ITEMS, 4); // Centerpiece NO.05 HashMap with symmetrical 4+1+4 collector boxes
+    mountDeck(GALLERY_ITEMS, 4); // Centerpiece NO.05 Redis Garnet-Ruby Crystal with symmetrical 4+1+4 wings (+10 poised)
+  })();
+
+  /* ==========================================================
+   * 3.5 Interactive Engineering Micro-Simulators (#playground)
+   *     Lab 01: JDK 1.8 HashMap Bitwise Perturbation & Resize
+   *     Lab 02: Redis ZSET + Lua Sliding-Window Rate Limiter
+   * ========================================================== */
+  (function initEngineeringLabs() {
+    // ---- Lab 01: JDK 1.8 HashMap Bitwise & Resize Simulator ----
+    var hmKey = document.getElementById("hm-key");
+    var hmRaw = document.getElementById("hm-raw-h");
+    var hmSpread = document.getElementById("hm-spread-h");
+    var hmIndexOut = document.getElementById("hm-index-out");
+    var hmBuckets = document.getElementById("hm-buckets");
+    var hmVerdict = document.getElementById("hm-verdict");
+
+    if (hmKey && hmBuckets) {
+      var hmCap = 16;
+
+      function javaStringHashCode(str) {
+        var h = 0;
+        for (var i = 0; i < str.length; i++) {
+          h = (Math.imul(31, h) + str.charCodeAt(i)) | 0;
+        }
+        return h;
+      }
+
+      function toBin32(num) {
+        var u = (num >>> 0).toString(2);
+        while (u.length < 32) u = "0" + u;
+        return u.slice(0, 16) + " " + u.slice(16);
+      }
+
+      function renderHashMapLab() {
+        var key = hmKey.value || "";
+        var h = javaStringHashCode(key);
+        var spread = (h ^ (h >>> 16)) | 0;
+        var mask = hmCap - 1;
+        var idx = spread & mask;
+        var resizeBit = (spread & hmCap) !== 0 ? 1 : 0;
+        var nextCap = hmCap * 2;
+        var nextIdx = resizeBit ? (idx + hmCap) : idx;
+
+        var rawBin = toBin32(h);
+        var spreadBin = toBin32(spread);
+        var lowBits = Math.round(Math.log2(hmCap));
+        var hiPart = spreadBin.slice(0, spreadBin.length - lowBits);
+        var loPart = spreadBin.slice(spreadBin.length - lowBits);
+
+        if (hmRaw) hmRaw.textContent = h + "  (" + rawBin + ")";
+        if (hmSpread) hmSpread.innerHTML = spread + "  (" + hiPart + "<em>" + loPart + "</em>)";
+        if (hmIndexOut) hmIndexOut.innerHTML = "<strong>slot[" + idx + "]</strong> / " + hmCap + "  (mask 0b" + mask.toString(2) + ")";
+
+        // Render visual bucket cells (full 16 for n=16, 32 for n=32, or 16-slot quadrant window for n=64)
+        var start = hmCap <= 32 ? 0 : Math.floor(idx / 16) * 16;
+        var count = hmCap <= 32 ? hmCap : 16;
+        var html = "";
+        for (var b = start; b < start + count; b++) {
+          html += '<div class="bucket-cell' + (b === idx ? " is-hit" : "") + '">' + b + '</div>';
+        }
+        hmBuckets.innerHTML = html;
+
+        if (hmVerdict) {
+          hmVerdict.innerHTML =
+            "<strong>2× 扩容判定 (" + hmCap + " → " + nextCap + ")：</strong>" +
+            "(hash &amp; " + hmCap + ") == <strong>" + (resizeBit ? hmCap : 0) + "</strong> → " +
+            (resizeBit
+              ? "落入 <strong>hi 链</strong>，免 rehash 直接平移至新桶 <strong>slot[" + nextIdx + "]</strong>（" + idx + " + " + hmCap + "）。"
+              : "落入 <strong>lo 链</strong>，免 rehash 原地留在 <strong>slot[" + nextIdx + "]</strong>。");
+        }
+      }
+
+      hmKey.addEventListener("input", renderHashMapLab);
+      document.querySelectorAll("[data-hm-cap]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          hmCap = parseInt(btn.getAttribute("data-hm-cap"), 10) || 16;
+          document.querySelectorAll("[data-hm-cap]").forEach(function (b) {
+            b.classList.toggle("is-active", b === btn);
+          });
+          renderHashMapLab();
+        });
+      });
+      document.querySelectorAll("[data-hm-sample]").forEach(function (chip) {
+        chip.addEventListener("click", function () {
+          hmKey.value = chip.getAttribute("data-hm-sample") || "hashmap";
+          renderHashMapLab();
+        });
+      });
+      renderHashMapLab();
+    }
+
+    // ---- Lab 02: Redis ZSET + Lua Sliding-Window Rate Limiter ----
+    var swSend = document.getElementById("sw-send");
+    var swBurst = document.getElementById("sw-burst");
+    var swReset = document.getElementById("sw-reset");
+    var swBadge = document.getElementById("sw-badge");
+    var swQuota = document.getElementById("sw-quota");
+    var swTrack = document.getElementById("sw-track");
+    var swLog = document.getElementById("sw-log");
+
+    if (swSend && swTrack) {
+      var WINDOW_MS = 6000;
+      var swLimit = 5;
+      var swEvents = []; // [{ ts, el }]
+      var swLogs = [];
+      var swRaf = null;
+
+      function fmtClock(ms) {
+        var d = new Date(ms);
+        return String(d.getMinutes()).padStart(2, "0") + ":" +
+               String(d.getSeconds()).padStart(2, "0") + "." +
+               String(Math.floor(d.getMilliseconds() / 10)).padStart(2, "0");
+      }
+
+      function pushLog(line) {
+        swLogs.unshift(line);
+        if (swLogs.length > 3) swLogs.pop();
+        if (swLog) swLog.textContent = swLogs.join("\n");
+      }
+
+      function pruneAndRender(now) {
+        var cutoff = now - WINDOW_MS;
+        var next = [];
+        for (var i = 0; i < swEvents.length; i++) {
+          var ev = swEvents[i];
+          if (ev.ts <= cutoff) {
+            if (ev.el && ev.el.parentNode) ev.el.parentNode.removeChild(ev.el);
+          } else {
+            var pct = ((now - ev.ts) / WINDOW_MS) * 100;
+            ev.el.style.left = pct.toFixed(2) + "%";
+            next.push(ev);
+          }
+        }
+        swEvents = next;
+        if (swQuota) swQuota.innerHTML = "活跃窗口 <strong>" + swEvents.length + "</strong> / " + swLimit;
+        if (swEvents.length === 0 && swBadge && swBadge.classList.contains("is-denied")) {
+          swBadge.className = "sw-badge is-ok";
+          swBadge.textContent = "WINDOW CLEAR · 200 OK";
+        }
+      }
+
+      function swTick() {
+        swRaf = null;
+        pruneAndRender(Date.now());
+        if (swEvents.length > 0 && !document.hidden) {
+          swRaf = requestAnimationFrame(swTick);
+        }
+      }
+
+      function ensureSwTick() {
+        if (!swRaf && swEvents.length > 0) {
+          swRaf = requestAnimationFrame(swTick);
+        }
+      }
+
+      function fireRequest() {
+        var now = Date.now();
+        pruneAndRender(now);
+        if (swEvents.length >= swLimit) {
+          var oldestTs = swEvents[0].ts;
+          var retryMs = Math.max(50, oldestTs + WINDOW_MS - now);
+          if (swBadge) {
+            swBadge.className = "sw-badge is-denied";
+            swBadge.textContent = "429 RATE_LIMITED · Retry " + (retryMs / 1000).toFixed(1) + "s";
+          }
+          pushLog("[" + fmtClock(now) + "] EVALSHA → {0, " + swEvents.length + ", " + retryMs + "ms}  REJECTED (ZCARD >= " + swLimit + ")");
+          return;
+        }
+
+        var dot = document.createElement("div");
+        dot.className = "sw-dot";
+        dot.style.left = "0%";
+        swTrack.appendChild(dot);
+        swEvents.push({ ts: now, el: dot });
+        pruneAndRender(now);
+        if (swBadge) {
+          swBadge.className = "sw-badge is-ok";
+          swBadge.textContent = "200 ALLOWED · ZADD OK";
+        }
+        pushLog("[" + fmtClock(now) + "] EVALSHA → {1, " + swEvents.length + ", 0}  ALLOWED (ZREMRANGE + ZADD)");
+        ensureSwTick();
+      }
+
+      swSend.addEventListener("click", fireRequest);
+      if (swBurst) {
+        swBurst.addEventListener("click", function () {
+          fireRequest();
+          setTimeout(fireRequest, 90);
+          setTimeout(fireRequest, 180);
+        });
+      }
+      if (swReset) {
+        swReset.addEventListener("click", function () {
+          swEvents.forEach(function (ev) {
+            if (ev.el && ev.el.parentNode) ev.el.parentNode.removeChild(ev.el);
+          });
+          swEvents = [];
+          swLogs = [];
+          if (swQuota) swQuota.innerHTML = "活跃窗口 <strong>0</strong> / " + swLimit;
+          if (swBadge) {
+            swBadge.className = "sw-badge is-ok";
+            swBadge.textContent = "READY · 200 OK";
+          }
+          if (swLog) swLog.textContent = "窗口已清空。点击「发送请求」或「突发 3×」重新压测。";
+        });
+      }
+      document.querySelectorAll("[data-sw-limit]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          swLimit = parseInt(btn.getAttribute("data-sw-limit"), 10) || 5;
+          document.querySelectorAll("[data-sw-limit]").forEach(function (b) {
+            b.classList.toggle("is-active", b === btn);
+          });
+          pruneAndRender(Date.now());
+        });
+      });
+    }
+  })();
+
+  /* ==========================================================
+   * 3.8 Global Cmd+K / Ctrl+K Spotlight Search Modal
+   *     Works on Home & every Post page with instant keyword match
+   * ========================================================== */
+  (function initCommandPalette() {
+    var isPost = !!document.querySelector(".post-content");
+    var prefix = isPost ? "../" : "";
+
+    var SEARCH_ITEMS = GALLERY_ITEMS.map(function (it) {
+      return {
+        title: it.title,
+        sub: it.summary,
+        tag: it.category,
+        url: prefix + it.url,
+        haystack: (it.title + " " + it.shortTitle + " " + it.category + " " + (it.keywords || "") + " " + it.summary).toLowerCase()
+      };
+    }).concat([
+      {
+        title: "AI 坦克动荡 · 五厂十雄竞技场",
+        sub: "10 位大模型 AI 同场混战的迷宫反弹坦克对战，支持观战或 WASD 亲自挑战。",
+        tag: "互动作品",
+        url: prefix + "tank/index.html",
+        haystack: "ai 坦克动荡 五厂十雄 tank game llm arena 互动 迷宫".toLowerCase()
+      },
+      {
+        title: "交互式实验室：HashMap 扰动哈希与 2× 扩容位运算仪",
+        sub: "实时输入任意 Key，观察 String.hashCode()、高 16 位异或扰动与 lo/hi 链迁移。",
+        tag: "在线实验",
+        url: prefix + "index.html#sim-hashmap",
+        haystack: "hashmap 实验室 位运算 扩容 扰动 hashcode playground lab".toLowerCase()
+      },
+      {
+        title: "交互式实验室：Redis ZSET + Lua 滑动窗口限流压测仪",
+        sub: "点击发送或突发请求，实时观察滑动窗口过期淘汰与 429 Retry-After 精确计算。",
+        tag: "在线实验",
+        url: prefix + "index.html#sim-redis",
+        haystack: "redis lua 滑动窗口 限流 压测 zset rate limiter playground lab".toLowerCase()
+      }
+    ]);
+
+    var backdrop = document.createElement("div");
+    backdrop.className = "cmdk-backdrop";
+    backdrop.setAttribute("role", "dialog");
+    backdrop.setAttribute("aria-modal", "true");
+    backdrop.setAttribute("aria-label", "全站技术检索");
+    backdrop.innerHTML =
+      '<div class="cmdk-dialog">' +
+        '<div class="cmdk-input-row">' +
+          '<span class="cmdk-icon">⌘K</span>' +
+          '<input class="cmdk-input" type="search" placeholder="搜索源码专著、协议、实验室（如 MVCC、CAS、Lua、MCP、SignalR）…" autocomplete="off" spellcheck="false">' +
+          '<span class="kbd-pill">ESC</span>' +
+        '</div>' +
+        '<div class="cmdk-list" role="listbox"></div>' +
+        '<div class="cmdk-foot">' +
+          '<span>↑ ↓ 选择 · ENTER 跳转</span>' +
+          '<span>' + SEARCH_ITEMS.length + ' INDEXED ENTRIES</span>' +
+        '</div>' +
+      '</div>';
+    document.body.appendChild(backdrop);
+
+    var input = backdrop.querySelector(".cmdk-input");
+    var listEl = backdrop.querySelector(".cmdk-list");
+    var filtered = SEARCH_ITEMS.slice();
+    var selectedIdx = 0;
+
+    function renderList() {
+      if (!filtered.length) {
+        listEl.innerHTML = '<div class="cmdk-empty">未找到匹配内容，试试搜索 HashMap、MVCC、Redis、MCP 或 Docker。</div>';
+        return;
+      }
+      var html = "";
+      for (var i = 0; i < filtered.length; i++) {
+        var it = filtered[i];
+        html +=
+          '<a class="cmdk-item' + (i === selectedIdx ? " is-selected" : "") + '" href="' + escapeHtml(it.url) + '" role="option" data-cmdk-idx="' + i + '">' +
+            '<div>' +
+              '<div class="cmdk-item-title">' + escapeHtml(it.title) + '</div>' +
+              '<div class="cmdk-item-sub">' + escapeHtml(it.sub) + '</div>' +
+            '</div>' +
+            '<span class="cmdk-item-tag">' + escapeHtml(it.tag) + '</span>' +
+          '</a>';
+      }
+      listEl.innerHTML = html;
+      listEl.querySelectorAll(".cmdk-item").forEach(function (row) {
+        row.addEventListener("mouseenter", function () {
+          selectedIdx = parseInt(row.getAttribute("data-cmdk-idx"), 10) || 0;
+          syncSelection();
+        });
+        row.addEventListener("click", function () {
+          closePalette();
+        });
+      });
+    }
+
+    function syncSelection() {
+      var rows = listEl.querySelectorAll(".cmdk-item");
+      rows.forEach(function (r, idx) {
+        r.classList.toggle("is-selected", idx === selectedIdx);
+      });
+      var activeRow = rows[selectedIdx];
+      if (activeRow && activeRow.scrollIntoView) {
+        activeRow.scrollIntoView({ block: "nearest" });
+      }
+    }
+
+    function filterItems() {
+      var q = (input.value || "").trim().toLowerCase();
+      if (!q) {
+        filtered = SEARCH_ITEMS.slice();
+      } else {
+        var terms = q.split(/\s+/).filter(Boolean);
+        filtered = SEARCH_ITEMS.filter(function (it) {
+          for (var t = 0; t < terms.length; t++) {
+            if (it.haystack.indexOf(terms[t]) === -1) return false;
+          }
+          return true;
+        });
+      }
+      selectedIdx = 0;
+      renderList();
+    }
+
+    function openPalette() {
+      document.body.classList.add("cmdk-open");
+      backdrop.classList.add("is-open");
+      input.value = "";
+      filterItems();
+      setTimeout(function () { input.focus(); }, 20);
+    }
+
+    function closePalette() {
+      document.body.classList.remove("cmdk-open");
+      backdrop.classList.remove("is-open");
+    }
+
+    document.querySelectorAll("[data-cmdk-open]").forEach(function (btn) {
+      btn.addEventListener("click", openPalette);
+    });
+
+    backdrop.addEventListener("click", function (e) {
+      if (e.target === backdrop) closePalette();
+    });
+
+    input.addEventListener("input", filterItems);
+
+    document.addEventListener("keydown", function (e) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        if (backdrop.classList.contains("is-open")) closePalette();
+        else openPalette();
+        return;
+      }
+      if (!backdrop.classList.contains("is-open")) return;
+      if (e.key === "Escape") {
+        e.preventDefault();
+        closePalette();
+      } else if (e.key === "ArrowDown") {
+        e.preventDefault();
+        if (filtered.length) {
+          selectedIdx = (selectedIdx + 1) % filtered.length;
+          syncSelection();
+        }
+      } else if (e.key === "ArrowUp") {
+        e.preventDefault();
+        if (filtered.length) {
+          selectedIdx = (selectedIdx - 1 + filtered.length) % filtered.length;
+          syncSelection();
+        }
+      } else if (e.key === "Enter" && filtered[selectedIdx]) {
+        e.preventDefault();
+        var dest = filtered[selectedIdx].url;
+        closePalette();
+        window.location.href = dest;
+      }
+    });
   })();
 
   /* ==========================================================
@@ -1295,10 +1703,20 @@
   })();
 
   /* ==========================================================
-   * 6. Post Reading Progress Bar & Code Block COPY Button
+   * 6. Post Reading Progress Bar, Reading Time, Sticky TOC & Code COPY
    * ========================================================== */
   (function initPostReading() {
-    if (!document.querySelector(".post-content")) return;
+    var content = document.querySelector(".post-content");
+    if (!content) return;
+
+    // Estimated reading time & word count injected quietly into breadcrumb
+    var rawTxt = (content.innerText || "").replace(/\s+/g, "");
+    var charCount = rawTxt.length;
+    var mins = Math.max(2, Math.round(charCount / 360));
+    var bc = document.querySelector(".post-breadcrumb");
+    if (bc && bc.lastElementChild) {
+      bc.lastElementChild.textContent = bc.lastElementChild.textContent + "  ·  约 " + mins + " MIN";
+    }
 
     var bar = document.createElement("div");
     bar.className = "reading-progress";
@@ -1312,6 +1730,36 @@
     }
     window.addEventListener("scroll", updateBar, { passive: true });
     updateBar();
+
+    // Auto-generated floating right-hand outline TOC from H2 headings on wide desktop
+    var headings = Array.from(content.querySelectorAll("h2"));
+    if (headings.length >= 2) {
+      var toc = document.createElement("aside");
+      toc.className = "post-toc";
+      toc.setAttribute("aria-label", "文章目录");
+      var tocHtml = '<div class="post-toc-head">OUTLINE</div>';
+      var links = [];
+      headings.forEach(function (h, idx) {
+        if (!h.id) h.id = "sec-" + (idx + 1);
+        tocHtml += '<a class="post-toc-link" href="#' + escapeHtml(h.id) + '">' + escapeHtml(h.textContent.trim()) + '</a>';
+      });
+      toc.innerHTML = tocHtml;
+      document.body.appendChild(toc);
+      links = Array.from(toc.querySelectorAll(".post-toc-link"));
+
+      function updateTocSpy() {
+        var y = window.scrollY + 140;
+        var curIdx = 0;
+        for (var i = 0; i < headings.length; i++) {
+          if (headings[i].offsetTop <= y) curIdx = i;
+        }
+        links.forEach(function (a, idx) {
+          a.classList.toggle("is-active", idx === curIdx);
+        });
+      }
+      window.addEventListener("scroll", updateTocSpy, { passive: true });
+      updateTocSpy();
+    }
 
     document.querySelectorAll(".post-content pre").forEach(function (pre) {
       var btn = document.createElement("button");

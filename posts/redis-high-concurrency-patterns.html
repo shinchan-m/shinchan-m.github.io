@@ -1,0 +1,258 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Redis 高并发工程实战：缓存一致性、分布式锁 Watchdog 与 Lua 滑动窗口限流 | MJC no Gakushuu Note</title>
+<meta name="description" content="系统总结 Cache-Aside 一致性、穿透击穿雪崩防线、Redisson 看门狗与 Fencing Token，附可上线 Spring Boot + Lua 滑动窗口限流源码。">
+<script>(function(){try{var s=localStorage.getItem('mjc-theme');var mode=s==='light'?'light':'dark';document.documentElement.setAttribute('data-theme',mode);}catch(e){document.documentElement.setAttribute('data-theme','dark');}})()</script>
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#030305">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="MJC no Gakushuu Note">
+<meta property="og:title" content="Redis 高并发工程实战：缓存一致性、分布式锁 Watchdog 与 Lua 滑动窗口限流">
+<meta property="og:description" content="系统总结 Cache-Aside 一致性、穿透击穿雪崩防线、Redisson 看门狗与 Fencing Token，附可上线 Spring Boot + Lua 滑动窗口限流源码。">
+<meta property="og:url" content="https://shinchan-m.github.io/posts/redis-high-concurrency-patterns.html">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-14">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Redis 高并发工程实战：缓存一致性、分布式锁 Watchdog 与 Lua 滑动窗口限流">
+<meta name="twitter:description" content="系统总结 Cache-Aside 一致性、穿透击穿雪崩防线、Redisson 看门狗与 Fencing Token，附可上线 Spring Boot + Lua 滑动窗口限流源码。">
+<link rel="canonical" href="https://shinchan-m.github.io/posts/redis-high-concurrency-patterns.html">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css?v=20261216v6a">
+</head>
+<body class="post-page">
+
+<header class="site-nav">
+  <div class="nav-inner">
+    <a class="nav-brand" href="../index.html">
+      <span class="brand-mark-bar" aria-hidden="true"></span>
+      <span>MJC</span>
+      <span class="brand-sep">/</span>
+      <span>NOTE</span>
+    </a>
+
+    <nav class="nav-links" aria-label="文章导航">
+      <a href="../index.html#home">画廊</a>
+      <a href="../index.html#archive">专著</a>
+      <a href="../index.html#playground">实验室</a>
+      <a href="../book/index.html" class="nav-ext">3D 书店 ↗</a>
+      <a href="../tank/index.html" class="nav-ext">AI 坦克 ↗</a>
+    </nav>
+
+    <div class="nav-controls">
+      <button type="button" class="ctrl-link" data-cmdk-open aria-label="全站搜索 (Ctrl+K)">
+        <span>搜索</span>
+        <span class="kbd-pill">⌘K</span>
+      </button>
+      <button type="button" class="ctrl-link" data-theme-toggle aria-label="切换曜石深黑与画廊浅白">
+        <span class="theme-orb" aria-hidden="true"></span>
+        <span data-theme-label>深色</span>
+      </button>
+      <a class="ctrl-link" href="../index.html#archive">← 目录</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <article class="post-shell">
+    <div class="post-breadcrumb">
+      <span><a href="../index.html">MJC NOTE</a> / <a href="../index.html#home">ARCHIVE</a></span>
+      <span>2026-12-14</span>
+    </div>
+
+    <header class="post-header">
+      <h1>Redis 高并发工程实战：缓存一致性、分布式锁 Watchdog 与 Lua 滑动窗口限流</h1>
+      <div class="post-meta"><span class="tag">Redis</span> <span class="tag">高并发</span> <span class="tag">Lua</span> <span class="tag">分布式锁</span></div>
+      <p class="post-summary">系统总结 Cache-Aside 一致性、穿透击穿雪崩防线、Redisson 看门狗与 Fencing Token，附可上线 Spring Boot + Lua 滑动窗口限流源码。</p>
+    </header>
+
+    <div class="post-content card">
+<p>把 Redis 当成「加一层 <code>get/set</code>」很容易，但真正放到线上高并发场景里，最先炸掉的往往就是缓存与数据库的边界：<strong>双写脏数据、热点 Key 击穿打挂 MySQL、分布式锁提前过期导致并发超卖、或者第三方大模型 API 额度被恶意脚本瞬间刷穿</strong>。</p>
+      <p>这篇笔记整理我在 Spring Boot 后端与 AI Agent 网关里落地过的三套 Redis 核心模式，重点落到<strong>可直接上线的源码级细节与 Lua 原子脚本</strong>。</p>
+      <h2 id="db">一、缓存一致性：为什么选「先更新 DB，再删缓存」？</h2>
+      <p>工程里最常用的策略是 <strong>Cache-Aside（旁路缓存）</strong>：读请求先查缓存，未命中则回源 DB 并回填；写请求更新 DB 后<strong>删除</strong>缓存（而不是更新缓存，避免冷数据高频写入时的无效序列化开销与并发覆盖乱序）。</p>
+      <h3 id="db_1">为什么不是「先删缓存，再更新 DB」？</h3>
+      <p>假设请求 A（写）先删了缓存，在它更新完 MySQL 之前的毫秒窗口里，请求 B（读）进来发现缓存空了，立刻查 DB 拿到<strong>旧值</strong>写回缓存；随后 A 写完新值——从此缓存里永远留着旧脏数据，直到 TTL 过期。</p>
+      <h3 id="db_2">「先更新 DB，再删缓存」还可能出问题吗？</h3>
+      <p>理论上只有一种极低概率窗口：缓存刚好失效 → 读请求 A 查到旧值 → 写请求 B 更新 DB 并删除缓存 → 读请求 A 把旧值回填进缓存。由于写 DB 通常比回填 Redis 慢 1～2 个数量级，实战概率极低；如果要做到金融/强一致级别的兜底，工程上有两档方案：</p>
+      <table>
+      <thead>
+      <tr>
+      <th>级别</th>
+      <th>方案</th>
+      <th>适用场景</th>
+      <th>成本与权衡</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+      <td>常规业务</td>
+      <td>先更新 DB + 删除缓存 + 合理随机 TTL</td>
+      <td>90% 互联网读多写少接口</td>
+      <td>零额外组件，极端不一致最多持续至 TTL 过期</td>
+      </tr>
+      <tr>
+      <td>更高一致</td>
+      <td><strong>延迟双删</strong>（写后删一次，异步延迟 300～500ms 再删一次）</td>
+      <td>热点商品/配置更新</td>
+      <td>延迟时间需大于一次主从同步 + 读回填耗时</td>
+      </tr>
+      <tr>
+      <td>工业级解耦</td>
+      <td><strong>订阅 MySQL Binlog（Canal / Debezium）→ MQ 异步删缓存</strong></td>
+      <td>核心交易/账户系统</td>
+      <td>业务代码与缓存完全解耦，自带消费重试与顺序保证</td>
+      </tr>
+      </tbody>
+      </table>
+      <h2 id="_1">二、穿透、击穿与雪崩：一张防线对照表</h2>
+      <table>
+      <thead>
+      <tr>
+      <th>故障类型</th>
+      <th>触发本质</th>
+      <th>工程落地防线</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr>
+      <td><strong>缓存穿透</strong></td>
+      <td>查询 DB 和缓存都<strong>不存在</strong>的 Key（如恶意遍历负数 ID），请求直穿 MySQL</td>
+      <td>1) 参数前置校验；2) 缓存空对象 <code>NULL</code>（短 TTL 如 60s）；3) 布隆过滤器 <code>RBloomFilter</code> 拦截绝大部分非法 Key</td>
+      </tr>
+      <tr>
+      <td><strong>缓存击穿</strong></td>
+      <td>单个<strong>超高频热点 Key</strong> 过期瞬间，数万并发同时回源 DB</td>
+      <td>1) 互斥锁（<code>SETNX</code> / Redisson）仅放行一个线程重建，其余短暂重试；2) <strong>逻辑过期</strong>（Redis 永不过期，Value 带 <code>expireAt</code>，异步线程池重建）</td>
+      </tr>
+      <tr>
+      <td><strong>缓存雪崩</strong></td>
+      <td>大量 Key <strong>同一秒集体过期</strong> 或 Redis 实例宕机</td>
+      <td>1) TTL 加上随机抖动 <code>baseTtl + random(0, 300s)</code>；2) 本地二级缓存（Caffeine）+ 熔断降级（Sentinel / Resilience4j）；3) 哨兵/Cluster 高可用</td>
+      </tr>
+      </tbody>
+      </table>
+      <h2 id="set-nx-px-redisson-watchdog">三、分布式锁：从 <code>SET NX PX</code> 到 Redisson Watchdog 看门狗</h2>
+      <p>手写 Redis 分布式锁最常踩的三个坑：<strong>① 加锁和设过期时间非原子</strong>（宕机死锁）、<strong>② 误删别人持有的锁</strong>、<strong>③ 业务执行超时导致锁提前释放</strong>。</p>
+      <h3 id="1-lua">1. 基础正确姿势：原子加锁 + Lua 原子校验解锁</h3>
+      <pre><code class="language-bash"># 加锁必须单条命令原子执行，value 必须是当前线程唯一的 UUID/requestId
+      SET lock:order:1024 &quot;nodeA-thread12-9f2c&quot; NX PX 30000
+      </code></pre>
+      <pre><code class="language-lua">-- 解锁必须用 Lua 保证「比较锁归属 + 删除」原子执行，绝不能先 GET 再 DEL！
+      if redis.call('GET', KEYS[1]) == ARGV[1] then
+          return redis.call('DEL', KEYS[1])
+      else
+          return 0
+      end
+      </code></pre>
+      <h3 id="2-redisson-watchdog">2. Redisson Watchdog 自动续期机制</h3>
+      <p>如果业务执行超过 30 秒，固定 TTL 锁会自动失效，此时第二个线程拿锁进来就会出现<strong>并发双写</strong>。Redisson 的解决方案是：</p>
+      <ul>
+      <li>当调用 <code>lock.lock()</code>（<strong>不显式传 <code>leaseTime</code></strong>）时，默认加锁 30 秒，并在 Netty 时间轮里启动一个后台定时任务，每隔 <code>leaseTime / 3 = 10 秒</code> 检查当前线程是否仍持有该锁。</li>
+      <li>若仍持有，通过 Lua <code>pexpire</code> 自动把 TTL 重新续回 30 秒；一旦进程崩溃（OOM / <code>kill -9</code>），定时任务随之死亡，锁最晚 30 秒自动释放，不会永久死锁。</li>
+      <li><strong>更高阶的脑裂兜底（Fencing Token）</strong>：即便有 Watchdog，如果持有锁的 JVM 发生长时间 Full GC（STW 40s），锁依然会被过期抢占。针对资金扣款等严格场景，必须在数据库层配合<strong>单调递增版本号 / 乐观锁 <code>WHERE version = #{token}</code></strong>，让旧锁复活的请求在落库时被直接拒绝。</li>
+      </ul>
+      <h2 id="redis-zset-lua">四、生产实战：Redis <code>ZSET</code> + Lua 滑动窗口限流器</h2>
+      <p>在我的 Spring Boot + LangChain4j AI Agent 系统里，单次调用大模型既耗时又烧 Token 费用。固定窗口计数（<code>INCR + EXPIRE</code>）存在<strong>窗口临界突刺问题</strong>（例如第 59 秒和第 61 秒各放行 10 次，2 秒内瞬间打进 20 次请求）。</p>
+      <p>使用 Redis 有序集合 <code>ZSET</code> + 单段 Lua 脚本，可以用极低内存实现<strong>毫秒级精度、严格原子</strong>的滑动窗口限流：</p>
+      <pre><code class="language-lua">-- KEYS[1]: 限流键，例如 rate:agent:uid_42
+      -- ARGV[1]: 当前毫秒时间戳 nowMs
+      -- ARGV[2]: 窗口大小（毫秒），例如 60000
+      -- ARGV[3]: 窗口内允许的最大请求数 limit
+      -- ARGV[4]: 本次请求的全局唯一标识 member（避免同毫秒覆盖）
+
+      local key       = KEYS[1]
+      local now       = tonumber(ARGV[1])
+      local windowMs  = tonumber(ARGV[2])
+      local limit     = tonumber(ARGV[3])
+      local member    = ARGV[4]
+
+      -- 1. 清理已经滑出窗口左侧的过期记录
+      redis.call('ZREMRANGEBYSCORE', key, 0, now - windowMs)
+
+      -- 2. 统计当前活跃窗口内的请求数
+      local current = redis.call('ZCARD', key)
+      if current &gt;= limit then
+          -- 返回 {0, 当前计数, 距离最早一条过期还剩多少毫秒}
+          local oldest = redis.call('ZRANGE', key, 0, 0, 'WITHSCORES')
+          local retryAfter = 0
+          if oldest[2] then
+              retryAfter = math.max(0, tonumber(oldest[2]) + windowMs - now)
+          end
+          return {0, current, retryAfter}
+      end
+
+      -- 3. 未超限：写入本次时间戳，并刷新 Key 过期时间防止冷数据常驻内存
+      redis.call('ZADD', key, now, member)
+      redis.call('PEXPIRE', key, windowMs + 1000)
+      return {1, current + 1, 0}
+      </code></pre>
+      <h3 id="spring-boot-sha1">Spring Boot 侧封装调用（预加载 SHA1 减少网络传输）</h3>
+      <pre><code class="language-java">@Component
+      public class SlidingWindowRateLimiter {
+
+          private final StringRedisTemplate redis;
+          private final DefaultRedisScript&lt;List&gt; script;
+
+          public SlidingWindowRateLimiter(StringRedisTemplate redis) {
+              this.redis = redis;
+              this.script = new DefaultRedisScript&lt;&gt;();
+              this.script.setLocation(new ClassPathResource(&quot;lua/sliding_window.lua&quot;));
+              this.script.setResultType(List.class);
+          }
+
+          public RateDecision tryAcquire(String userId, Duration window, int limit) {
+              long now = System.currentTimeMillis();
+              String member = now + &quot;:&quot; + UUID.randomUUID().toString().substring(0, 8);
+              @SuppressWarnings(&quot;unchecked&quot;)
+              List&lt;Long&gt; res = redis.execute(
+                      script,
+                      Collections.singletonList(&quot;rate:agent:&quot; + userId),
+                      String.valueOf(now),
+                      String.valueOf(window.toMillis()),
+                      String.valueOf(limit),
+                      member
+              );
+              boolean allowed = res != null &amp;&amp; !res.isEmpty() &amp;&amp; res.get(0) == 1L;
+              long count = (res != null &amp;&amp; res.size() &gt; 1) ? res.get(1) : limit;
+              long retryAfterMs = (res != null &amp;&amp; res.size() &gt; 2) ? res.get(2) : window.toMillis();
+              return new RateDecision(allowed, count, retryAfterMs);
+          }
+      }
+      </code></pre>
+      <blockquote>
+      <p>回到首页下方的「<strong>交互式工程实验室</strong>」，你可以直接在线压测这套 <code>ZSET</code> 滑动窗口算法，实时观察窗口滑动、配额占满与精确 <code>Retry-After</code> 倒计时。</p>
+      </blockquote>
+      <div style="text-align:center">
+        <a href="../index.html#home" class="back-link">← 返回作品画廊</a>
+      </div>
+    </div>
+  </article>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <div>
+      <div class="footer-links">
+        <a href="https://shinchan-m.github.io">shinchan-m.github.io</a>
+        <a href="https://github.com/shinchan-m" target="_blank" rel="noopener">GitHub ↗</a>
+        <a href="../feed.xml">RSS 2.0 ↗</a>
+        <a href="../book/index.html">3D 书店 ↗</a>
+        <a href="../tank/index.html">AI 坦克 ↗</a>
+      </div>
+      <div class="footer-tagline">深度优先 · 源码级理解 · AI Agent 差异化 · Built in Wuxi</div>
+    </div>
+    <div class="footer-right">
+      MJC NO GAKUSHUU NOTE<br>
+      NOIR EDITION · COVER FLOW
+    </div>
+  </div>
+</footer>
+
+<script src="../app.js?v=20261216v6a"></script>
+</body>
+</html>
