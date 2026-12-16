@@ -49,6 +49,32 @@ html, body {
 #refinery-canvas.is-dragging { cursor: grabbing; }
 #refinery-canvas.is-hover { cursor: pointer; }
 
+/* Smooth First-Frame HDR Boot Veil (zero flash on cold load!) */
+.boot-veil {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: #02070d;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  transition: opacity 480ms var(--ease), visibility 480ms ease;
+}
+.boot-veil.is-ready {
+  opacity: 0;
+  visibility: hidden;
+}
+.boot-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-mono);
+}
+.boot-code { font-size: 13px; font-weight: 600; letter-spacing: 0.22em; color: var(--text-strong); }
+.boot-sub  { font-size: 10px; letter-spacing: 0.16em; color: var(--text-muted); }
+
 /* ==========================================================
  * Top Ultra-Slim Industrial Glass Header
  * ========================================================== */
@@ -1234,8 +1260,9 @@ body.is-cinema .cinema-exit-pill:hover {
   .brand-code { font-size: 10px; letter-spacing: 0.1em; }
   .cam-pills, .hud-chip, .mastery-pill { display: none; }
   .hud-back { padding: 4px 9px; font-size: 10px; }
-  .hud-telemetry { top: 56px; left: 12px; width: calc(100vw - 24px); max-width: 280px; padding: 9px 11px; gap: 5px; }
-  .tele-hint { font-size: 10px; }
+  .hud-telemetry { top: 56px; left: 12px; width: calc(100vw - 24px); max-width: 268px; padding: 8px 10px; gap: 5px; }
+  .hud-telemetry .tele-hint,
+  .hud-telemetry .focus-bar { display: none; }
   .hud-bottom { left: 12px; right: 12px; bottom: 10px; gap: 6px; }
   .sim-dock, .unit-quickbar { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
   .sim-dock::-webkit-scrollbar, .unit-quickbar::-webkit-scrollbar { display: none; }

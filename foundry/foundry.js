@@ -2728,6 +2728,7 @@ syncMasteryUI();
  * 14. 60fps HDR Animation Loop (Beacons, Flares, Fans, Pulses, Twin Lights)
  * ========================================================== */
 let lastTime = performance.now();
+let bootDismissed = false;
 
 function animate(now) {
   requestAnimationFrame(animate);
@@ -2917,6 +2918,12 @@ function animate(now) {
 
   // Render full HDR Selective Bloom + Anamorphic Flare + Filmic ACES Composite!
   hdrPipeline.render(scene, camera, t);
+
+  // Dismiss smooth cold-load boot veil after first live HDR frame renders
+  if (!bootDismissed) {
+    bootDismissed = true;
+    document.getElementById("boot-veil")?.classList.add("is-ready");
+  }
 }
 
 window.addEventListener("resize", () => {
