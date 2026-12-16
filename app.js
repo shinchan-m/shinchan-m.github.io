@@ -393,15 +393,15 @@
       no: "10",
       spineTag: "3D PLANT",
       year: "LIVE 3D",
-      title: "内核炼厂 · 3D 重工业架构展厅",
-      shortTitle: "3D 内核炼厂",
-      subtitle: "WEBGL PLANT · LIVE FLOW",
-      category: "3D 工业展厅",
+      title: "知识炼厂 · 3D 镇海炼化后端学习中枢",
+      shortTitle: "3D 知识炼厂",
+      subtitle: "WEBGL2 HDR · LEARNING TWIN",
+      category: "3D 学习中枢",
       date: "LIVE · 3D",
       cover: "assets/covers/10.jpg",
       url: "foundry/index.html",
-      cta: "进入 3D 炼厂",
-      keywords: "内核炼厂 3D 工业 镇海炼化 Three.js WebGL 架构展厅 MCP Redis InnoDB ConcurrentHashMap 管廊 压测",
+      cta: "进入 3D 知识炼厂",
+      keywords: "知识炼厂 内核炼厂 3D 工业 镇海炼化 Three.js WebGL2 HDR 架构展厅 MCP Redis InnoDB ConcurrentHashMap 管廊 压测 面试 刷题 打卡",
       lightSleeve: false,
       artA: "#0B2234",
       artB: "#040B12",
@@ -421,7 +421,7 @@
       glow2: "#F0AE3E",
       accent: "#6CE6FF",
       motif: "telemetry",
-      summary: "以镇海炼化重工业夜景美学打造的 Three.js 3D 架构工坊：46m MCP 主蒸馏塔、五座 Redis Lua 裂解炉与立体管廊，支持实时链路与压测仿真。"
+      summary: "360m 六大重工业夜景厂区映射 Java/JUC、InnoDB、Redis 与 MCP AI Agent 核心体系：WebGL2 HDR 泛光、32 项考点打卡点亮、18 道大厂面试压测与分步代码跟拍。"
     }
   ];
 

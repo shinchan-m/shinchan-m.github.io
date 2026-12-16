@@ -1,159 +1,102 @@
 /**
- * MJC // CORE REFINERY 3D — Modern Petrochemical Heavy-Industrial Architecture Studio
- * Inspired by Sinopec Zhenhai Refining & Chemical Night Mega-Complex
- * Three.js r170 Local ES Module · Instanced PBR Metal · Volumetric Night Lighting
+ * MJC // KNOWLEDGE REFINERY 3D — Zhenhai Mega-Plant Scale × Backend Learning Control Room
+ * 360m × 360m 6-Zone Petrochemical Metropolis · Procedural PBR Cladding · WebGL2 HDR Bloom
+ * Physical Knowledge Twin: Study Checkpoints, Interview Drills, Real-Code Walkthroughs & Shift Logs
  */
 import * as THREE from "./vendor/three.module.min.js";
+import { ZONES, WALKTHROUGHS } from "./learning-data.js";
+import {
+  createCladdingTextures,
+  createBlueSteelRoughness,
+  createRefineryGroundTextures,
+  createSteamTexture,
+  HDRBloomPipeline
+} from "./textures-bloom.js";
 
 const canvas = document.getElementById("refinery-canvas");
 if (!canvas) throw new Error("Missing #refinery-canvas");
 
 /* ==========================================================
- * 1. Unit Specifications (5 Clickable Industrial Backend Units)
+ * 1. Persistent Personal Learning Store (localStorage)
  * ========================================================== */
-const UNITS = {
-  mcp: {
-    id: "mcp",
-    code: "UNIT 01 · MAIN FRACTIONATOR",
-    short: "U01 MCP & AI Agent 主蒸馏塔",
-    title: "MCP 协议与 AI Agent 催化裂化主塔",
-    desc: "全厂最高 48m 不锈钢精馏主塔。对应 Spring Boot + LangChain4j Agent 调度中枢，负责多轮 ReAct 推理、JSON-RPC 2.0 工具分发、JSqlParser SQL 只读沙箱检验与 Token 预算熔断。",
-    metrics: [
-      { label: "MAX STEPS", val: "6 LOOPS" },
-      { label: "TOOL TIMEOUT", val: "30s HARD" },
-      { label: "SQL GUARD", val: "AST READONLY" },
-      { label: "CACHE SAVING", val: "-68% TOKENS" }
-    ],
-    specs: [
-      "标准 MCP JSON-RPC 2.0 协议帧（tools/list · tools/call）",
-      "CompletableFuture 线程池隔离 + 8KB 工具输出防爆截断",
-      "独立 MySQL 只读账号 + JSqlParser 防注入双层安全沙箱",
-      "Prompt Caching 稳定前缀 + 全链路 Token 成本落库审计"
-    ],
-    url: "../posts/mcp-protocol-langchain4j-architecture.html",
-    cta: "阅读 MCP & Agent 架构专著",
-    focusPos: [-16, 18, -6],
-    camPos: [16, 26, 26],
-    accent: 0x6ce6ff,
-    ringPos: [-16, 0.14, -6],
-    ringRadius: 11.5
-  },
-  redis: {
-    id: "redis",
-    code: "UNIT 02 · THERMAL CRACKING FURNACES",
-    short: "U02 Redis Lua 限流裂解炉阵",
-    title: "Redis 高并发缓存与 Lua 滑动窗口裂解炉阵",
-    desc: "由五座高温裂解炉与普鲁士蓝钢桁架组成的入口高压阀门区。承担突发流量削峰、Cache-Aside 一致性保障、Redisson 看门狗分布式锁与毫秒级 ZSET Lua 滑动窗口限流。",
-    metrics: [
-      { label: "PEAK QPS", val: "12,800 /s" },
-      { label: "LUA ATOMIC", val: "0.42 ms" },
-      { label: "WATCHDOG", val: "30s / 10s" },
-      { label: "CACHE HIT", val: "99.3%" }
-    ],
-    specs: [
-      "单段 Lua 原子执行 ZREMRANGEBYSCORE + ZCARD + ZADD",
-      "Cache-Aside 先写 DB 再删缓存 + Binlog Canal 异步解耦",
-      "布隆过滤器防穿透 · 逻辑过期防击穿 · 随机 TTL 防雪崩",
-      "Redisson Watchdog 自动续期 + 数据库版本号 Fencing Token"
-    ],
-    url: "../posts/redis-high-concurrency-patterns.html",
-    cta: "阅读 Redis 高并发实战专著",
-    focusPos: [20, 11, -10],
-    camPos: [50, 26, 20],
-    accent: 0xf5b841,
-    ringPos: [20, 0.14, -10],
-    ringRadius: 14.0
-  },
-  innodb: {
-    id: "innodb",
-    code: "UNIT 03 · HYDROCRACKING REACTORS",
-    short: "U03 MySQL InnoDB & MVCC 塔组",
-    title: "MySQL InnoDB 存储引擎与 MVCC 加氢反应器",
-    desc: "双联重壁加氢塔 + 三层卧式 B+ 树换热容器阵列。对应 16KB 数据页物理存储、聚簇索引与覆盖索引优化、Undo Log 版本链 ReadView 快照读以及 Next-Key / Gap Lock 事务隔离。",
-    metrics: [
-      { label: "PAGE SIZE", val: "16 KB" },
-      { label: "3-LEVEL B+", val: "~20M ROWS" },
-      { label: "ISOLATION", val: "RR / MVCC" },
-      { label: "DEADLOCK", val: "GAP INSPECT" }
-    ],
-    specs: [
-      "非叶子节点 ~1,100 叉 × 叶子 15 行 → 三层 B+ 树两千万行推导",
-      "DB_TRX_ID + DB_ROLL_PTR 串联 Undo Log 无锁快照读",
-      "ReadView 四元组判定 RC 每次生成 vs RR 首次复用的本质差异",
-      "INSERT + 间隙锁经典死锁复现与唯一约束原子根治方案"
-    ],
-    url: "../posts/mysql-innodb-mvcc-locks.html",
-    cta: "阅读 MySQL InnoDB 底层专著",
-    focusPos: [-22, 11, 20],
-    camPos: [8, 22, 48],
-    accent: 0xff8c42,
-    ringPos: [-22, 0.14, 20],
-    ringRadius: 12.5
-  },
-  chm: {
-    id: "chm",
-    code: "UNIT 04 · PARALLEL FRACTIONATION SILOS",
-    short: "U04 ConcurrentHashMap 并发罐区",
-    title: "ConcurrentHashMap / HashMap 并发分馏罐区",
-    desc: "4×4 精密不锈钢哈希桶罐阵与双联白钛高压球罐（Hortonspheres）。对应 JDK 1.8 CAS 无锁初始化、桶头 synchronized 细粒度锁、多线程步长协同扩容与 @Contended 防伪共享计数。",
-    metrics: [
-      { label: "LOCK SCOPE", val: "BUCKET HEAD" },
-      { label: "MIN STRIDE", val: "16 SLOTS" },
-      { label: "TREEIFY", val: "LEN≥8 & N≥64" },
-      { label: "PADDING", val: "128B CACHE" }
-    ],
-    specs: [
-      "sizeCtl 五态控制字协调 initTable() 与多线程 helpTransfer()",
-      "ForwardingNode(MOVED=-1) 保障扩容期间读线程无锁透明转发",
-      "(hash & oldCap) == 0 位运算拆分 lo / hi 链，零 rehash 迁移",
-      "CounterCell[] 分段累加 + @Contended 消除 64B 伪共享"
-    ],
-    url: "../posts/concurrenthashmap-jdk18-internals.html",
-    cta: "阅读 ConcurrentHashMap 专著",
-    focusPos: [22, 8, 20],
-    camPos: [50, 22, 48],
-    accent: 0x7ab4fa,
-    ringPos: [22, 0.14, 20],
-    ringRadius: 14.0
-  },
-  pipe: {
-    id: "pipe",
-    code: "UNIT 05 · ARTERIAL STEEL PIPE RACKS",
-    short: "U05 立体主干管廊（协议与容器网络）",
-    title: "立体钢铁主干管廊 · SignalR / OneBot / Docker 网络",
-    desc: "横跨中央大道的三层普鲁士蓝钢结构主干管廊，内置 12 路并行抛光合金导管。串联 Copilot SignalR 离线实证、AstrBot + OneBot 机器人消息总线与 Windows WSL2 Docker 容器网络。",
-    metrics: [
-      { label: "CONDUITS", val: "12 PARALLEL" },
-      { label: "PROTOCOLS", val: "RPC / WS" },
-      { label: "OFFLINE LAB", val: "4 ASSERTIONS" },
-      { label: "CONTAINER", val: "WSL2 + D:\\" }
-    ],
-    specs: [
-      "固定提交审计 3 个开源 Copilot 代理的 SignalR 与工具解析边界",
-      "AstrBot + NapCat + DeepSeek 27 章 OneBot 接入与长期记忆手册",
-      "Docker Desktop 定制 D 盘 WSL2 数据卷与 MySQL 8.0.26 开机自启",
-      "低延迟数据流脉冲实时贯穿全厂 5 大工业装置"
-    ],
-    url: "../posts/copilot-personal-agent-research.html",
-    cta: "阅读 Copilot 协议研究报告",
-    focusPos: [0, 9.5, 4],
-    camPos: [0, 22, 46],
-    accent: 0x6ce6ff,
-    ringPos: [0, 0.14, 4],
-    ringRadius: 10.0
-  }
-};
+const STORAGE_KEY = "mjc-knowledge-refinery-v2";
 
-/* 4 Heroic Camera Presets matching the 4 Zhenhai Refining reference angles! */
+function loadStore() {
+  const fallback = {
+    checked: {
+      "juc-1": true, "juc-2": true, "juc-3": true,
+      "db-1": true, "db-3": true,
+      "rd-1": true, "rd-5": true,
+      "ai-1": true, "ai-4": true,
+      "inf-1": true, "inf-3": true,
+      "sys-1": true
+    },
+    drillsPassed: {},
+    notes: {
+      juc: "重点复盘：sizeCtl 在扩容时的位运算含义，以及 JDK 8 computeIfAbsent 同桶死锁原因。",
+      innodb: "记住 RR 下“快照读不加锁，当前读更新后改写 DB_TRX_ID 会突破旧 ReadView”。"
+    }
+  };
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return fallback;
+    const parsed = JSON.parse(raw);
+    return {
+      checked: parsed.checked || fallback.checked,
+      drillsPassed: parsed.drillsPassed || {},
+      notes: parsed.notes || fallback.notes
+    };
+  } catch {
+    return fallback;
+  }
+}
+
+let store = loadStore();
+function saveStore() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch {}
+}
+
+function getZoneMastery(zoneId) {
+  const z = ZONES[zoneId];
+  if (!z) return { done: 0, total: 0, pct: 0 };
+  const total = z.checklist.length;
+  let done = 0;
+  for (const item of z.checklist) {
+    if (store.checked[item.id]) done++;
+  }
+  return { done, total, pct: total ? Math.round((done / total) * 100) : 0 };
+}
+
+function getGlobalMastery() {
+  let done = 0, total = 0, drillsOk = 0, drillsTotal = 0;
+  for (const z of Object.values(ZONES)) {
+    total += z.checklist.length;
+    for (const item of z.checklist) if (store.checked[item.id]) done++;
+    drillsTotal += z.drills.length;
+    z.drills.forEach((_, idx) => {
+      if (store.drillsPassed[`${z.id}-${idx}`]) drillsOk++;
+    });
+  }
+  return {
+    done, total,
+    pct: total ? Math.round((done / total) * 100) : 0,
+    drillsOk, drillsTotal
+  };
+}
+
+/* ==========================================================
+ * 2. Camera Presets (5 Cinematic Zhenhai Industrial Angles)
+ * ========================================================== */
 const CAM_PRESETS = {
-  aerial:  { pos: [0, 44, 94],    target: [0, 17, -4] },    // Photo 1: Wide symmetrical aerial boulevard panorama (full 46m tower + beacon visible)
-  tower:   { pos: [28, 17, 46],   target: [-15, 25, -6] },  // Photo 2: Heroic diagonal low-angle up the 46m tower + blue bridge
-  furnace: { pos: [52, 27, 26],   target: [15, 11, -9] },   // Photo 4: High-angle industrial density over blue trusses + 5 amber stacks
-  silos:   { pos: [4, 28, 60],    target: [0, 9, 18] }      // Elevated inspection across InnoDB reactors & ConcurrentHashMap spheres
+  aerial:    { pos: [0, 56, 138],   target: [0, 14, 4] },      // Photo 1: Wide symmetrical aerial mega-refinery vista
+  tower:     { pos: [24, 22, 36],   target: [-28, 28, -24] },  // Photo 2: Heroic diagonal up full 52m riveted tower + spiral stairs + beacon
+  furnace:   { pos: [76, 33, 24],   target: [28, 13, -20] },   // Photo 4: High industrial density over blue trusses + 6 amber stacks
+  boulevard: { pos: [0, 14.5, 114], target: [0, 13, -30] },    // Low dramatic tunnel down wet boulevard under 5 pipe bridges
+  tanks:     { pos: [70, 34, 118],  target: [4, 12, 50] }      // Sweeping unobstructed overview of Hortonspheres, silos, tanks & FCC cracker
 };
 
 /* ==========================================================
- * 2. Three.js Renderer, Industrial Night Sky & PMREM Studio
+ * 3. WebGL2 Renderer, HDR Bloom Pipeline & Steel-Teal Night Sky
  * ========================================================== */
 const renderer = new THREE.WebGLRenderer({
   canvas,
@@ -162,226 +105,200 @@ const renderer = new THREE.WebGLRenderer({
 });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.setSize(window.innerWidth, window.innerHeight);
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.24;
-renderer.outputColorSpace = THREE.SRGBColorSpace;
+// Keep linear HDR values intact into rtScene; ACES Filmic + sRGB runs inside HDRBloomPipeline!
+renderer.toneMapping = THREE.NoToneMapping;
+renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+
+const hdrPipeline = new HDRBloomPipeline(renderer, window.innerWidth, window.innerHeight);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x040b12);
-scene.fog = new THREE.FogExp2(0x05111b, 0.0072);
+scene.background = new THREE.Color(0x071a27);
+scene.fog = new THREE.FogExp2(0x071a27, 0.0040);
 
-const camera = new THREE.PerspectiveCamera(44, window.innerWidth / window.innerHeight, 0.5, 340);
+const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.6, 1400);
 
-/* Procedural Night-Industrial PMREM Environment Map so brushed stainless steel
-   and Prussian-blue girders reflect real cold-halogen + warm-amber night lights! */
-function buildIndustrialEnvMap() {
+/* Rich Night-Industrial PMREM Environment Map so brushed stainless steel
+   and wet concrete mirror crisp cold-halogen + warm-sodium industrial horizons */
+(function buildIndustrialPMREM() {
   const pmrem = new THREE.PMREMGenerator(renderer);
   const envScene = new THREE.Scene();
-  envScene.background = new THREE.Color(0x06131e);
+  envScene.background = new THREE.Color(0x040d16);
 
-  const addStrip = (color, x, y, z, sx, sy, sz) => {
+  const strip = (hex, mult, x, y, z, sx, sy, sz) => {
+    const col = new THREE.Color(hex).multiplyScalar(mult);
     const m = new THREE.Mesh(
       new THREE.BoxGeometry(sx, sy, sz),
-      new THREE.MeshBasicMaterial({ color })
+      new THREE.MeshBasicMaterial({ color: col, toneMapped: false })
     );
     m.position.set(x, y, z);
     envScene.add(m);
   };
-  // Cold cyan-white halogen light bands overhead
-  addStrip(0xcaf7ff, -18, 20, -10, 22, 1.5, 6);
-  addStrip(0x88e6ff, 14, 24, 16, 26, 1.5, 6);
-  addStrip(0x285a7a, 0, 12, -28, 56, 8, 1);
-  // Warm sodium-amber furnace reflection strips on lower horizon
-  addStrip(0xffa73d, 26, 4, -12, 14, 4, 14);
-  addStrip(0xff842a, -22, 3, 18, 12, 3, 12);
+  // Crisp cold cyan-white halogen studio bands
+  strip(0xc8f6ff, 2.2, -22, 24, -14, 28, 1.4, 8);
+  strip(0x74dfff, 1.9,  24, 26,  18, 32, 1.4, 8);
+  strip(0x286488, 1.2,   0, 14, -40, 80, 10, 1);
+  strip(0x1f5270, 1.0,   0, 12,  42, 80, 8, 1);
+  // Warm sodium-amber cracking furnace reflection bands on horizon
+  strip(0xff9c34, 2.4,  34, 5, -18, 20, 4.5, 18);
+  strip(0xff7e24, 1.8, -32, 4,  22, 18, 3.5, 18);
 
-  const rt = pmrem.fromScene(envScene, 0.035);
+  const rt = pmrem.fromScene(envScene, 0.03);
   pmrem.dispose();
-  return rt.texture;
-}
-scene.environment = buildIndustrialEnvMap();
+  scene.environment = rt.texture;
+})();
 
-/* Atmospheric Steel-Teal Night Sky Dome (matches Photos 1-3 horizon haze!) */
-(function buildSkyDome() {
-  const geo = new THREE.SphereGeometry(220, 32, 20);
-  const skyCanvas = document.createElement("canvas");
-  skyCanvas.width = 32;
-  skyCanvas.height = 256;
-  const ctx = skyCanvas.getContext("2d");
-  const grad = ctx.createLinearGradient(0, 0, 0, 256);
-  grad.addColorStop(0.0, "#02060b");
-  grad.addColorStop(0.35, "#05101b");
-  grad.addColorStop(0.49, "#0d2638");
-  grad.addColorStop(0.53, "#14374c");
-  grad.addColorStop(0.60, "#071521");
-  grad.addColorStop(1.0, "#03080e");
-  ctx.fillStyle = grad;
+/* Deep Steel-Teal Night Sky Dome locked to camera position (zero far-plane clipping forever!) */
+const skyDome = (function buildSkyDome() {
+  const geo = new THREE.SphereGeometry(540, 40, 24);
+  const sc = document.createElement("canvas");
+  sc.width = 32; sc.height = 256;
+  const ctx = sc.getContext("2d");
+  const g = ctx.createLinearGradient(0, 0, 0, 256);
+  g.addColorStop(0.00, "#010509");
+  g.addColorStop(0.32, "#030d18");
+  g.addColorStop(0.45, "#082032");
+  g.addColorStop(0.50, "#11364d"); // Zhenhai coastal steel-teal nocturnal mist horizon glow!
+  g.addColorStop(0.535, "#071a27"); // Seamless exact match to fog & infinite horizon apron
+  g.addColorStop(1.00, "#071a27");
+  ctx.fillStyle = g;
   ctx.fillRect(0, 0, 32, 256);
-  const tex = new THREE.CanvasTexture(skyCanvas);
+  const tex = new THREE.CanvasTexture(sc);
   tex.colorSpace = THREE.SRGBColorSpace;
-  const mat = new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, fog: false, depthWrite: false });
-  scene.add(new THREE.Mesh(geo, mat));
+  const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, fog: false, depthWrite: false }));
+  scene.add(mesh);
+  return mesh;
 })();
 
 /* ==========================================================
- * 3. Procedural Glow Sprites & Wet Industrial Concrete Ground
+ * 4. Procedural PBR Materials & HDR Emissive Fixtures
  * ========================================================== */
-function createGlowTexture(c0, c1, c2, sharp = true) {
-  const c = document.createElement("canvas");
-  c.width = 128;
-  c.height = 128;
-  const ctx = c.getContext("2d");
-  const g = ctx.createRadialGradient(64, 64, 0.5, 64, 64, 64);
-  if (sharp) {
-    g.addColorStop(0.0, c0);
-    g.addColorStop(0.10, c0);
-    g.addColorStop(0.24, c1);
-    g.addColorStop(0.54, c2);
-    g.addColorStop(1.0, "rgba(0,0,0,0)");
-  } else {
-    g.addColorStop(0.0, c0);
-    g.addColorStop(0.32, c1);
-    g.addColorStop(0.68, c2);
-    g.addColorStop(1.0, "rgba(0,0,0,0)");
-  }
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 128, 128);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
-}
+const claddingTex = createCladdingTextures();
+const blueRoughTex = createBlueSteelRoughness();
+const groundTex = createRefineryGroundTextures();
+const steamTex = createSteamTexture();
 
-const texGlowCyan  = createGlowTexture("rgba(255,255,255,1)", "rgba(176,246,255,0.72)", "rgba(48,188,236,0.09)", true);
-const texGlowAmber = createGlowTexture("rgba(255,252,235,1)", "rgba(255,186,74,0.72)",  "rgba(255,104,22,0.10)", true);
-const texGlowRed   = createGlowTexture("rgba(255,245,246,1)", "rgba(255,58,82,0.82)",   "rgba(255,24,48,0.12)", true);
-const texSteam     = createGlowTexture("rgba(186,222,240,0.22)", "rgba(124,174,202,0.10)", "rgba(44,82,110,0.02)", false);
+const matCladding = new THREE.MeshStandardMaterial({
+  map: claddingTex.map,
+  bumpMap: claddingTex.bumpMap,
+  bumpScale: 0.22,
+  roughnessMap: claddingTex.roughnessMap,
+  roughness: 0.92,
+  metalness: 0.90
+});
 
-const matSpriteCyan  = new THREE.SpriteMaterial({ map: texGlowCyan,  blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0.92 });
-const matSpriteAmber = new THREE.SpriteMaterial({ map: texGlowAmber, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: 0.90 });
-const matSpriteRed   = new THREE.SpriteMaterial({ map: texGlowRed,   blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, opacity: 1.0 });
+const matPipeSilver = new THREE.MeshStandardMaterial({
+  color: 0xc2d6e4,
+  metalness: 0.94,
+  roughness: 0.19
+});
 
-function createGroundTexture() {
-  const c = document.createElement("canvas");
-  c.width = 1024;
-  c.height = 1024;
-  const ctx = c.getContext("2d");
+const matBlueSteel = new THREE.MeshStandardMaterial({
+  color: 0x164c73,
+  roughnessMap: blueRoughTex,
+  roughness: 0.92,
+  metalness: 0.58
+});
 
-  // Dark wet concrete apron base
-  ctx.fillStyle = "#101b24";
-  ctx.fillRect(0, 0, 1024, 1024);
+const matDarkSteel = new THREE.MeshStandardMaterial({
+  color: 0x162330,
+  metalness: 0.78,
+  roughness: 0.40
+});
 
-  // Subtle concrete slab joints
-  ctx.strokeStyle = "rgba(120, 170, 200, 0.08)";
-  ctx.lineWidth = 1;
-  for (let i = 0; i <= 1024; i += 32) {
-    ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 1024); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(1024, i); ctx.stroke();
-  }
+const matYellow = new THREE.MeshStandardMaterial({
+  color: 0xf0ba34,
+  metalness: 0.22,
+  roughness: 0.42
+});
 
-  // Industrial unit concrete pads
-  const pads = [
-    [190, 280, 230, 250], [580, 240, 260, 260],
-    [160, 580, 250, 240], [580, 580, 260, 250]
-  ];
-  pads.forEach(([x, y, w, h]) => {
-    ctx.fillStyle = "rgba(38, 62, 78, 0.34)";
-    ctx.fillRect(x, y, w, h);
-    ctx.strokeStyle = "rgba(242, 184, 52, 0.36)";
-    ctx.lineWidth = 2;
-    ctx.strokeRect(x + 4, y + 4, w - 8, h - 8);
-  });
+const matCopperBand = new THREE.MeshStandardMaterial({
+  color: 0x9b6b4b,
+  metalness: 0.85,
+  roughness: 0.28
+});
 
-  // Central Zhenhai arterial asphalt boulevard down X = 0 (center x = 512)
-  ctx.fillStyle = "#080f16";
-  ctx.fillRect(486, 0, 52, 1024);
-  // Crisp white road edges
-  ctx.fillStyle = "rgba(210, 238, 252, 0.42)";
-  ctx.fillRect(489, 0, 2, 1024);
-  ctx.fillRect(533, 0, 2, 1024);
-  // Dashed center lane line
-  ctx.fillStyle = "rgba(245, 198, 72, 0.55)";
-  for (let y = 0; y < 1024; y += 32) {
-    ctx.fillRect(511, y, 2, 16);
-  }
-  // Cross service road at z = 6
-  ctx.fillStyle = "#080f16";
-  ctx.fillRect(0, 522, 1024, 34);
-  ctx.fillStyle = "rgba(210, 238, 252, 0.25)";
-  ctx.fillRect(0, 524, 1024, 1.5);
-  ctx.fillRect(0, 553, 1024, 1.5);
+const matWhiteTank = new THREE.MeshStandardMaterial({
+  color: 0xd5e3ec,
+  bumpMap: claddingTex.bumpMap,
+  bumpScale: 0.08,
+  metalness: 0.52,
+  roughness: 0.28
+});
 
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = 8;
-  return tex;
-}
+const matRedStripe = new THREE.MeshStandardMaterial({
+  color: 0xbf323b,
+  metalness: 0.24,
+  roughness: 0.46
+});
 
-// Seamless infinite dark-slate industrial horizon apron underneath the detailed concrete plant pad
+// Calibrated Linear HDR Emissive Fixtures (crisp Hasselblad night sparkle, zero cyan washout!)
+const matHdrCyan  = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.45, 2.95, 3.85), toneMapped: false });
+const matHdrWhite = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.35, 2.95, 3.35), toneMapped: false });
+const matHdrAmber = new THREE.MeshBasicMaterial({ color: new THREE.Color(4.40, 2.05, 0.44), toneMapped: false });
+const matHdrRed   = new THREE.MeshBasicMaterial({ color: new THREE.Color(5.40, 0.45, 0.62), toneMapped: false });
+
+/* Seamless Rain-Wet Industrial Ground & Fog-Matched Infinite Horizon Apron */
 const outerApron = new THREE.Mesh(
-  new THREE.CircleGeometry(320, 48),
-  new THREE.MeshStandardMaterial({ color: 0x061019, roughness: 0.72, metalness: 0.14 })
+  new THREE.CircleGeometry(820, 64),
+  new THREE.MeshStandardMaterial({ color: 0x071a27, roughness: 0.78, metalness: 0.14 })
 );
 outerApron.rotation.x = -Math.PI / 2;
 outerApron.position.y = -0.06;
 scene.add(outerApron);
 
 const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(290, 290),
+  new THREE.PlaneGeometry(340, 340),
   new THREE.MeshStandardMaterial({
-    map: createGroundTexture(),
-    roughness: 0.42,
-    metalness: 0.26
+    map: groundTex.map,
+    roughnessMap: groundTex.roughnessMap,
+    roughness: 0.92,
+    metalness: 0.34
   })
 );
 ground.rotation.x = -Math.PI / 2;
 scene.add(ground);
 
 /* ==========================================================
- * 4. Lighting Rig (Zhenhai Cold Halogen × Warm Sodium Amber)
+ * 5. Studio Lighting Rig + Per-Zone Knowledge Twin PointLights
  * ========================================================== */
-scene.add(new THREE.HemisphereLight(0x5292b8, 0x0a1622, 0.95));
+scene.add(new THREE.HemisphereLight(0x4c8cb4, 0x08131d, 0.85));
 
-const keyLight = new THREE.DirectionalLight(0xc8ecff, 1.45);
-keyLight.position.set(42, 74, 36);
+const keyLight = new THREE.DirectionalLight(0xc2ebff, 1.35);
+keyLight.position.set(55, 92, 48);
 scene.add(keyLight);
 
-const rimLight = new THREE.DirectionalLight(0x3a82b8, 0.85);
-rimLight.position.set(-55, 42, -45);
+const rimLight = new THREE.DirectionalLight(0x2f76aa, 0.78);
+rimLight.position.set(-70, 54, -65);
 scene.add(rimLight);
 
-// Strategic local industrial floodlights
-const ptTower = new THREE.PointLight(0x9ceeff, 110, 68, 1.45);
-ptTower.position.set(-14, 24, -4);
-scene.add(ptTower);
+// 6 Dynamic Zone Lights — intensity scales live with your real learning mastery %!
+const zoneLights = {};
+const zoneLightSpecs = {
+  juc:    { color: 0x8ce8ff, pos: [-26, 30, -20], base: 125, dist: 82 },
+  innodb: { color: 0xffa654, pos: [-28, 22,  24], base: 118, dist: 76 },
+  redis:  { color: 0xff9a30, pos: [ 30, 20, -20], base: 155, dist: 84 },
+  agent:  { color: 0x76ebd0, pos: [ 39, 30,  31], base: 102, dist: 82 },
+  infra:  { color: 0x80c8ff, pos: [-28, 20,  62], base: 110, dist: 76 },
+  system: { color: 0xb2b8ff, pos: [ 30, 20,  62], base: 115, dist: 78 }
+};
+for (const [id, spec] of Object.entries(zoneLightSpecs)) {
+  const pl = new THREE.PointLight(spec.color, spec.base, spec.dist, 1.45);
+  pl.position.set(...spec.pos);
+  scene.add(pl);
+  zoneLights[id] = { light: pl, baseColor: new THREE.Color(spec.color), base: spec.base, alarmUntil: 0, surgeUntil: 0 };
+}
 
-const ptFurnace = new THREE.PointLight(0xff9f38, 130, 64, 1.45);
-ptFurnace.position.set(20, 14, -10);
-scene.add(ptFurnace);
-
-const ptBridge = new THREE.PointLight(0xb8f4ff, 90, 62, 1.5);
-ptBridge.position.set(0, 15, 6);
-scene.add(ptBridge);
-
-const ptInno = new THREE.PointLight(0xffa452, 85, 58, 1.5);
-ptInno.position.set(-22, 16, 20);
-scene.add(ptInno);
-
-const ptSilos = new THREE.PointLight(0x7cc8ff, 90, 60, 1.5);
-ptSilos.position.set(22, 15, 20);
-scene.add(ptSilos);
+// Boulevard spine illumination
+const ptBlvdN = new THREE.PointLight(0xb2f0ff, 110, 74, 1.5);
+ptBlvdN.position.set(0, 16, -12);
+scene.add(ptBlvdN);
+const ptBlvdS = new THREE.PointLight(0xa4e8ff, 105, 74, 1.5);
+ptBlvdS.position.set(0, 16, 44);
+scene.add(ptBlvdS);
 
 /* ==========================================================
- * 5. Instanced Heavy-Industrial Geometry Batcher (60fps!)
+ * 6. High-Throughput Instanced Geometry Batcher (60fps!)
  * ========================================================== */
-const matStainless  = new THREE.MeshStandardMaterial({ color: 0xb2c8d8, metalness: 0.88, roughness: 0.24 });
-const matBlueSteel  = new THREE.MeshStandardMaterial({ color: 0x1b527a, metalness: 0.62, roughness: 0.36 });
-const matDarkSteel  = new THREE.MeshStandardMaterial({ color: 0x1c2b38, metalness: 0.72, roughness: 0.44 });
-const matYellow     = new THREE.MeshStandardMaterial({ color: 0xebb534, metalness: 0.26, roughness: 0.42 });
-const matCopperWarm = new THREE.MeshStandardMaterial({ color: 0x9c7258, metalness: 0.80, roughness: 0.30 });
-const matWhiteTank  = new THREE.MeshStandardMaterial({ color: 0xd0dfe8, metalness: 0.56, roughness: 0.28 });
-const matHalogen    = new THREE.MeshBasicMaterial({ color: 0xe6fbff });
-const matAmberBar   = new THREE.MeshBasicMaterial({ color: 0xffb347 });
-
 class Batcher {
   constructor(geo, mat) {
     this.geo = geo;
@@ -400,7 +317,6 @@ class Batcher {
     if (!total) return null;
     const mesh = new THREE.InstancedMesh(this.geo, this.mat, total);
     const dummy = new THREE.Object3D();
-    // YXZ order ensures Ry(angle) rotates an Rx(PI/2)-tilted cylinder accurately in the XZ plane!
     dummy.rotation.order = "YXZ";
     let idx = 0;
     for (let i = 0; i < this.items.length; i++) {
@@ -420,135 +336,139 @@ class Batcher {
   }
 }
 
-const _vecA = new THREE.Vector3();
-const _vecB = new THREE.Vector3();
-const _vecMid = new THREE.Vector3();
-const _vecDir = new THREE.Vector3();
-const _upAxis = new THREE.Vector3(0, 1, 0);
-const _quat = new THREE.Quaternion();
-const _scale = new THREE.Vector3();
+const _vA = new THREE.Vector3();
+const _vB = new THREE.Vector3();
+const _vM = new THREE.Vector3();
+const _vD = new THREE.Vector3();
+const _up = new THREE.Vector3(0, 1, 0);
+const _qt = new THREE.Quaternion();
+const _sc = new THREE.Vector3();
 
 function addStrut(batch, x1, y1, z1, x2, y2, z2, thick = 0.14) {
-  _vecA.set(x1, y1, z1);
-  _vecB.set(x2, y2, z2);
-  const len = _vecA.distanceTo(_vecB);
-  if (len < 0.01) return;
-  _vecMid.addVectors(_vecA, _vecB).multiplyScalar(0.5);
-  _vecDir.subVectors(_vecB, _vecA).divideScalar(len);
-  _quat.setFromUnitVectors(_upAxis, _vecDir);
-  _scale.set(thick, len, thick);
-  const mat4 = new THREE.Matrix4().compose(_vecMid, _quat, _scale);
-  batch.addMatrix(mat4);
+  _vA.set(x1, y1, z1);
+  _vB.set(x2, y2, z2);
+  const len = _vA.distanceTo(_vB);
+  if (len < 0.02) return;
+  _vM.addVectors(_vA, _vB).multiplyScalar(0.5);
+  _vD.subVectors(_vB, _vA).divideScalar(len);
+  _qt.setFromUnitVectors(_up, _vD);
+  _sc.set(thick, len, thick);
+  batch.addMatrix(new THREE.Matrix4().compose(_vM, _qt, _sc));
 }
 
 const unitBox = new THREE.BoxGeometry(1, 1, 1);
-const unitCyl = new THREE.CylinderGeometry(1, 1, 1, 16);
+const unitCyl = new THREE.CylinderGeometry(1, 1, 1, 20);
+const unitCylHi = new THREE.CylinderGeometry(1, 1, 1, 28);
+const unitSph = new THREE.SphereGeometry(1, 12, 10);
 
 const B = {
-  blue:   new Batcher(unitBox, matBlueSteel),
-  dark:   new Batcher(unitBox, matDarkSteel),
-  yellow: new Batcher(unitBox, matYellow),
-  steel:  new Batcher(unitBox, matStainless),
-  halo:   new Batcher(unitBox, matHalogen),
-  amber:  new Batcher(unitBox, matAmberBar),
-  cSteel: new Batcher(unitCyl, matStainless),
-  cBlue:  new Batcher(unitCyl, matBlueSteel),
-  cDark:  new Batcher(unitCyl, matDarkSteel),
-  cWarm:  new Batcher(unitCyl, matCopperWarm)
+  blue:     new Batcher(unitBox, matBlueSteel),
+  dark:     new Batcher(unitBox, matDarkSteel),
+  yellow:   new Batcher(unitBox, matYellow),
+  cladBox:  new Batcher(unitBox, matCladding),
+  cClad:    new Batcher(unitCylHi, matCladding),
+  cPipe:    new Batcher(unitCyl, matPipeSilver),
+  cBlue:    new Batcher(unitCyl, matBlueSteel),
+  cDark:    new Batcher(unitCyl, matDarkSteel),
+  cWarm:    new Batcher(unitCyl, matCopperBand),
+  cWhite:   new Batcher(unitCylHi, matWhiteTank),
+  cRed:     new Batcher(unitCyl, matRedStripe),
+  // True physical HDR Emissive Fixtures (no fake sprite circles!)
+  hdrCyan:  new Batcher(unitBox, matHdrCyan),
+  hdrWhite: new Batcher(unitBox, matHdrWhite),
+  hdrAmber: new Batcher(unitBox, matHdrAmber),
+  hdrPinC:  new Batcher(unitSph, matHdrCyan),
+  hdrPinA:  new Batcher(unitSph, matHdrAmber)
 };
 
-const glowGroup = new THREE.Group();
-scene.add(glowGroup);
-const beacons = []; // Pulsing red aviation warning beacons
+const beacons = [];
+const flares = [];
+const steamAnchors = [];
+const fanRotors = [];
 
-function addHalo(x, y, z, size = 3.2, kind = "cyan") {
-  const mat = kind === "amber" ? matSpriteAmber : kind === "red" ? matSpriteRed : matSpriteCyan;
-  const s = new THREE.Sprite(mat);
-  s.position.set(x, y, z);
-  s.scale.set(size, size, 1);
-  glowGroup.add(s);
-  return s;
-}
-
-function addRedBeacon(x, y, z, phase = 0) {
-  const bulb = new THREE.Mesh(
-    new THREE.SphereGeometry(0.28, 10, 10),
-    new THREE.MeshBasicMaterial({ color: 0xff3b4e })
-  );
+function addBeacon(x, y, z, phase = 0, radius = 0.28) {
+  const mat = matHdrRed.clone();
+  const bulb = new THREE.Mesh(new THREE.SphereGeometry(radius, 12, 10), mat);
   bulb.position.set(x, y, z);
   scene.add(bulb);
-  const sprite = new THREE.Sprite(matSpriteRed.clone());
-  sprite.position.set(x, y, z);
-  sprite.scale.set(5.2, 5.2, 1);
-  glowGroup.add(sprite);
-  beacons.push({ sprite, bulb, phase });
+  beacons.push({ bulb, mat, phase });
 }
 
-/* Helper: Build an authentic Zhenhai open steel girder scaffolding bay with X-bracing & yellow catwalks */
-function addTrussRack(x, z, w, d, levels, levelH = 4.2, withAmber = false, openCenter = true) {
-  const colsX = Math.max(2, Math.round(w / 5.2) + 1);
-  const colsZ = Math.max(2, Math.round(d / 5.2) + 1);
+function addFlareFlame(x, y, z, phase = 0) {
+  const mat = new THREE.MeshBasicMaterial({ color: new THREE.Color(7.0, 3.2, 0.55), toneMapped: false });
+  const cone = new THREE.Mesh(new THREE.ConeGeometry(0.95, 3.6, 10), mat);
+  cone.position.set(x, y + 1.8, z);
+  scene.add(cone);
+  const core = new THREE.Mesh(
+    new THREE.SphereGeometry(0.65, 10, 10),
+    new THREE.MeshBasicMaterial({ color: new THREE.Color(8.5, 5.8, 1.8), toneMapped: false })
+  );
+  core.position.set(x, y + 0.6, z);
+  scene.add(core);
+  flares.push({ cone, core, phase });
+  steamAnchors.push(new THREE.Vector3(x, y + 3.2, z));
+}
+
+/* ==========================================================
+ * 7. Architectural Mega-Plant Helpers (Authentic Zhenhai Detail!)
+ * ========================================================== */
+
+/** Open Prussian-Blue Structural Steel Bay with X-Bracing, Yellow Double Handrails & HDR Halogen Work-Bars */
+function addSteelStructure(x, z, w, d, levels, levelH = 4.2, withAmber = false) {
+  const colsX = Math.max(2, Math.round(w / 5.4) + 1);
+  const colsZ = Math.max(2, Math.round(d / 5.4) + 1);
   const totalH = levels * levelH;
   const x0 = x - w / 2;
   const z0 = z - d / 2;
 
-  // Vertical Prussian-blue steel H-columns
   for (let ix = 0; ix < colsX; ix++) {
     const cx = x0 + (ix / (colsX - 1)) * w;
     for (let iz = 0; iz < colsZ; iz++) {
       const cz = z0 + (iz / (colsZ - 1)) * d;
-      B.blue.add(cx, totalH / 2, cz, 0.34, totalH, 0.34);
+      B.blue.add(cx, totalH / 2, cz, 0.36, totalH, 0.36);
     }
   }
 
-  // Diagonal Prussian-blue X-bracing struts along perimeter bays (iconic Photo 2 & 4 steel lattice!)
+  // Perimeter diagonal X-bracing struts
   for (let lv = 0; lv < levels; lv++) {
-    const yLo = lv * levelH + 0.2;
-    const yHi = (lv + 1) * levelH - 0.2;
+    const yLo = lv * levelH + 0.18;
+    const yHi = (lv + 1) * levelH - 0.18;
     for (let ix = 0; ix < colsX - 1; ix++) {
       if ((ix + lv) % 2 !== 0) continue;
       const ax = x0 + (ix / (colsX - 1)) * w;
       const bx = x0 + ((ix + 1) / (colsX - 1)) * w;
-      addStrut(B.blue, ax, yLo, z0, bx, yHi, z0, 0.14);
-      addStrut(B.blue, bx, yLo, z0, ax, yHi, z0, 0.14);
-      addStrut(B.blue, ax, yLo, z0 + d, bx, yHi, z0 + d, 0.14);
-      addStrut(B.blue, bx, yLo, z0 + d, ax, yHi, z0 + d, 0.14);
+      addStrut(B.blue, ax, yLo, z0, bx, yHi, z0, 0.13);
+      addStrut(B.blue, bx, yLo, z0, ax, yHi, z0, 0.13);
+      addStrut(B.blue, ax, yLo, z0 + d, bx, yHi, z0 + d, 0.13);
+      addStrut(B.blue, bx, yLo, z0 + d, ax, yHi, z0 + d, 0.13);
     }
     for (let iz = 0; iz < colsZ - 1; iz++) {
       if ((iz + lv) % 2 !== 0) continue;
       const az = z0 + (iz / (colsZ - 1)) * d;
       const bz = z0 + ((iz + 1) / (colsZ - 1)) * d;
-      addStrut(B.blue, x0, yLo, az, x0, yHi, bz, 0.14);
-      addStrut(B.blue, x0, yLo, bz, x0, yHi, az, 0.14);
-      addStrut(B.blue, x0 + w, yLo, az, x0 + w, yHi, bz, 0.14);
-      addStrut(B.blue, x0 + w, yLo, bz, x0 + w, yHi, az, 0.14);
+      addStrut(B.blue, x0, yLo, az, x0, yHi, bz, 0.13);
+      addStrut(B.blue, x0, yLo, bz, x0, yHi, az, 0.13);
+      addStrut(B.blue, x0 + w, yLo, az, x0 + w, yHi, bz, 0.13);
+      addStrut(B.blue, x0 + w, yLo, bz, x0 + w, yHi, az, 0.13);
     }
   }
 
-  // Horizontal girder decks + open perimeter catwalks + safety-yellow railings + halogen lights
+  // Horizontal girders + open perimeter catwalks + safety-yellow railings + crisp HDR work-bars
   for (let lv = 1; lv <= levels; lv++) {
     const y = lv * levelH;
-    // Longitudinal blue steel girders
     for (let iz = 0; iz < colsZ; iz++) {
-      const cz = z0 + (iz / (colsZ - 1)) * d;
-      B.blue.add(x, y, cz, w + 0.3, 0.30, 0.26);
+      B.blue.add(x, y, z0 + (iz / (colsZ - 1)) * d, w + 0.3, 0.30, 0.26);
     }
     for (let ix = 0; ix < colsX; ix++) {
-      const cx = x0 + (ix / (colsX - 1)) * w;
-      B.blue.add(cx, y, z, 0.26, 0.30, d + 0.3);
+      B.blue.add(x0 + (ix / (colsX - 1)) * w, y, z, 0.26, 0.30, d + 0.3);
     }
-    // Open steel perimeter walkway strips (keeps silos, pipes & furnaces visibly glowing through!)
-    if (openCenter) {
-      const walk = 1.05;
-      B.dark.add(x, y + 0.15, z0 + walk / 2, w - 0.1, 0.10, walk);
-      B.dark.add(x, y + 0.15, z0 + d - walk / 2, w - 0.1, 0.10, walk);
-      B.dark.add(x0 + walk / 2, y + 0.15, z, walk, 0.10, d - walk * 2);
-      B.dark.add(x0 + w - walk / 2, y + 0.15, z, walk, 0.10, d - walk * 2);
-    } else {
-      B.dark.add(x, y + 0.15, z, w - 0.2, 0.10, d - 0.2);
-    }
+    const walk = 1.05;
+    B.dark.add(x, y + 0.14, z0 + walk / 2, w - 0.1, 0.10, walk);
+    B.dark.add(x, y + 0.14, z0 + d - walk / 2, w - 0.1, 0.10, walk);
+    B.dark.add(x0 + walk / 2, y + 0.14, z, walk, 0.10, d - walk * 2);
+    B.dark.add(x0 + w - walk / 2, y + 0.14, z, walk, 0.10, d - walk * 2);
 
-    // Industrial safety-yellow double handrails + posts along perimeter
+    // Double yellow safety rails + vertical stanchions
     B.yellow.add(x, y + 0.96, z0, w, 0.08, 0.08);
     B.yellow.add(x, y + 0.52, z0, w, 0.05, 0.05);
     B.yellow.add(x, y + 0.96, z0 + d, w, 0.08, 0.08);
@@ -561,229 +481,167 @@ function addTrussRack(x, z, w, d, levels, levelH = 4.2, withAmber = false, openC
       B.yellow.add(cx, y + 0.52, z0 + d, 0.07, 0.92, 0.07);
     }
 
-    // Crisp halogen / sodium work-light bars under decks
-    for (let ix = 0; ix < colsX; ix += 1) {
+    // Crisp physical HDR halogen/amber tube worklights under girders!
+    for (let ix = 0; ix < colsX; ix++) {
       const cx = x0 + (ix / (colsX - 1)) * w;
       if ((ix + lv) % 2 === 0) {
         if (withAmber && lv <= 2) {
-          B.amber.add(cx, y - 0.20, z0 + d + 0.18, 0.72, 0.11, 0.11);
-          addHalo(cx, y - 0.20, z0 + d + 0.25, 2.8, "amber");
+          B.hdrAmber.add(cx, y - 0.22, z0 + d + 0.18, 0.95, 0.13, 0.14);
         } else {
-          B.halo.add(cx, y - 0.20, z0 + d + 0.18, 0.80, 0.11, 0.11);
-          addHalo(cx, y - 0.20, z0 + d + 0.25, 2.7, "cyan");
+          B.hdrWhite.add(cx, y - 0.22, z0 + d + 0.18, 0.95, 0.12, 0.14);
         }
+      } else {
+        B.hdrCyan.add(cx, y - 0.22, z0 - 0.18, 0.88, 0.12, 0.14);
       }
-      if ((ix + lv) % 2 === 1) {
-        B.halo.add(cx, y - 0.20, z0 - 0.18, 0.80, 0.11, 0.11);
-        addHalo(cx, y - 0.20, z0 - 0.25, 2.4, "cyan");
-      }
+    }
+    for (let iz = 0; iz < colsZ; iz += 2) {
+      const cz = z0 + (iz / (colsZ - 1)) * d;
+      B.hdrCyan.add(x0 - 0.18, y - 0.22, cz, 0.13, 0.12, 0.85);
+      B.hdrCyan.add(x0 + w + 0.18, y - 0.22, cz, 0.13, 0.12, 0.85);
     }
   }
 }
 
-/* Helper: Build an authentic stepped stainless-steel Distillation Column (Photo 2 & 3!) */
-function addDistillationColumn(x, z, radius, height, tiers = 7, hasBeacon = true, hasGooseneck = true) {
-  // Heavy concrete & dark steel skirt base
-  B.cDark.add(x, 2.0, z, radius * 1.18, 4.0, radius * 1.18);
-  // Lower main vessel section
-  const lowerH = height * 0.56;
-  B.cSteel.add(x, 4 + lowerH / 2, z, radius, lowerH, radius);
-  // Upper slightly tapered column section
-  const upperH = height * 0.44 - 4;
-  const rTop = radius * 0.82;
-  B.cSteel.add(x, 4 + lowerH + upperH / 2, z, rTop, upperH, rTop);
+/** Hero Riveted Stainless Distillation Column with Spiral External Staircase, Knee-Braces & Gooseneck */
+function addHeroColumn(x, z, rBase, height, tiers = 9, opts = {}) {
+  const { hasBeacon = true, hasGooseneck = true, hasSpiralStair = true, angleOffset = 0 } = opts;
+  const skirtH = 4.6;
+  const hLow = (height - skirtH) * 0.54;
+  const hTop = (height - skirtH) * 0.46;
+  const rTop = rBase * 0.80;
+
+  // Heavy flared steel skirt pedestal
+  B.cDark.add(x, skirtH / 2, z, rBase * 1.18, skirtH, rBase * 1.18);
+  // Riveted brushed stainless lower & upper pressure column
+  B.cClad.add(x, skirtH + hLow / 2, z, rBase, hLow, rBase);
+  B.cClad.add(x, skirtH + hLow + hTop / 2, z, rTop, hTop, rTop);
+
+  // Tapered reducer frustum between lower and upper sections
+  const frustum = new THREE.Mesh(
+    new THREE.CylinderGeometry(rTop, rBase, 1.8, 28),
+    matCladding
+  );
+  frustum.position.set(x, skirtH + hLow, z);
+  scene.add(frustum);
 
   // Hemispherical top pressure dome
   const dome = new THREE.Mesh(
-    new THREE.SphereGeometry(rTop, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2),
-    matStainless
+    new THREE.SphereGeometry(rTop, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2),
+    matCladding
   );
   dome.position.set(x, height, z);
   scene.add(dome);
 
-  // Horizontal flange stiffener rings + circular inspection catwalks + deck floodlights
+  // Circular inspection decks + structural diagonal knee-braces + yellow circular rails + HDR halogen lamps
   for (let i = 1; i <= tiers; i++) {
-    const py = 5 + ((height - 7) * i) / tiers;
-    const r = py < 4 + lowerH ? radius : rTop;
-    B.cDark.add(x, py, z, r * 1.08, 0.24, r * 1.08);
-    // Circular grated maintenance platform
-    B.cDark.add(x, py - 0.2, z, r + 1.45, 0.12, r + 1.45);
-    // Safety-yellow circular handrail ring
-    const ring = new THREE.Mesh(
-      new THREE.TorusGeometry(r + 1.38, 0.055, 6, 28),
-      matYellow
-    );
+    const py = skirtH + 1.5 + ((height - skirtH - 3.5) * i) / tiers;
+    const r = py < skirtH + hLow ? rBase : rTop;
+    B.cDark.add(x, py, z, r * 1.07, 0.24, r * 1.07);
+    B.cDark.add(x, py - 0.18, z, r + 1.55, 0.11, r + 1.55);
+
+    // Cantilever knee braces under deck
+    for (let k = 0; k < 6; k++) {
+      const a = (k / 6) * Math.PI * 2 + angleOffset;
+      addStrut(
+        B.blue,
+        x + Math.cos(a) * r, py - 1.35, z + Math.sin(a) * r,
+        x + Math.cos(a) * (r + 1.45), py - 0.22, z + Math.sin(a) * (r + 1.45),
+        0.10
+      );
+    }
+
+    // Yellow circular handrail ring
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(r + 1.48, 0.055, 6, 32), matYellow);
     ring.rotation.x = Math.PI / 2;
-    ring.position.set(x, py + 0.72, z);
+    ring.position.set(x, py + 0.78, z);
     scene.add(ring);
 
-    // 3 cold-halogen deck floodlights around each ring!
-    for (let a = 0; a < 3; a++) {
-      const ang = (a / 3) * Math.PI * 2 + i * 0.65;
-      const lx = x + Math.cos(ang) * (r + 1.35);
-      const lz = z + Math.sin(ang) * (r + 1.35);
-      addHalo(lx, py + 0.65, lz, 3.1, i % 3 === 0 ? "amber" : "cyan");
+    // 4 Crisp Physical HDR Halogen Floodlight Bars around every deck!
+    for (let k = 0; k < 4; k++) {
+      const a = (k / 4) * Math.PI * 2 + i * 0.55;
+      const lx = x + Math.cos(a) * (r + 1.45);
+      const lz = z + Math.sin(a) * (r + 1.45);
+      if (i % 3 === 0 && k % 2 === 0) {
+        B.hdrAmber.add(lx, py + 0.62, lz, 0.52, 0.13, 0.14, 0, -a, 0);
+      } else {
+        B.hdrWhite.add(lx, py + 0.62, lz, 0.58, 0.12, 0.14, 0, -a, 0);
+      }
     }
   }
 
-  // External vertical steel access ladder + vertical downcomer pipe
-  B.blue.add(x + radius + 0.75, height / 2, z, 0.45, height - 2, 0.45);
-  B.cSteel.add(x - radius - 0.65, height * 0.48, z, 0.34, height * 0.9, 0.34);
+  // Real Spiral Wrap-Around External Steel Staircase! (Signature heavy-industrial realism!)
+  if (hasSpiralStair) {
+    const steps = Math.floor((height - 5) * 1.35);
+    for (let s = 0; s < steps; s++) {
+      const t = s / steps;
+      const sy = 3.5 + t * (height - 6.0);
+      const a = angleOffset + t * Math.PI * 3.8;
+      const r = (sy < skirtH + hLow ? rBase : rTop) + 0.72;
+      const sx = x + Math.cos(a) * r;
+      const sz = z + Math.sin(a) * r;
+      B.dark.add(sx, sy, sz, 0.95, 0.09, 0.42, 0, -a, 0);
+      if (s % 2 === 0) {
+        const ox = x + Math.cos(a) * (r + 0.44);
+        const oz = z + Math.sin(a) * (r + 0.44);
+        B.yellow.add(ox, sy + 0.48, oz, 0.06, 0.92, 0.06);
+      }
+    }
+  }
 
-  // Dramatic curved gooseneck overhead vapor pipe (Photo 3 iconic silhouette!)
+  // Triple external stainless downcomer / feed risers hugging the shaft
+  for (let p = 0; p < 3; p++) {
+    const a = angleOffset + 2.2 + p * 0.32;
+    const pr = rBase + 0.55;
+    B.cPipe.add(x + Math.cos(a) * pr, height * 0.46, z + Math.sin(a) * pr, 0.24 - p * 0.03, height * 0.88, 0.24 - p * 0.03);
+  }
+
+  // Dramatic curved overhead vapor gooseneck pipe (Photo 3 iconic silhouette!)
   if (hasGooseneck) {
+    const gx = Math.cos(angleOffset + Math.PI);
+    const gz = Math.sin(angleOffset + Math.PI);
     const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(x, height + rTop * 0.7, z),
-      new THREE.Vector3(x, height + rTop + 2.8, z),
-      new THREE.Vector3(x - radius - 1.9, height + rTop + 2.4, z),
-      new THREE.Vector3(x - radius - 2.1, height * 0.72, z),
-      new THREE.Vector3(x - radius - 2.1, 6.0, z)
+      new THREE.Vector3(x, height + rTop * 0.65, z),
+      new THREE.Vector3(x, height + rTop + 3.2, z),
+      new THREE.Vector3(x + gx * (rBase + 2.3), height + rTop + 2.7, z + gz * (rBase + 2.3)),
+      new THREE.Vector3(x + gx * (rBase + 2.5), height * 0.68, z + gz * (rBase + 2.5)),
+      new THREE.Vector3(x + gx * (rBase + 2.5), 5.5, z + gz * (rBase + 2.5))
     ]);
-    const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 24, 0.42, 10, false), matStainless);
-    scene.add(tube);
+    scene.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 26, 0.46, 12, false), matPipeSilver));
   }
 
   if (hasBeacon) {
-    B.cDark.add(x, height + rTop + 1.8, z, 0.08, 3.6, 0.08);
-    addRedBeacon(x, height + rTop + 3.8, z, x * 0.2 + z * 0.1);
+    B.cDark.add(x, height + rTop + 2.2, z, 0.08, 4.4, 0.08);
+    addBeacon(x, height + rTop + 4.5, z, x * 0.14 + z * 0.11, 0.30);
   }
 }
 
-/* ==========================================================
- * 6. Build the 6 Iconic Heavy-Industrial Plant Units
- * ========================================================== */
-
-/* --- UNIT 01: MCP & AI Agent Main Distillation Complex (-16, -6) --- */
-addDistillationColumn(-16, -6, 3.4, 46, 9, true, true);     // Towering 46m Hero Column!
-addDistillationColumn(-24, -10, 2.2, 34, 6, true, true);    // Secondary Scrubbing Column
-addDistillationColumn(-10, -16, 1.8, 28, 5, false, false);  // Auxiliary Stripper
-addTrussRack(-17, -11, 16, 14, 5, 4.4, false);              // Dense Blue Steel Structure Tower!
-// Horizontal heat-exchanger reboiler drums at base of Unit 01
-for (let i = 0; i < 3; i++) {
-  B.cSteel.add(-12 - i * 3.8, 2.4, 2.5, 1.25, 8.0, 1.25, Math.PI / 2, 0, 0);
-  B.cDark.add(-12 - i * 3.8, 2.4, 6.5, 1.32, 0.4, 1.32, Math.PI / 2, 0, 0);
-  addHalo(-12 - i * 3.8, 3.8, 3.5, 2.8, "cyan");
-}
-
-/* --- UNIT 02: Redis Lua Thermal Cracking Furnace Array (+20, -10) (Photo 4!) --- */
-addTrussRack(20, -10, 26, 16, 4, 4.0, true);
-const steamAnchors = [];
-for (let i = 0; i < 5; i++) {
-  const fx = 10.5 + i * 4.8;
-  const fz = -13.5;
-  // Dark heavy furnace firebox at lower tier
-  B.dark.add(fx, 4.2, fz, 3.4, 7.6, 5.2);
-  // Warm glowing sodium-amber thermal furnace inspection glow!
-  B.amber.add(fx, 3.2, fz + 2.66, 2.2, 1.1, 0.14);
-  addHalo(fx, 3.4, fz + 3.0, 5.4, "amber");
-  // Tall gleaming silver-copper exhaust stack rising through blue steel rack
-  B.cSteel.add(fx, 14.5, fz, 1.15, 14.5, 1.15);
-  B.cWarm.add(fx, 22.8, fz, 1.22, 2.6, 1.22);
-  // Warm furnace heat-glow halo at stack mouth (Photo 4 signature!)
-  addHalo(fx, 24.4, fz, 6.2, "amber");
-  steamAnchors.push(new THREE.Vector3(fx, 25.0, fz));
-}
-// Horizontal overhead collection drums & signature silver U-bend expansion loops in front of furnaces (Photo 4!)
-for (let i = 0; i < 4; i++) {
-  B.cSteel.add(20, 6.2 + (i % 2) * 3.6, -4.5 - i * 1.4, 0.88, 22, 0.88, 0, 0, Math.PI / 2);
-}
-for (let i = 0; i < 3; i++) {
-  const ux = 13 + i * 6.8;
-  const loopCurve = new THREE.CatmullRomCurve3([
-    new THREE.Vector3(ux - 2.2, 12.6, -4.4),
-    new THREE.Vector3(ux - 2.2, 15.8, -4.4),
-    new THREE.Vector3(ux,       16.8, -4.4),
-    new THREE.Vector3(ux + 2.2, 15.8, -4.4),
-    new THREE.Vector3(ux + 2.2, 12.6, -4.4)
-  ]);
-  scene.add(new THREE.Mesh(new THREE.TubeGeometry(loopCurve, 20, 0.34, 10, false), matStainless));
-}
-addRedBeacon(10.5, 26.8, -13.5, 1.1);
-addRedBeacon(29.7, 26.8, -13.5, 2.6);
-
-/* --- UNIT 03: MySQL InnoDB Hydrocracking & MVCC Reactor Complex (-22, +20) --- */
-addDistillationColumn(-26, 18, 2.6, 33, 6, true, true);
-addDistillationColumn(-18, 22, 2.2, 27, 5, false, true);
-addTrussRack(-21, 19, 16, 14, 3, 4.0, true);
-// 3-Tier Horizontal B+ Tree Stratified Heat-Exchanger Bays (L1 Root / L2 Branch / L3 Leaf!)
-for (let lv = 0; lv < 3; lv++) {
-  const y = 2.6 + lv * 3.4;
-  for (let k = 0; k < 2; k++) {
-    B.cSteel.add(-14.5, y, 16.5 + k * 5.2, 1.05, 11.0, 1.05, 0, 0, Math.PI / 2);
-    B.cWarm.add(-9.2, y, 16.5 + k * 5.2, 1.12, 0.6, 1.12, 0, 0, Math.PI / 2);
-  }
-  addHalo(-14.5, y + 1.2, 19.0, 3.6, lv === 1 ? "amber" : "cyan");
-}
-
-/* --- UNIT 04: ConcurrentHashMap Parallel Bucket Silos & Hortonspheres (+22, +20) --- */
-// 4x4 Stainless-Steel Bucket Silo Matrix (glows during spike migration!)
-const siloHighlights = [];
-for (let r = 0; r < 4; r++) {
-  for (let c = 0; c < 4; c++) {
-    const sx = 12.5 + c * 3.5;
-    const sz = 13.5 + r * 3.5;
-    B.cSteel.add(sx, 4.8, sz, 1.2, 9.2, 1.2);
-    B.cDark.add(sx, 9.5, sz, 1.26, 0.25, 1.26);
-    const cap = new THREE.Mesh(
-      new THREE.CylinderGeometry(1.18, 1.18, 0.24, 16),
-      new THREE.MeshBasicMaterial({ color: 0x3b86b8 })
-    );
-    cap.position.set(sx, 9.75, sz);
-    scene.add(cap);
-    siloHighlights.push({ mesh: cap, index: r * 4 + c });
-  }
-}
-// Overhead gantry bridge over bucket silo matrix
-addTrussRack(17.8, 18.8, 14.5, 14.5, 2, 5.2, false);
-
-// Twin Iconic White-Titanium Spherical Pressure Tanks (Hortonspheres!)
-function addHortonsphere(x, z, r = 5.4) {
-  const cy = r + 3.4;
-  const sphere = new THREE.Mesh(new THREE.SphereGeometry(r, 28, 22), matWhiteTank);
-  sphere.position.set(x, cy, z);
-  scene.add(sphere);
-  // Equatorial inspection catwalk ring
-  const eq = new THREE.Mesh(new THREE.TorusGeometry(r + 0.55, 0.14, 8, 36), matYellow);
-  eq.rotation.x = Math.PI / 2;
-  eq.position.set(x, cy, z);
-  scene.add(eq);
-  // 8 angled Prussian-blue steel support legs
-  for (let k = 0; k < 8; k++) {
-    const a = (k / 8) * Math.PI * 2;
-    const lx = x + Math.cos(a) * (r * 0.92);
-    const lz = z + Math.sin(a) * (r * 0.92);
-    B.cBlue.add(lx, cy * 0.5, lz, 0.28, cy, 0.28);
-  }
-  addHalo(x, cy + r + 0.8, z, 4.0, "cyan");
-}
-addHortonsphere(31, 16, 4.8);
-addHortonsphere(31, 28, 4.8);
-
-/* --- UNIT 05: Elevated Multi-Tier Steel Pipe-Rack Bridges (Photo 1, 2 & 4!) --- */
-function addPipeBridge(x1, z1, x2, z2, levels = 2, baseH = 7.2) {
+/** Elevated Multi-Tier Steel Pipe-Rack Corridor carrying 8 parallel gleaming silver conduits per tier */
+function addPipeCorridor(x1, z1, x2, z2, levels = 2, baseH = 7.4, width = 5.4, pipesPerTier = 8) {
   const dx = x2 - x1;
   const dz = z2 - z1;
   const len = Math.hypot(dx, dz);
   const angle = Math.atan2(dx, dz);
   const cx = (x1 + x2) / 2;
   const cz = (z1 + z2) / 2;
-  const bays = Math.max(2, Math.round(len / 7.5));
+  const bays = Math.max(2, Math.round(len / 8.0));
   const nx = Math.cos(angle);
   const nz = -Math.sin(angle);
-  const width = 4.6;
+  const isEW = Math.abs(dx) > Math.abs(dz);
 
-  // Portal columns every 7.5m + diagonal side truss bracing!
   for (let i = 0; i <= bays; i++) {
     const t = i / bays;
     const px = x1 + dx * t;
     const pz = z1 + dz * t;
     const topH = baseH + (levels - 1) * 2.6 + 1.2;
-    // Skip columns inside the central boulevard (|x| < 5.5) on east-west bridges so road stays 100% clear!
-    const inRoad = Math.abs(dx) > Math.abs(dz) && Math.abs(px) < 5.8;
-    if (!inRoad) {
-      B.blue.add(px - nx * (width / 2), topH / 2, pz - nz * (width / 2), 0.36, topH, 0.36, 0, angle, 0);
-      B.blue.add(px + nx * (width / 2), topH / 2, pz + nz * (width / 2), 0.36, topH, 0.36, 0, angle, 0);
+
+    // Keep central boulevard (|x| < 7.2) & cross roads free of pillars!
+    const inMainRoad = isEW && Math.abs(px) < 7.6;
+    const inCrossRoad = !isEW && (Math.abs(pz) < 4.8 || Math.abs(pz + 46) < 4.8 || Math.abs(pz - 42) < 4.8 || Math.abs(pz - 84) < 4.8);
+    if (!inMainRoad && !inCrossRoad) {
+      B.blue.add(px - nx * (width / 2), topH / 2, pz - nz * (width / 2), 0.38, topH, 0.38, 0, angle, 0);
+      B.blue.add(px + nx * (width / 2), topH / 2, pz + nz * (width / 2), 0.38, topH, 0.38, 0, angle, 0);
     }
+
     for (let lv = 0; lv < levels; lv++) {
       const y = baseH + lv * 2.6;
       B.blue.add(px, y, pz, width + 0.5, 0.32, 0.32, 0, angle, 0);
@@ -792,141 +650,486 @@ function addPipeBridge(x1, z1, x2, z2, levels = 2, baseH = 7.2) {
       const t2 = (i + 1) / bays;
       const px2 = x1 + dx * t2;
       const pz2 = z1 + dz * t2;
-      const y1 = baseH;
-      const y2 = baseH + 2.6;
-      addStrut(B.blue, px - nx * (width / 2), y1, pz - nz * (width / 2), px2 - nx * (width / 2), y2, pz2 - nz * (width / 2), 0.12);
-      addStrut(B.blue, px + nx * (width / 2), y1, pz + nz * (width / 2), px2 + nx * (width / 2), y2, pz2 + nz * (width / 2), 0.12);
+      addStrut(B.blue, px - nx * (width / 2), baseH, pz - nz * (width / 2), px2 - nx * (width / 2), baseH + 2.6, pz2 - nz * (width / 2), 0.12);
+      addStrut(B.blue, px + nx * (width / 2), baseH, pz + nz * (width / 2), px2 + nx * (width / 2), baseH + 2.6, pz2 + nz * (width / 2), 0.12);
     }
     if (i % 2 === 1) {
-      addHalo(px, baseH - 0.35, pz, 3.0, "cyan");
-      B.halo.add(px, baseH - 0.22, pz, 1.4, 0.11, 0.13, 0, angle, 0);
+      B.hdrWhite.add(px, baseH - 0.24, pz, 1.6, 0.12, 0.16, 0, angle, 0);
     }
   }
 
-  // Longitudinal side trusses + safety yellow rails + 6 gleaming parallel silver conduits per tier!
   for (let lv = 0; lv < levels; lv++) {
     const y = baseH + lv * 2.6;
     B.blue.add(cx - nx * (width / 2), y, cz - nz * (width / 2), 0.24, 0.30, len, 0, angle, 0);
     B.blue.add(cx + nx * (width / 2), y, cz + nz * (width / 2), 0.24, 0.30, len, 0, angle, 0);
-    B.yellow.add(cx - nx * (width / 2), y + 0.9, cz - nz * (width / 2), 0.08, 0.08, len, 0, angle, 0);
-    B.yellow.add(cx + nx * (width / 2), y + 0.9, cz + nz * (width / 2), 0.08, 0.08, len, 0, angle, 0);
+    B.yellow.add(cx - nx * (width / 2), y + 0.92, cz - nz * (width / 2), 0.08, 0.08, len, 0, angle, 0);
+    B.yellow.add(cx + nx * (width / 2), y + 0.92, cz + nz * (width / 2), 0.08, 0.08, len, 0, angle, 0);
 
-    for (let p = 0; p < 6; p++) {
-      const off = -width * 0.38 + (p / 5) * (width * 0.76);
-      const rPipe = p % 2 === 0 ? 0.28 : 0.20;
-      B.cSteel.add(cx + nx * off, y + 0.45, cz + nz * off, rPipe, len, rPipe, Math.PI / 2, angle, 0);
+    for (let p = 0; p < pipesPerTier; p++) {
+      const off = -width * 0.40 + (p / Math.max(1, pipesPerTier - 1)) * (width * 0.80);
+      const rPipe = p % 3 === 0 ? 0.30 : p % 2 === 0 ? 0.22 : 0.17;
+      B.cPipe.add(cx + nx * off, y + 0.44, cz + nz * off, rPipe, len, rPipe, Math.PI / 2, angle, 0);
     }
   }
 }
 
-// Iconic bridges arching across the central boulevard (x = 0) & running north-south!
-addPipeBridge(-32, -18, 34, -18, 2, 7.6);
-addPipeBridge(-34, 6, 36, 6, 3, 7.2);
-addPipeBridge(-32, 28, 34, 28, 2, 7.4);
-addPipeBridge(-9, -32, -9, 38, 2, 9.8);
-addPipeBridge(9, -32, 9, 38, 2, 9.8);
+/** Iconic Photo-4 Thermal Cracking Furnace Bay with Glowing Amber Burner Grates & Stack */
+function addCrackingFurnace(fx, fz) {
+  // Lower radiant firebox
+  B.dark.add(fx, 4.6, fz, 4.2, 8.8, 6.2);
+  // Slatted incandescent HDR amber burner inspection grates (front + back)
+  for (let s = 0; s < 3; s++) {
+    B.hdrAmber.add(fx, 2.2 + s * 1.15, fz + 3.16, 2.6, 0.28, 0.10);
+    B.hdrAmber.add(fx, 2.2 + s * 1.15, fz - 3.16, 2.2, 0.24, 0.10);
+  }
+  // Upper convection hood
+  const hood = new THREE.Mesh(new THREE.CylinderGeometry(1.45, 2.2, 3.2, 16), matDarkSteel);
+  hood.position.set(fx, 10.6, fz);
+  scene.add(hood);
+  // Tall stainless exhaust stack + bronze-copper thermal band + glowing stack heat crown
+  B.cClad.add(fx, 19.2, fz, 1.25, 14.5, 1.25);
+  B.cWarm.add(fx, 27.6, fz, 1.32, 2.6, 1.32);
+  // Subtle incandescent stack mouth ring
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.16, 8, 22), matHdrAmber);
+  rim.rotation.x = Math.PI / 2;
+  rim.position.set(fx, 28.9, fz);
+  scene.add(rim);
+  steamAnchors.push(new THREE.Vector3(fx, 29.5, fz));
+}
 
-// Central Boulevard Halogen Streetlamps (Photo 1 arterial avenue glow!)
-for (let z = -52; z <= 56; z += 12) {
-  for (const side of [-5.8, 5.8]) {
-    B.cDark.add(side, 2.8, z, 0.12, 5.6, 0.12);
-    addHalo(side, 5.7, z, 3.2, "cyan");
+/** White-Titanium Spherical Pressure Vessel (Hortonsphere) with Cross-Braced Legs & Catwalk */
+function addHortonsphere(x, z, r = 5.4) {
+  const cy = r + 3.8;
+  const sph = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 24), matWhiteTank);
+  sph.position.set(x, cy, z);
+  scene.add(sph);
+
+  // Equatorial yellow walkway + dark steel skirt band
+  const eqWalk = new THREE.Mesh(new THREE.TorusGeometry(r + 0.55, 0.18, 8, 36), matDarkSteel);
+  eqWalk.rotation.x = Math.PI / 2; eqWalk.position.set(x, cy - 0.15, z);
+  scene.add(eqWalk);
+  const eqRail = new THREE.Mesh(new THREE.TorusGeometry(r + 0.72, 0.06, 6, 36), matYellow);
+  eqRail.rotation.x = Math.PI / 2; eqRail.position.set(x, cy + 0.72, z);
+  scene.add(eqRail);
+
+  // 8 Blue steel support legs + diagonal X-bracing between legs!
+  const legPts = [];
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2;
+    const lx = x + Math.cos(a) * (r * 0.94);
+    const lz = z + Math.sin(a) * (r * 0.94);
+    B.cBlue.add(lx, cy * 0.5, lz, 0.30, cy, 0.30);
+    legPts.push([lx, lz]);
+  }
+  for (let k = 0; k < 8; k++) {
+    const [ax, az] = legPts[k];
+    const [bx, bz] = legPts[(k + 1) % 8];
+    addStrut(B.blue, ax, 0.5, az, bx, cy * 0.68, bz, 0.10);
+    addStrut(B.blue, bx, 0.5, bz, ax, cy * 0.68, az, 0.10);
+  }
+  // Top pressure relief valve & crisp HDR lamp + underside industrial containment basin lights
+  B.cDark.add(x, cy + r + 0.9, z, 0.38, 1.8, 0.38);
+  B.hdrWhite.add(x, cy + r + 1.85, z, 0.55, 0.14, 0.55);
+  B.cPipe.add(x, cy * 0.45, z, 0.32, cy * 0.9, 0.32); // Central vertical bottom outlet standpipe
+  B.hdrCyan.add(x, 0.35, z + r * 0.52, 0.85, 0.10, 0.16);
+  B.hdrAmber.add(x, 0.35, z - r * 0.52, 0.85, 0.10, 0.16);
+}
+
+/** Cylindrical Cone-Roof Storage Tank with Wind-Girder Rings, Spiral Stairs, Inlet Valve & Crown Rail */
+function addStorageTank(x, z, r = 5.4, h = 11.5) {
+  B.cWhite.add(x, h / 2, z, r, h, r);
+  B.cDark.add(x, 0.35, z, r * 1.05, 0.7, r * 1.05);
+  // 3 Structural horizontal wind-girder stiffening collars around tank shell!
+  for (const ry of [h * 0.32, h * 0.66, h + 0.12]) {
+    B.cDark.add(x, ry, z, r * 1.028, 0.22, r * 1.028);
+  }
+
+  // Subtle low-pitched conical petrochemical roof plate + top pressure vent dome!
+  const roof = new THREE.Mesh(new THREE.ConeGeometry(r * 1.01, 1.45, 32), matCladding);
+  roof.position.set(x, h + 0.85, z);
+  scene.add(roof);
+  B.cDark.add(x, h + 1.65, z, 0.55, 0.75, 0.55);
+
+  const rail = new THREE.Mesh(new THREE.TorusGeometry(r - 0.12, 0.06, 6, 36), matYellow);
+  rail.rotation.x = Math.PI / 2;
+  rail.position.set(x, h + 1.05, z);
+  scene.add(rail);
+
+  // Base horizontal silver discharge manifold + crimson industrial valve wheel!
+  B.cPipe.add(x + r + 1.4, 1.35, z, 0.28, 3.2, 0.28, 0, 0, Math.PI / 2);
+  B.cRed.add(x + r + 1.6, 2.05, z, 0.36, 0.14, 0.36);
+
+  // Wrap-around spiral staircase up tank wall
+  for (let s = 0; s < 18; s++) {
+    const t = s / 18;
+    const a = t * Math.PI * 1.1;
+    const sx = x + Math.cos(a) * (r + 0.45);
+    const sz = z + Math.sin(a) * (r + 0.45);
+    B.dark.add(sx, 0.6 + t * (h - 0.8), sz, 0.75, 0.09, 0.38, 0, -a, 0);
+    if (s % 2 === 0) B.yellow.add(x + Math.cos(a) * (r + 0.82), 1.05 + t * (h - 0.8), z + Math.sin(a) * (r + 0.82), 0.06, 0.88, 0.06);
+  }
+  B.hdrCyan.add(x + r * 0.7, h + 0.9, z, 0.52, 0.12, 0.14);
+  B.hdrCyan.add(x - r * 0.7, h + 0.9, z, 0.52, 0.12, 0.14);
+}
+
+/* ==========================================================
+ * 8. Construct the 6 Hero Mega-Plant Zones + 360° Metropolis
+ * ========================================================== */
+
+/* --- ZONE A (-28, -24): Java Core & JUC Fractionation Complex (52m Hero Tower!) --- */
+addHeroColumn(-28, -24, 3.8, 52, 10, { hasBeacon: true, hasGooseneck: true, hasSpiralStair: true, angleOffset: 0.4 });
+addHeroColumn(-38, -28, 2.5, 38, 7,  { hasBeacon: true, hasGooseneck: true, hasSpiralStair: true, angleOffset: 1.6 });
+addHeroColumn(-20, -34, 2.0, 31, 6,  { hasBeacon: false, hasGooseneck: false, hasSpiralStair: false, angleOffset: 0.0 });
+addSteelStructure(-29, -27, 24, 18, 6, 4.4, false);
+// 6 Horizontal Shell-and-Tube Reboiler Drums at base of Zone A
+for (let i = 0; i < 6; i++) {
+  const rx = -18 - i * 3.6;
+  B.cClad.add(rx, 2.4, -12.5, 1.18, 8.6, 1.18, Math.PI / 2, 0, 0);
+  B.cDark.add(rx, 2.4, -8.1, 1.26, 0.45, 1.26, Math.PI / 2, 0, 0);
+  if (i % 2 === 0) B.hdrCyan.add(rx, 4.1, -11.5, 0.8, 0.12, 0.14);
+}
+
+/* --- ZONE C (+30, -22): Redis High-Concurrency 6-Furnace Thermal Cracking Battery (Photo 4!) --- */
+addSteelStructure(30, -22, 34, 22, 4, 4.2, true);
+for (let i = 0; i < 6; i++) {
+  addCrackingFurnace(16.5 + i * 5.4, -27.5);
+}
+// Dense overhead horizontal vapor collector drums & 6 sweeping stainless U-bend thermal expansion loops!
+for (let i = 0; i < 5; i++) {
+  B.cPipe.add(30, 6.2 + (i % 2) * 3.8, -14.2 - i * 1.45, 0.85, 31, 0.85, 0, 0, Math.PI / 2);
+}
+for (let i = 0; i < 5; i++) {
+  const ux = 17.5 + i * 6.2;
+  const uCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(ux - 2.1, 13.0, -14.5),
+    new THREE.Vector3(ux - 2.1, 16.8, -14.5),
+    new THREE.Vector3(ux,       17.9, -14.5),
+    new THREE.Vector3(ux + 2.1, 16.8, -14.5),
+    new THREE.Vector3(ux + 2.1, 13.0, -14.5)
+  ]);
+  scene.add(new THREE.Mesh(new THREE.TubeGeometry(uCurve, 20, 0.34, 10, false), matPipeSilver));
+}
+addBeacon(16.5, 31.2, -27.5, 0.8, 0.28);
+addBeacon(43.5, 31.2, -27.5, 2.5, 0.28);
+
+/* --- ZONE B (-30, +22): MySQL InnoDB & MVCC Hydrocracking Reactors + Fin-Fan Air-Coolers --- */
+addHeroColumn(-36, 18, 2.9, 37, 7, { hasBeacon: true, hasGooseneck: true, hasSpiralStair: true, angleOffset: 0.9 });
+addHeroColumn(-26, 26, 2.4, 30, 6, { hasBeacon: false, hasGooseneck: true, hasSpiralStair: false, angleOffset: 2.1 });
+addSteelStructure(-30, 22, 26, 20, 4, 4.1, true);
+// 3-Tier B+ Tree Horizontal Heat-Exchanger Bank
+for (let lv = 0; lv < 3; lv++) {
+  const y = 2.6 + lv * 3.5;
+  for (let k = 0; k < 3; k++) {
+    B.cClad.add(-21, y, 15.5 + k * 4.5, 1.02, 12.0, 1.02, 0, 0, Math.PI / 2);
+    B.cWarm.add(-14.8, y, 15.5 + k * 4.5, 1.10, 0.55, 1.10, 0, 0, Math.PI / 2);
+  }
+}
+// 4-Bay Industrial Fin-Fan Air-Cooler Bank with animated fan rotors!
+for (let b = 0; b < 4; b++) {
+  const fx = -39.5 + b * 4.8;
+  const fz = 30.0;
+  B.blue.add(fx, 8.6, fz, 4.4, 0.7, 5.2);
+  B.cDark.add(fx, 9.25, fz, 1.65, 0.65, 1.65);
+  const rotor = new THREE.Group();
+  rotor.position.set(fx, 9.45, fz);
+  const bladeGeo = new THREE.BoxGeometry(2.8, 0.08, 0.28);
+  const b1 = new THREE.Mesh(bladeGeo, matPipeSilver);
+  const b2 = new THREE.Mesh(bladeGeo, matPipeSilver);
+  b2.rotation.y = Math.PI / 2;
+  rotor.add(b1, b2);
+  scene.add(rotor);
+  fanRotors.push(rotor);
+}
+
+/* --- ZONE D (+30, +22): Spring Boot & MCP AI Agent Bulbous FCC Catalytic Cracker + 64m Flare Derrick! --- */
+addSteelStructure(30, 22, 28, 22, 5, 4.2, false);
+// Iconic Bulbous FCC Regenerator Reactor Vessel (elevated wide-waist pressurized chamber!)
+{
+  const rx = 26, rz = 20;
+  // 8-post structural pedestal under regenerator
+  for (let k = 0; k < 8; k++) {
+    const a = (k / 8) * Math.PI * 2;
+    B.cBlue.add(rx + Math.cos(a) * 4.2, 6.5, rz + Math.sin(a) * 4.2, 0.34, 13.0, 0.34);
+  }
+  // Wide pressurized regenerator cylinder + lower & upper conical transitions
+  B.cClad.add(rx, 18.5, rz, 4.5, 10.5, 4.5);
+  const botCone = new THREE.Mesh(new THREE.CylinderGeometry(4.5, 2.2, 4.2, 28), matCladding);
+  botCone.position.set(rx, 11.2, rz);
+  scene.add(botCone);
+  const topCone = new THREE.Mesh(new THREE.CylinderGeometry(2.3, 4.5, 4.8, 28), matCladding);
+  topCone.position.set(rx, 26.2, rz);
+  scene.add(topCone);
+  // Upper riser reactor stack rising to 45m!
+  B.cClad.add(rx, 36.2, rz, 2.1, 15.6, 2.1);
+  const fccDome = new THREE.Mesh(new THREE.SphereGeometry(2.1, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), matCladding);
+  fccDome.position.set(rx, 44.0, rz);
+  scene.add(fccDome);
+  // Circular yellow maintenance decks + HDR halogen ring lights
+  [14.5, 23.8, 31.0, 38.5, 43.2].forEach((py, idx) => {
+    const rr = py < 25 ? 5.7 : 3.4;
+    B.cDark.add(rx, py - 0.15, rz, rr, 0.12, rr);
+    const tr = new THREE.Mesh(new THREE.TorusGeometry(rr - 0.08, 0.06, 6, 36), matYellow);
+    tr.rotation.x = Math.PI / 2; tr.position.set(rx, py + 0.78, rz);
+    scene.add(tr);
+    for (let k = 0; k < 4; k++) {
+      const a = (k / 4) * Math.PI * 2 + idx * 0.6;
+      B.hdrCyan.add(rx + Math.cos(a) * rr, py + 0.55, rz + Math.sin(a) * rr, 0.62, 0.13, 0.14, 0, -a, 0);
+    }
+  });
+  addBeacon(rx, 48.2, rz, 1.9, 0.30);
+  B.cDark.add(rx, 46.2, rz, 0.08, 4.0, 0.08);
+  // Curved overhead catalyst transfer conduit from FCC to secondary fractionator
+  const catCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(rx, 42.0, rz),
+    new THREE.Vector3(rx + 6, 43.5, rz + 4),
+    new THREE.Vector3(rx + 12, 34.5, rz + 7),
+    new THREE.Vector3(rx + 12, 26.0, rz + 7)
+  ]);
+  scene.add(new THREE.Mesh(new THREE.TubeGeometry(catCurve, 22, 0.58, 12, false), matPipeSilver));
+}
+addHeroColumn(38, 27, 2.3, 35, 6, { hasBeacon: false, hasGooseneck: true, hasSpiralStair: true, angleOffset: 2.6 });
+
+// Towering 62m Open-Lattice Live Flare Derrick right behind Zone D!
+{
+  const fx = 44, fz = 12, fh = 60;
+  for (const [ox, oz] of [[-1.6, -1.6], [1.6, -1.6], [-1.6, 1.6], [1.6, 1.6]]) {
+    addStrut(B.blue, fx + ox * 1.4, 0, fz + oz * 1.4, fx + ox * 0.55, fh, fz + oz * 0.55, 0.20);
+  }
+  for (let lv = 0; lv < 10; lv++) {
+    const y1 = (lv / 10) * fh, y2 = ((lv + 1) / 10) * fh;
+    const w1 = 2.2 - lv * 0.12, w2 = 2.2 - (lv + 1) * 0.12;
+    addStrut(B.blue, fx - w1, y1, fz - w1, fx + w2, y2, fz - w2, 0.10);
+    addStrut(B.blue, fx + w1, y1, fz + w1, fx - w2, y2, fz + w2, 0.10);
+    addStrut(B.blue, fx - w1, y1, fz + w1, fx - w2, y2, fz - w2, 0.10);
+    addStrut(B.blue, fx + w1, y1, fz - w1, fx + w2, y2, fz + w2, 0.10);
+  }
+  B.cDark.add(fx, fh / 2, fz, 0.42, fh + 2, 0.42);
+  addFlareFlame(fx, fh + 1.0, fz, 0.4);
+  addBeacon(fx + 1.1, fh * 0.65, fz, 3.1, 0.24);
+}
+
+/* --- ZONE E (-28, +62): Docker / Protocol Arterial Storage Tank Farm (4 Cone-Roof Tanks + Overhead Bridges!) --- */
+addStorageTank(-38, 54, 5.2, 12.0);
+addStorageTank(-25, 54, 5.2, 12.0);
+addStorageTank(-38, 69, 5.2, 12.0);
+addStorageTank(-25, 69, 5.2, 12.0);
+// Elevated inter-tank maintenance steel catwalk bridges
+for (const tz of [54, 69]) {
+  B.blue.add(-31.5, 12.2, tz, 4.2, 0.25, 1.3);
+  B.yellow.add(-31.5, 13.1, tz - 0.62, 4.2, 0.07, 0.07);
+  B.yellow.add(-31.5, 13.1, tz + 0.62, 4.2, 0.07, 0.07);
+}
+addSteelStructure(-16, 62, 10, 26, 2, 4.4, false); // Manifold pump gantry beside tank farm
+
+/* --- ZONE F (+30, +62): System Design 4× Hortonspheres + 4×4 Dynamic ConcurrentHashMap Bucket Silos --- */
+addHortonsphere(38, 54, 5.2);
+addHortonsphere(38, 70, 5.2);
+addHortonsphere(24, 72, 4.6);
+const siloHighlights = [];
+for (let r = 0; r < 4; r++) {
+  for (let c = 0; c < 4; c++) {
+    const sx = 16.5 + c * 3.4;
+    const sz = 50.5 + r * 3.4;
+    B.cClad.add(sx, 5.0, sz, 1.18, 9.6, 1.18);
+    B.cDark.add(sx, 9.9, sz, 1.24, 0.24, 1.24);
+    const capMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.55, 1.55, 2.25), toneMapped: false });
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(1.12, 1.12, 0.24, 18), capMat);
+    cap.position.set(sx, 10.15, sz);
+    scene.add(cap);
+    siloHighlights.push({ mat: capMat, index: r * 4 + c });
+  }
+}
+addSteelStructure(21.6, 55.6, 15.0, 15.0, 2, 5.4, false);
+
+/* --- MONUMENTAL ARTERIAL ELEVATED PIPE CORRIDORS (260m Mega-Grid!) --- */
+// Dual 180m North-South 3-Tier Super-Corridors flanking the Zhenhai Central Boulevard!
+addPipeCorridor(-10.5, -76, -10.5, 104, 3, 7.6, 5.2, 8);
+addPipeCorridor( 10.5, -76,  10.5, 104, 3, 7.6, 5.2, 8);
+// 5 Massive East-West Pipe Bridges arching cleanly over the wet central boulevard!
+addPipeCorridor(-64, -72, 64, -72, 2, 8.2, 4.8, 6);
+addPipeCorridor(-64, -46, 64, -46, 3, 7.8, 5.2, 8);
+addPipeCorridor(-64,  -2, 64,  -2, 3, 7.8, 5.4, 8);
+addPipeCorridor(-64,  42, 64,  42, 3, 7.8, 5.2, 8);
+addPipeCorridor(-64,  84, 64,  84, 2, 8.0, 5.0, 6);
+// Outer East/West Perimeter Feeder Corridors
+addPipeCorridor(-54, -72, -54, 86, 2, 9.8, 4.6, 6);
+addPipeCorridor( 54, -72,  54, 86, 2, 9.8, 4.6, 6);
+
+// Iconic Illuminated Central Boulevard Steel Instrument Gantry Portal at Z = 22
+{
+  const gz = 22;
+  B.blue.add(-8.2, 6.2, gz, 0.55, 12.4, 0.55);
+  B.blue.add( 8.2, 6.2, gz, 0.55, 12.4, 0.55);
+  B.blue.add(0, 11.4, gz, 17.2, 0.42, 0.45);
+  B.blue.add(0, 12.6, gz, 17.2, 0.34, 0.45);
+  for (let i = -3; i <= 3; i++) {
+    addStrut(B.blue, i * 2.4 - 1.2, 11.4, gz, i * 2.4 + 1.2, 12.6, gz, 0.11);
+  }
+  B.dark.add(0, 11.95, gz + 0.32, 9.6, 1.35, 0.14);
+  B.hdrCyan.add(-3.2, 11.95, gz + 0.42, 1.4, 0.16, 0.08);
+  B.hdrWhite.add(0,   11.95, gz + 0.42, 2.2, 0.16, 0.08);
+  B.hdrAmber.add(3.2, 11.95, gz + 0.42, 1.4, 0.16, 0.08);
+}
+
+// Wet Central Boulevard Halogen Streetlamps (220m runway perspective!)
+for (let z = -96; z <= 120; z += 13) {
+  for (const side of [-7.0, 7.0]) {
+    B.cDark.add(side, 3.2, z, 0.12, 6.4, 0.12);
+    B.hdrWhite.add(side + (side < 0 ? 0.55 : -0.55), 6.45, z, 0.9, 0.12, 0.22);
   }
 }
 
-/* --- UNIT 06: Sprawling Zhenhai Night Horizon Skyline (360° Depth!) --- */
-(function buildHorizonSkyline() {
-  // Deterministic pseudo-random generator for stable architectural layout
-  let seed = 20261217;
+/* --- 360° ENDLESS PETROCHEMICAL MEGA-REFINERY SKYLINE (80m .. 255m Radius!) --- */
+(function buildEndlessMegaSkyline() {
+  let seed = 202612179;
   const rand = () => {
     seed = (seed * 1664525 + 1013904223) >>> 0;
     return seed / 4294967296;
   };
 
-  // Tall Red-and-White Striped Industrial Flare Chimneys on horizon (Photo 1 & 3!)
-  const flareCoords = [[-46, -54], [48, -58], [-62, -16], [66, -24]];
-  flareCoords.forEach(([fx, fz], idx) => {
-    const h = 52 + idx * 4;
-    for (let s = 0; s < 8; s++) {
-      const segH = h / 8;
-      const mat = s % 2 === 0 ? matWhiteTank : new THREE.MeshStandardMaterial({ color: 0xb9323a, roughness: 0.5, metalness: 0.25 });
-      const seg = new THREE.Mesh(new THREE.CylinderGeometry(1.05 - s * 0.04, 1.12 - s * 0.04, segH, 12), mat);
-      seg.position.set(fx, s * segH + segH / 2, fz);
-      scene.add(seg);
+  // Mathematical 28m clearance around ALL camera presets & walkthrough viewpoints so NO structure ever photobombs a lens!
+  const CLEAR_CAMS = [
+    ...Object.values(CAM_PRESETS).map((p) => p.pos),
+    ...Object.values(ZONES).map((z) => z.camPos),
+    ...Object.values(WALKTHROUGHS).flatMap((w) => w.steps.map((s) => s.camPos))
+  ];
+  const isNearAnyCam = (px, pz, pad = 28) => {
+    for (let i = 0; i < CLEAR_CAMS.length; i++) {
+      if (Math.hypot(px - CLEAR_CAMS[i][0], pz - CLEAR_CAMS[i][2]) < pad) return true;
     }
-    addRedBeacon(fx, h + 1.2, fz, idx * 1.4);
-    steamAnchors.push(new THREE.Vector3(fx, h + 1.5, fz));
+    return false;
+  };
+
+  // Distant Outer Elevated Pipe-Rack Corridors tying the outer refinery blocks into a seamless mega-metropolis!
+  addPipeCorridor(-136, -108, 136, -108, 2, 8.5, 4.6, 4);
+  addPipeCorridor(-152, -144, 152, -144, 2, 8.8, 4.6, 4);
+  addPipeCorridor(-94, -142, -94, 72, 2, 9.2, 4.4, 4);
+  addPipeCorridor( 94, -142,  94, 62, 2, 9.2, 4.4, 4);
+
+  // 10 Towering Red-and-White Striped Industrial Chimneys & Distant Flare Stacks!
+  const chimneys = [
+    [-72, -88, 66, true],  [76, -94, 70, true],   [-112, -38, 60, false],
+    [116, -42, 64, true],  [-96, 48, 58, false],  [104, 52, 62, false],
+    [-26, -126, 68, true], [34, -132, 64, false], [-134, 14, 56, false],
+    [138, -8, 60, false]
+  ];
+  chimneys.forEach(([fx, fz, h, hasFlare], idx) => {
+    const segs = 10;
+    const segH = h / segs;
+    for (let s = 0; s < segs; s++) {
+      const r = 1.45 - s * 0.055;
+      const batch = s % 2 === 0 ? B.cWhite : B.cRed;
+      batch.add(fx, s * segH + segH / 2, fz, r, segH, r);
+    }
+    if (hasFlare) addFlareFlame(fx, h + 0.4, fz, idx * 1.1);
+    else steamAnchors.push(new THREE.Vector3(fx, h + 0.8, fz));
+    addBeacon(fx, h + 1.4, fz, idx * 0.9, 0.34);
   });
 
-  // Perimeter cluster of 34 distant distillation columns & skeletal steel lattice frames (no chunky solid boxes!)
-  for (let i = 0; i < 34; i++) {
-    const ang = (i / 34) * Math.PI * 2 + (rand() - 0.5) * 0.10;
-    const dist = 56 + rand() * 54;
-    const tx = Math.cos(ang) * dist;
-    const tz = Math.sin(ang) * dist;
-    if (Math.abs(tx) < 13 && tz > 8) continue; // Keep front central boulevard vista wide open!
-    const h = 15 + rand() * 34;
-    const r = 1.1 + rand() * 1.5;
-    B.cSteel.add(tx, h / 2, tz, r, h, r);
-    // Open 4-post skeletal lattice bay next to distant tower
-    const sx = tx + r + 2.4;
-    const sw = 3.6 + rand() * 2.6;
-    const sh = h * (0.68 + rand() * 0.2);
+  // 96 Detailed Surrounding Distillation Towers + Skeletal Multi-Story Blue Steel Lattice Bays!
+  for (let i = 0; i < 96; i++) {
+    const ang = (i / 96) * Math.PI * 2 + (rand() - 0.5) * 0.07;
+    const ring = i % 3 === 0 ? 82 + rand() * 38 : i % 3 === 1 ? 120 + rand() * 52 : 168 + rand() * 54;
+    const tx = Math.cos(ang) * ring;
+    const tz = Math.sin(ang) * ring;
+    // Keep front curated vista corridor AND all preset camera positions 100% unobstructed!
+    if ((Math.abs(tx) < 68 && tz > 66) || isNearAnyCam(tx, tz, 30)) continue;
+
+    const h = 15 + rand() * 40;
+    const r = 1.15 + rand() * 1.85;
+    B.cClad.add(tx, h / 2, tz, r, h, r);
+    const decks = 3 + Math.floor(rand() * 4);
+    for (let d = 1; d <= decks; d++) {
+      const dy = 3.5 + (d / decks) * (h - 4.5);
+      B.cDark.add(tx, dy, tz, r + 0.78, 0.18, r + 0.78);
+      const isAmber = rand() < 0.28;
+      const lb = isAmber ? B.hdrAmber : B.hdrCyan;
+      lb.add(tx + r + 0.62, dy + 0.22, tz, 0.48, 0.14, 0.48);
+      lb.add(tx - r - 0.62, dy + 0.22, tz, 0.48, 0.14, 0.48);
+    }
+    if (h > 40) addBeacon(tx, h + 1.2, tz, rand() * 6.28, 0.26);
+
+    // Adjacent open multi-story Prussian-blue skeletal lattice frame with crisp floor LED strips!
+    const sx = tx + r + 3.6;
+    const sw = 4.6 + rand() * 5.6;
+    const sh = h * (0.50 + rand() * 0.30);
     for (const ox of [-sw / 2, sw / 2]) {
       for (const oz of [-sw / 2, sw / 2]) {
         B.blue.add(sx + ox, sh / 2, tz + oz, 0.28, sh, 0.28);
       }
     }
-    const decks = 3 + Math.floor(rand() * 3);
-    for (let d = 1; d <= decks; d++) {
-      const dy = (d / decks) * sh;
-      B.blue.add(sx, dy, tz - sw / 2, sw, 0.22, 0.22);
-      B.blue.add(sx, dy, tz + sw / 2, sw, 0.22, 0.22);
-      B.halo.add(sx, dy - 0.18, tz + sw / 2 + 0.1, sw * 0.65, 0.10, 0.10);
+    const floors = 3 + Math.floor(rand() * 4);
+    for (let f = 1; f <= floors; f++) {
+      const fy = (f / floors) * sh;
+      B.blue.add(sx, fy, tz - sw / 2, sw, 0.22, 0.22);
+      B.blue.add(sx, fy, tz + sw / 2, sw, 0.22, 0.22);
+      const barBatch = rand() < 0.26 ? B.hdrAmber : B.hdrWhite;
+      barBatch.add(sx, fy - 0.16, tz + sw / 2 + 0.12, sw * 0.70, 0.12, 0.12);
+      if (f % 2 === 0) B.yellow.add(sx, fy + 0.75, tz + sw / 2, sw, 0.08, 0.08);
     }
-    // Crisp pinpoint industrial work floodlights
-    const lamps = 4 + Math.floor(rand() * 4);
-    for (let l = 0; l < lamps; l++) {
-      const ly = 3.5 + (l / lamps) * (h - 2);
-      const isAmber = rand() < 0.30;
-      addHalo(tx + (rand() - 0.5) * 5.2, ly, tz + (rand() - 0.5) * 5.2, 1.9 + rand() * 1.4, isAmber ? "amber" : "cyan");
-    }
-    if (h > 32) addRedBeacon(tx, h + 1.0, tz, rand() * 6.28);
   }
 
-  // Distant industrial light horizon belt (gives Photo 1's massive endless sparkling refinery skyline!)
-  for (let i = 0; i < 220; i++) {
+  // 34 Distant Low-Rise Compressor Halls & Illuminated Sub-Plant Blocks (fills mid-horizon depth!)
+  for (let i = 0; i < 34; i++) {
+    const ang = (i / 34) * Math.PI * 2 + 0.14;
+    const dist = 94 + rand() * 78;
+    const bx = Math.cos(ang) * dist;
+    const bz = Math.sin(ang) * dist;
+    if ((Math.abs(bx) < 68 && bz > 64) || isNearAnyCam(bx, bz, 30)) continue;
+    const bw = 10 + rand() * 14, bh = 5.5 + rand() * 6.5, bd = 8 + rand() * 10;
+    B.dark.add(bx, bh / 2, bz, bw, bh, bd);
+    B.hdrWhite.add(bx, bh * 0.68, bz + bd / 2 + 0.1, bw * 0.76, 0.24, 0.10);
+    B.hdrCyan.add(bx, bh * 0.34, bz + bd / 2 + 0.1, bw * 0.68, 0.18, 0.10);
+  }
+
+  // 28 Distant Tank Farm Cylinders along outer petrochemical perimeter
+  for (let i = 0; i < 28; i++) {
+    const ang = (i / 28) * Math.PI * 2 + 0.22;
+    const dist = 96 + rand() * 66;
+    const tx = Math.cos(ang) * dist;
+    const tz = Math.sin(ang) * dist;
+    if ((Math.abs(tx) < 68 && tz > 62) || isNearAnyCam(tx, tz, 30)) continue;
+    const r = 4.2 + rand() * 3.0;
+    const h = 9.5 + rand() * 5.0;
+    B.cWhite.add(tx, h / 2, tz, r, h, r);
+    B.hdrCyan.add(tx, h + 0.4, tz, 0.7, 0.14, 0.7);
+  }
+
+  // 1,750 Razor-Crisp Far-Horizon Twinkling Micro-Lights (Photo 1's massive endless coastal refinery light ocean!)
+  for (let i = 0; i < 1750; i++) {
     const ang = rand() * Math.PI * 2;
-    const dist = 68 + rand() * 76;
+    const isHorizonBelt = i >= 1350;
+    const dist = isHorizonBelt ? 155 + rand() * 145 : 82 + rand() * 172;
     const lx = Math.cos(ang) * dist;
     const lz = Math.sin(ang) * dist;
-    const ly = 1.2 + rand() * 17;
-    const kind = rand() < 0.28 ? "amber" : rand() < 0.94 ? "cyan" : "red";
-    addHalo(lx, ly, lz, 1.3 + rand() * 1.6, kind);
+    if (Math.abs(lx) < 52 && lz > 72) continue;
+    const ly = isHorizonBelt ? 0.9 + rand() * 5.8 : 1.4 + Math.pow(rand(), 1.85) * 24;
+    const sz = isHorizonBelt ? 0.13 + rand() * 0.15 : 0.15 + rand() * 0.18;
+    if (rand() < 0.34) B.hdrPinA.add(lx, ly, lz, sz, sz, sz);
+    else B.hdrPinC.add(lx, ly, lz, sz, sz, sz);
   }
 })();
 
-// Flush all instanced structural meshes in ~10 ultra-fast GPU draw calls!
+// Flush all instanced structural meshes in ~15 blazing-fast GPU draw calls!
 Object.values(B).forEach((batch) => batch.flush(scene));
 
 /* ==========================================================
- * 7. Animated Rising Steam Plumes & Live Pipeline Data Flows
+ * 9. Rising Vapor Plumes & Luminous HDR Pipeline Data Pulses
  * ========================================================== */
-const STEAM_COUNT = 220;
+const STEAM_COUNT = 260;
 const steamGeo = new THREE.BufferGeometry();
 const steamPos = new Float32Array(STEAM_COUNT * 3);
 const steamMeta = [];
 for (let i = 0; i < STEAM_COUNT; i++) {
   const anchor = steamAnchors[i % steamAnchors.length];
-  const age = Math.random();
   steamMeta.push({
     anchor,
-    age,
-    speed: 0.08 + Math.random() * 0.09,
-    driftX: 2.8 + Math.random() * 3.8,
-    driftZ: -1.2 + Math.random() * 2.4
+    age: Math.random(),
+    speed: 0.065 + Math.random() * 0.085,
+    driftX: 3.5 + Math.random() * 5.0,
+    driftZ: -1.6 + Math.random() * 3.2
   });
-  steamPos[i * 3]     = anchor.x;
+  steamPos[i * 3] = anchor.x;
   steamPos[i * 3 + 1] = anchor.y;
   steamPos[i * 3 + 2] = anchor.z;
 }
@@ -934,137 +1137,152 @@ steamGeo.setAttribute("position", new THREE.BufferAttribute(steamPos, 3));
 const steamPoints = new THREE.Points(
   steamGeo,
   new THREE.PointsMaterial({
-    map: texSteam,
-    size: 5.6,
+    map: steamTex,
+    size: 8.2,
     transparent: true,
-    opacity: 0.24,
-    depthWrite: false,
-    blending: THREE.NormalBlending
+    opacity: 0.15,
+    depthWrite: false
   })
 );
 scene.add(steamPoints);
 
-/* Live Luminous Telemetry Pulses Racing Through the Real Overhead 3D Pipes! */
+/* Luminous HDR Data Capsules Racing Along the Overhead 3D Pipe Corridors! */
 const FLOW_PATHS = [
-  // Path 0: Central Entry -> Redis Lua Furnaces -> MCP Main Tower
   {
     role: "mcp",
     pts: [
-      new THREE.Vector3(9, 10.3, 34),
-      new THREE.Vector3(9, 10.3, -18),
-      new THREE.Vector3(20, 10.3, -18),
-      new THREE.Vector3(20, 10.3, -10),
-      new THREE.Vector3(20, 10.3, -18),
-      new THREE.Vector3(-16, 10.3, -18),
-      new THREE.Vector3(-16, 10.3, -6)
+      new THREE.Vector3(10.5, 11.2, 84),
+      new THREE.Vector3(10.5, 11.2, -22),
+      new THREE.Vector3(30, 11.2, -22),
+      new THREE.Vector3(30, 11.2, 22),
+      new THREE.Vector3(10.5, 11.2, 22),
+      new THREE.Vector3(-10.5, 11.2, 22),
+      new THREE.Vector3(-30, 11.2, 22),
+      new THREE.Vector3(-10.5, 11.2, -24),
+      new THREE.Vector3(-28, 11.2, -24)
     ]
   },
-  // Path 1: MCP Main Tower -> InnoDB B+ Tree Reactors -> Return
-  {
-    role: "mvcc",
-    pts: [
-      new THREE.Vector3(-16, 8.2, -6),
-      new THREE.Vector3(-9, 10.3, -6),
-      new THREE.Vector3(-9, 10.3, 20),
-      new THREE.Vector3(-22, 10.3, 20),
-      new THREE.Vector3(-22, 8.2, 6),
-      new THREE.Vector3(0, 8.2, 6),
-      new THREE.Vector3(-9, 10.3, 6)
-    ]
-  },
-  // Path 2: Redis Furnaces <-> ConcurrentHashMap Bucket Silos
   {
     role: "spike",
     pts: [
-      new THREE.Vector3(20, 10.3, -10),
-      new THREE.Vector3(9, 10.3, -10),
-      new THREE.Vector3(9, 10.3, 20),
-      new THREE.Vector3(22, 10.3, 20),
-      new THREE.Vector3(31, 9.2, 20),
-      new THREE.Vector3(22, 8.2, 28),
-      new THREE.Vector3(-22, 8.2, 28)
+      new THREE.Vector3(10.5, 13.8, -46),
+      new THREE.Vector3(30, 13.8, -22),
+      new THREE.Vector3(10.5, 13.8, -2),
+      new THREE.Vector3(10.5, 13.8, 62),
+      new THREE.Vector3(30, 13.8, 62),
+      new THREE.Vector3(10.5, 13.8, 42),
+      new THREE.Vector3(-30, 13.8, 42),
+      new THREE.Vector3(-30, 13.8, 22)
     ]
   },
-  // Path 3: Cross-Plant High-Speed Trunk Bridge
+  {
+    role: "mvcc",
+    pts: [
+      new THREE.Vector3(-10.5, 13.8, 84),
+      new THREE.Vector3(-10.5, 13.8, 22),
+      new THREE.Vector3(-30, 13.8, 22),
+      new THREE.Vector3(-30, 13.8, 62),
+      new THREE.Vector3(-10.5, 13.8, 62),
+      new THREE.Vector3(10.5, 13.8, 42)
+    ]
+  },
   {
     role: "nominal",
     pts: [
-      new THREE.Vector3(-32, 10.3, 6),
-      new THREE.Vector3(34, 10.3, 6),
-      new THREE.Vector3(9, 10.3, 6),
-      new THREE.Vector3(9, 10.3, -28),
-      new THREE.Vector3(-9, 10.3, -28),
-      new THREE.Vector3(-9, 10.3, 34)
+      new THREE.Vector3(-54, 11.2, -2),
+      new THREE.Vector3(54, 11.2, -2),
+      new THREE.Vector3(10.5, 11.2, -2),
+      new THREE.Vector3(10.5, 11.2, -72),
+      new THREE.Vector3(-10.5, 11.2, -72),
+      new THREE.Vector3(-10.5, 11.2, 96)
     ]
   }
 ];
 
-function samplePolyline(pts, u) {
+const _pVec = new THREE.Vector3();
+const _pNext = new THREE.Vector3();
+function samplePolyline(pts, u, out) {
   const segs = pts.length - 1;
   const scaled = (((u % 1) + 1) % 1) * segs;
   const i = Math.min(segs - 1, Math.floor(scaled));
-  const f = scaled - i;
-  return new THREE.Vector3().lerpVectors(pts[i], pts[i + 1], f);
+  return out.lerpVectors(pts[i], pts[i + 1], scaled - i);
 }
 
-const packets = [];
+const pulseGeo = new THREE.BoxGeometry(0.42, 0.36, 2.4);
+const pulses = [];
 FLOW_PATHS.forEach((fp, pIdx) => {
-  for (let k = 0; k < 9; k++) {
-    const sp = new THREE.Sprite(matSpriteCyan.clone());
-    sp.scale.set(2.8, 2.8, 1);
-    glowGroup.add(sp);
-    packets.push({
-      sprite: sp,
+  for (let k = 0; k < 12; k++) {
+    const mat = matHdrCyan.clone();
+    const mesh = new THREE.Mesh(pulseGeo, mat);
+    scene.add(mesh);
+    pulses.push({
+      mesh,
+      mat,
       path: fp,
-      u: k / 9 + pIdx * 0.07,
-      baseSpeed: 0.055 + (k % 3) * 0.014
+      u: k / 12 + pIdx * 0.06,
+      speed: 0.042 + (k % 3) * 0.011
     });
   }
 });
 
 /* ==========================================================
- * 8. Interactive Unit Hitboxes & Luminous Selection Ground Ring
+ * 10. Interactive 6-Zone Hitboxes & Knowledge Twin Ground Rings
  * ========================================================== */
 const pickTargets = [];
-const hitboxSpecs = [
-  { id: "mcp",    pos: [-16, 22, -6],  size: [18, 46, 18] },
-  { id: "redis",  pos: [20, 13, -10],  size: [26, 26, 18] },
-  { id: "innodb", pos: [-21, 15, 20],  size: [20, 32, 18] },
-  { id: "chm",    pos: [22, 10, 20],   size: [26, 18, 22] },
-  { id: "pipe",   pos: [0, 9.5, 6],    size: [16, 8, 26] }
+const zoneRings = {};
+
+const HITBOXES = [
+  { id: "juc",    pos: [-28, 26, -24], size: [34, 54, 30] },
+  { id: "redis",  pos: [ 30, 16, -22], size: [38, 32, 30] },
+  { id: "innodb", pos: [-30, 18,  22], size: [34, 38, 30] },
+  { id: "agent",  pos: [ 30, 24,  22], size: [36, 48, 30] },
+  { id: "infra",  pos: [-28, 10,  62], size: [34, 20, 28] },
+  { id: "system", pos: [ 30, 12,  62], size: [36, 24, 30] }
 ];
-const matInvisible = new THREE.MeshBasicMaterial({ visible: false });
-hitboxSpecs.forEach((hb) => {
-  const m = new THREE.Mesh(new THREE.BoxGeometry(...hb.size), matInvisible);
+const matInvis = new THREE.MeshBasicMaterial({ visible: false });
+
+HITBOXES.forEach((hb) => {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(...hb.size), matInvis);
   m.position.set(...hb.pos);
-  m.userData.unitId = hb.id;
+  m.userData.zoneId = hb.id;
   scene.add(m);
   pickTargets.push(m);
+
+  // Subtle physical HDR mastery ground halo around each zone!
+  const z = ZONES[hb.id];
+  const rMat = new THREE.MeshBasicMaterial({
+    color: new THREE.Color(z.accentInt).multiplyScalar(1.8),
+    side: THREE.DoubleSide,
+    transparent: true,
+    opacity: 0.25,
+    toneMapped: false
+  });
+  const ring = new THREE.Mesh(new THREE.RingGeometry(z.ringRadius - 0.28, z.ringRadius, 56), rMat);
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.set(...z.ringPos);
+  scene.add(ring);
+  zoneRings[hb.id] = { mesh: ring, mat: rMat, baseColor: new THREE.Color(z.accentInt) };
 });
 
-const selectRing = new THREE.Mesh(
-  new THREE.RingGeometry(0.94, 1.0, 48),
-  new THREE.MeshBasicMaterial({ color: 0x6ce6ff, side: THREE.DoubleSide, transparent: true, opacity: 0.0 })
-);
-selectRing.rotation.x = -Math.PI / 2;
-selectRing.position.set(0, 0.16, 0);
-scene.add(selectRing);
-
 /* ==========================================================
- * 9. Smooth Inertial Spherical Orbit Camera + Presets + Fly-To
+ * 11. Inertial Spherical Camera + Orbit / Zoom / Raycasting
  * ========================================================== */
 let autoOrbit = true;
-let selectedUnitId = null;
-let simMode = "nominal";
+let selectedZoneId = null;
+let activeWalkthrough = null;
+let walkStepIdx = 0;
+let walkAutoPlay = false;
+let walkAutoTimer = 0;
+let activeTab = "checklist";
 
 const camTarget = new THREE.Vector3(...CAM_PRESETS.aerial.target);
 const desiredTarget = camTarget.clone();
 
 function vecToSpherical(pos, target) {
-  const offset = new THREE.Vector3().subVectors(pos, target);
-  const r = offset.length();
-  const phi = Math.acos(THREE.MathUtils.clamp(offset.y / Math.max(0.001, r), -0.98, 0.98));
-  const theta = Math.atan2(offset.x, offset.z);
+  const off = new THREE.Vector3().subVectors(pos, target);
+  const r = off.length();
+  const phi = Math.acos(THREE.MathUtils.clamp(off.y / Math.max(0.001, r), -0.98, 0.98));
+  const theta = Math.atan2(off.x, off.z);
   return { r, phi, theta };
 }
 
@@ -1076,24 +1294,18 @@ function flyTo(posArr, targetArr) {
   const t = new THREE.Vector3(...targetArr);
   const s = vecToSpherical(new THREE.Vector3(...posArr), t);
   desiredTarget.copy(t);
-  // Take shortest angular path for theta
   let dTheta = ((s.theta - desiredSph.theta + Math.PI) % (Math.PI * 2)) - Math.PI;
   if (dTheta < -Math.PI) dTheta += Math.PI * 2;
   desiredSph.theta += dTheta;
-  desiredSph.phi = THREE.MathUtils.clamp(s.phi, 0.22, 1.44);
-  desiredSph.r = THREE.MathUtils.clamp(s.r, 24, 128);
+  desiredSph.phi = THREE.MathUtils.clamp(s.phi, 0.20, 1.46);
+  desiredSph.r = THREE.MathUtils.clamp(s.r, 26, 210);
 }
 
-/* Pointer Orbit / Zoom / Click Raycasting */
 const raycaster = new THREE.Raycaster();
 const pointerNDC = new THREE.Vector2(-9, -9);
 const tooltip = document.getElementById("unit-tooltip");
 
-let isDown = false;
-let movedPx = 0;
-let lastX = 0;
-let lastY = 0;
-let hoveredUnitId = null;
+let isDown = false, movedPx = 0, lastX = 0, lastY = 0, hoveredZoneId = null;
 
 canvas.addEventListener("pointerdown", (e) => {
   if (e.button !== 0 && e.pointerType === "mouse") return;
@@ -1115,30 +1327,29 @@ window.addEventListener("pointermove", (e) => {
     movedPx += Math.hypot(dx, dy);
     lastX = e.clientX;
     lastY = e.clientY;
-    desiredSph.theta -= dx * 0.0055;
-    desiredSph.phi = THREE.MathUtils.clamp(desiredSph.phi - dy * 0.0045, 0.22, 1.42);
+    desiredSph.theta -= dx * 0.0052;
+    desiredSph.phi = THREE.MathUtils.clamp(desiredSph.phi - dy * 0.0044, 0.20, 1.44);
     if (movedPx > 6) setAutoOrbit(false);
     tooltip.classList.remove("is-show");
     return;
   }
 
-  // Only hover-raycast when pointer is directly over the 3D canvas (never over HUD bars!)
   if (e.target !== canvas) {
-    hoveredUnitId = null;
+    hoveredZoneId = null;
     canvas.classList.remove("is-hover");
     tooltip.classList.remove("is-show");
     return;
   }
 
-  // Hover raycast
   raycaster.setFromCamera(pointerNDC, camera);
   const hits = raycaster.intersectObjects(pickTargets, false);
-  const hitId = hits.length ? hits[0].object.userData.unitId : null;
-  hoveredUnitId = hitId;
+  const hitId = hits.length ? hits[0].object.userData.zoneId : null;
+  hoveredZoneId = hitId;
   canvas.classList.toggle("is-hover", !!hitId);
 
-  if (hitId && UNITS[hitId]) {
-    tooltip.innerHTML = `<em>${UNITS[hitId].id.toUpperCase()}</em>${UNITS[hitId].short}`;
+  if (hitId && ZONES[hitId]) {
+    const m = getZoneMastery(hitId);
+    tooltip.innerHTML = `<em>${ZONES[hitId].short}</em><span>掌握 ${m.pct}% (${m.done}/${m.total})</span>`;
     tooltip.style.left = `${e.clientX}px`;
     tooltip.style.top = `${e.clientY}px`;
     tooltip.classList.add("is-show");
@@ -1151,82 +1362,339 @@ window.addEventListener("pointerup", () => {
   if (!isDown) return;
   isDown = false;
   canvas.classList.remove("is-dragging");
-  if (movedPx < 6 && hoveredUnitId) {
-    openInspector(hoveredUnitId, true);
+  if (movedPx < 6 && hoveredZoneId) {
+    openWorkstation(hoveredZoneId, true);
   }
 });
 
 canvas.addEventListener("wheel", (e) => {
   e.preventDefault();
-  desiredSph.r = THREE.MathUtils.clamp(desiredSph.r + e.deltaY * 0.042, 24, 128);
+  desiredSph.r = THREE.MathUtils.clamp(desiredSph.r + e.deltaY * 0.055, 26, 210);
 }, { passive: false });
 
 /* ==========================================================
- * 10. Inspector Drawer, Camera Presets & Live Simulation HUD
+ * 12. Learning Workstation Drawer & Global Mastery Sync
  * ========================================================== */
-const inspector = document.getElementById("inspector");
-const inspCode = document.getElementById("insp-code");
-const inspTitle = document.getElementById("insp-title");
-const inspDesc = document.getElementById("insp-desc");
-const inspMetrics = document.getElementById("insp-metrics");
-const inspList = document.getElementById("insp-list");
-const inspLink = document.getElementById("insp-link");
-const teleQps = document.getElementById("tele-qps");
-const teleLat = document.getElementById("tele-lat");
+const drawer = document.getElementById("workstation");
+const wsCode = document.getElementById("ws-code");
+const wsTitle = document.getElementById("ws-title");
+const wsSub = document.getElementById("ws-sub");
+const wsMasteryFill = document.getElementById("ws-mastery-fill");
+const wsMasteryText = document.getElementById("ws-mastery-text");
+const wsBody = document.getElementById("ws-body");
+const wsLinks = document.getElementById("ws-links");
+const globalPctEl = document.getElementById("global-pct");
+const globalCountEl = document.getElementById("global-count");
+const globalBarEl = document.getElementById("global-bar");
+const teleMastery = document.getElementById("tele-mastery");
+const teleDrills = document.getElementById("tele-drills");
 const teleMode = document.getElementById("tele-mode");
-const teleTrace = document.getElementById("tele-trace");
+const teleHint = document.getElementById("tele-hint");
 const btnOrbit = document.getElementById("btn-orbit");
 
 function setAutoOrbit(on) {
   autoOrbit = !!on;
   if (btnOrbit) {
     btnOrbit.setAttribute("aria-pressed", autoOrbit ? "true" : "false");
-    btnOrbit.textContent = autoOrbit ? "自动巡航 ON" : "自动巡航 OFF";
+    btnOrbit.textContent = autoOrbit ? "巡航 ON" : "巡航 OFF";
   }
 }
 
-function openInspector(unitId, shouldFly = true) {
-  const u = UNITS[unitId];
-  if (!u) return;
-  selectedUnitId = unitId;
+function syncMasteryUI() {
+  const g = getGlobalMastery();
+  if (globalPctEl) globalPctEl.textContent = `${g.pct}%`;
+  if (globalCountEl) globalCountEl.textContent = `${g.done}/${g.total} 考点`;
+  if (globalBarEl) globalBarEl.style.width = `${g.pct}%`;
+  if (teleMastery) teleMastery.textContent = `${g.pct}% (${g.done}/${g.total})`;
+  if (teleDrills) teleDrills.textContent = `${g.drillsOk} / ${g.drillsTotal} PASS`;
 
-  inspCode.textContent = u.code;
-  inspTitle.textContent = u.title;
-  inspDesc.textContent = u.desc;
-  inspMetrics.innerHTML = u.metrics
-    .map((m) => `<div class="insp-metric"><div class="insp-m-label">${m.label}</div><div class="insp-m-val">${m.val}</div></div>`)
-    .join("");
-  inspList.innerHTML = u.specs.map((s) => `<li>${s}</li>`).join("");
-  inspLink.setAttribute("href", u.url);
-  inspLink.innerHTML = `${u.cta} <span>→</span>`;
-  inspector.classList.add("is-open");
-  inspector.setAttribute("aria-hidden", "false");
-
-  selectRing.position.set(...u.ringPos);
-  selectRing.scale.set(u.ringRadius, u.ringRadius, 1);
-  selectRing.material.color.setHex(u.accent);
-  selectRing.material.opacity = 0.78;
-
-  document.querySelectorAll(".uq-btn").forEach((b) => {
-    b.classList.toggle("is-active", b.getAttribute("data-focus") === unitId);
+  document.querySelectorAll(".uq-btn[data-focus]").forEach((btn) => {
+    const id = btn.getAttribute("data-focus");
+    const m = getZoneMastery(id);
+    const pctSpan = btn.querySelector(".uq-pct");
+    if (pctSpan) pctSpan.textContent = `${m.pct}%`;
+    btn.classList.toggle("is-active", id === selectedZoneId);
   });
+
+  if (selectedZoneId && ZONES[selectedZoneId]) {
+    const m = getZoneMastery(selectedZoneId);
+    if (wsMasteryFill) wsMasteryFill.style.width = `${m.pct}%`;
+    if (wsMasteryText) wsMasteryText.textContent = `本区掌握度 ${m.pct}% · ${m.done}/${m.total} 考点`;
+  }
+}
+
+function triggerZonePulse(zoneId, kind) {
+  const zl = zoneLights[zoneId];
+  if (!zl) return;
+  const now = performance.now() * 0.001;
+  if (kind === "alarm") zl.alarmUntil = now + 2.8;
+  else zl.surgeUntil = now + 1.8;
+}
+
+function renderWorkstationBody() {
+  const z = ZONES[selectedZoneId];
+  if (!z) return;
+
+  document.querySelectorAll(".ws-tab").forEach((t) => {
+    t.classList.toggle("is-active", t.getAttribute("data-tab") === activeTab);
+  });
+
+  if (activeTab === "checklist") {
+    wsBody.innerHTML = `
+      <p class="ws-desc">${z.summary}</p>
+      <div class="check-list">
+        ${z.checklist.map((item) => {
+          const ok = !!store.checked[item.id];
+          return `
+            <label class="check-item ${ok ? "is-done" : ""}">
+              <input type="checkbox" data-check-id="${item.id}" ${ok ? "checked" : ""}>
+              <span class="check-box"></span>
+              <span class="check-copy">
+                <span class="check-title">${item.title}</span>
+                ${item.hint ? `<span class="check-hint">${item.hint}</span>` : ""}
+                <span class="check-tag">${item.tag}</span>
+              </span>
+            </label>
+          `;
+        }).join("")}
+      </div>
+    `;
+    wsBody.querySelectorAll("input[data-check-id]").forEach((cb) => {
+      cb.addEventListener("change", () => {
+        const id = cb.getAttribute("data-check-id");
+        if (cb.checked) {
+          store.checked[id] = true;
+          triggerZonePulse(selectedZoneId, "surge");
+        } else {
+          delete store.checked[id];
+        }
+        saveStore();
+        syncMasteryUI();
+        renderWorkstationBody();
+      });
+    });
+  } else if (activeTab === "drill") {
+    wsBody.innerHTML = `
+      <div class="drill-intro">2027 实习级大厂高频深挖压测 · 答错将触发本区 3D 警报并展开源码解析</div>
+      <div class="drill-stack">
+        ${z.drills.map((d, dIdx) => {
+          const passed = !!store.drillsPassed[`${z.id}-${dIdx}`];
+          return `
+            <div class="drill-card ${passed ? "is-passed" : ""}" data-drill-idx="${dIdx}">
+              <div class="drill-q">
+                <span class="drill-num">Q${dIdx + 1}</span>
+                <span>${d.q}</span>
+              </div>
+              <div class="drill-opts">
+                ${d.options.map((opt, oIdx) => `
+                  <button type="button" class="drill-opt" data-d="${dIdx}" data-o="${oIdx}">
+                    <span class="opt-key">${String.fromCharCode(65 + oIdx)}</span>
+                    <span>${opt}</span>
+                  </button>
+                `).join("")}
+              </div>
+              <div class="drill-explain ${passed ? "is-show is-ok" : ""}" data-exp="${dIdx}">
+                ${passed ? `<strong>✓ 已通过压测</strong> · ${d.explain}` : ""}
+              </div>
+            </div>
+          `;
+        }).join("")}
+      </div>
+    `;
+    wsBody.querySelectorAll(".drill-opt").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const dIdx = Number(btn.getAttribute("data-d"));
+        const oIdx = Number(btn.getAttribute("data-o"));
+        const drill = z.drills[dIdx];
+        const card = wsBody.querySelector(`.drill-card[data-drill-idx="${dIdx}"]`);
+        const exp = wsBody.querySelector(`.drill-explain[data-exp="${dIdx}"]`);
+        card.querySelectorAll(".drill-opt").forEach((b) => b.classList.remove("is-right", "is-wrong"));
+
+        if (oIdx === drill.answer) {
+          btn.classList.add("is-right");
+          card.classList.add("is-passed");
+          store.drillsPassed[`${z.id}-${dIdx}`] = true;
+          saveStore();
+          syncMasteryUI();
+          triggerZonePulse(selectedZoneId, "surge");
+          exp.className = "drill-explain is-show is-ok";
+          exp.innerHTML = `<strong>✓ 压力测试通过</strong> · ${drill.explain}`;
+        } else {
+          btn.classList.add("is-wrong");
+          triggerZonePulse(selectedZoneId, "alarm");
+          exp.className = "drill-explain is-show is-err";
+          exp.innerHTML = `<strong>⚠ 触发故障警报（正确答案 ${String.fromCharCode(65 + drill.answer)}）</strong> · ${drill.explain}`;
+        }
+      });
+    });
+  } else if (activeTab === "notes") {
+    const val = store.notes[z.id] || "";
+    wsBody.innerHTML = `
+      <div class="notes-wrap">
+        <div class="notes-label">SHIFT LOG · 本厂区个人源码笔记 / 踩坑待复盘（自动保存至浏览器本地）</div>
+        <textarea class="notes-area" id="ws-notes-area" rows="8" placeholder="记录你在这块源码/面试题上的思考、断点日志或待补齐薄弱项..."></textarea>
+        <div class="notes-foot">
+          <span class="notes-status" id="notes-status">已本地持久化</span>
+          <div class="notes-btns">
+            <button type="button" class="mini-btn" id="btn-export-log">导出学习档案 JSON</button>
+          </div>
+        </div>
+      </div>
+    `;
+    const ta = document.getElementById("ws-notes-area");
+    ta.value = val;
+    ta.addEventListener("input", () => {
+      store.notes[z.id] = ta.value;
+      saveStore();
+      const st = document.getElementById("notes-status");
+      if (st) st.textContent = "已实时保存 ✓";
+    });
+    document.getElementById("btn-export-log")?.addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(store, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "mjc-knowledge-refinery-progress.json";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+  }
+}
+
+function openWorkstation(zoneId, shouldFly = true) {
+  const z = ZONES[zoneId];
+  if (!z) return;
+  selectedZoneId = zoneId;
+  wsCode.textContent = z.zoneLabel;
+  wsCode.style.color = z.accentHex;
+  wsTitle.textContent = z.title;
+  wsSub.textContent = z.subtitle;
+  drawer.style.setProperty("--ws-accent", z.accentHex);
+
+  wsLinks.innerHTML = `
+    <a class="ws-cta" href="${z.monographUrl}">${z.monographTitle} <span>→</span></a>
+    ${z.extraUrl ? `<a class="ws-cta is-sub" href="${z.extraUrl}">${z.extraTitle} <span>↗</span></a>` : ""}
+  `;
+
+  drawer.classList.add("is-open");
+  drawer.setAttribute("aria-hidden", "false");
+  syncMasteryUI();
+  renderWorkstationBody();
 
   if (shouldFly) {
     setAutoOrbit(false);
-    flyTo(u.camPos, u.focusPos);
+    flyTo(z.camPos, z.focusPos);
   }
 }
 
-function closeInspector() {
-  selectedUnitId = null;
-  inspector.classList.remove("is-open");
-  inspector.setAttribute("aria-hidden", "true");
-  selectRing.material.opacity = 0;
-  document.querySelectorAll(".uq-btn").forEach((b) => b.classList.remove("is-active"));
+function closeWorkstation() {
+  selectedZoneId = null;
+  drawer.classList.remove("is-open");
+  drawer.setAttribute("aria-hidden", "true");
+  syncMasteryUI();
 }
 
-document.getElementById("insp-close")?.addEventListener("click", closeInspector);
-btnOrbit?.addEventListener("click", () => setAutoOrbit(!autoOrbit));
+document.getElementById("ws-close")?.addEventListener("click", closeWorkstation);
+document.querySelectorAll(".ws-tab[data-tab]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    activeTab = btn.getAttribute("data-tab");
+    renderWorkstationBody();
+  });
+});
+
+/* ==========================================================
+ * 13. Step-by-Step Real-Code Architecture Walkthrough Engine
+ * ========================================================== */
+const walkPanel = document.getElementById("walkthrough-panel");
+const wtBadge = document.getElementById("wt-badge");
+const wtTitle = document.getElementById("wt-title");
+const wtDesc = document.getElementById("wt-desc");
+const wtCode = document.getElementById("wt-code");
+const wtAutoBtn = document.getElementById("wt-auto");
+
+function applyWalkStep() {
+  if (!activeWalkthrough) return;
+  const wf = WALKTHROUGHS[activeWalkthrough];
+  const st = wf.steps[walkStepIdx];
+  if (!st) return;
+
+  wtBadge.textContent = st.badge;
+  wtBadge.style.color = wf.colorHex;
+  wtTitle.textContent = st.title;
+  wtDesc.textContent = st.desc;
+  wtCode.textContent = st.code;
+  walkPanel.style.setProperty("--wt-accent", wf.colorHex);
+  walkPanel.classList.add("is-open");
+  walkPanel.setAttribute("aria-hidden", "false");
+
+  if (teleMode) {
+    teleMode.textContent = wf.name;
+    teleMode.style.color = wf.colorHex;
+  }
+  if (teleHint) teleHint.textContent = st.title;
+
+  setAutoOrbit(false);
+  flyTo(st.camPos, st.target);
+  triggerZonePulse(st.zone, wf.simKind === "mvcc" && walkStepIdx === 1 ? "alarm" : "surge");
+}
+
+function startWalkthrough(wfId) {
+  if (!WALKTHROUGHS[wfId]) {
+    stopWalkthrough();
+    return;
+  }
+  activeWalkthrough = wfId;
+  walkStepIdx = 0;
+  walkAutoTimer = 0;
+  document.querySelectorAll(".sim-mode-btn").forEach((b) => {
+    b.classList.toggle("is-active", b.getAttribute("data-walk") === wfId);
+  });
+  applyWalkStep();
+}
+
+function stopWalkthrough() {
+  activeWalkthrough = null;
+  walkAutoPlay = false;
+  if (wtAutoBtn) wtAutoBtn.textContent = "自动演练";
+  walkPanel.classList.remove("is-open");
+  walkPanel.setAttribute("aria-hidden", "true");
+  document.querySelectorAll(".sim-mode-btn").forEach((b) => {
+    b.classList.toggle("is-active", b.getAttribute("data-walk") === "none");
+  });
+  if (teleMode) {
+    teleMode.textContent = "NOMINAL · 稳态运行";
+    teleMode.style.color = "";
+  }
+  if (teleHint) teleHint.textContent = "点击任意 3D 厂区开启考点打卡、面试压测，或启动下方全链路代码教学。";
+}
+
+document.getElementById("wt-prev")?.addEventListener("click", () => {
+  if (!activeWalkthrough) return;
+  const len = WALKTHROUGHS[activeWalkthrough].steps.length;
+  walkStepIdx = (walkStepIdx - 1 + len) % len;
+  walkAutoTimer = 0;
+  applyWalkStep();
+});
+
+document.getElementById("wt-next")?.addEventListener("click", () => {
+  if (!activeWalkthrough) return;
+  const len = WALKTHROUGHS[activeWalkthrough].steps.length;
+  walkStepIdx = (walkStepIdx + 1) % len;
+  walkAutoTimer = 0;
+  applyWalkStep();
+});
+
+wtAutoBtn?.addEventListener("click", () => {
+  walkAutoPlay = !walkAutoPlay;
+  walkAutoTimer = 0;
+  wtAutoBtn.textContent = walkAutoPlay ? "暂停演练" : "自动演练";
+});
+
+document.getElementById("wt-close")?.addEventListener("click", stopWalkthrough);
+
+document.querySelectorAll(".sim-mode-btn[data-walk]").forEach((btn) => {
+  btn.addEventListener("click", () => startWalkthrough(btn.getAttribute("data-walk")));
+});
 
 document.querySelectorAll(".cam-btn[data-cam]").forEach((btn) => {
   btn.addEventListener("click", () => {
@@ -1235,98 +1703,346 @@ document.querySelectorAll(".cam-btn[data-cam]").forEach((btn) => {
     if (!preset) return;
     document.querySelectorAll(".cam-btn").forEach((b) => b.classList.toggle("is-active", b === btn));
     flyTo(preset.pos, preset.target);
-    if (key === "aerial") setAutoOrbit(true);
-    else setAutoOrbit(false);
+    setAutoOrbit(key === "aerial");
   });
 });
 
 document.querySelectorAll(".uq-btn[data-focus]").forEach((btn) => {
-  btn.addEventListener("click", () => openInspector(btn.getAttribute("data-focus"), true));
+  btn.addEventListener("click", () => openWorkstation(btn.getAttribute("data-focus"), true));
 });
 
-const SIM_PROFILES = {
-  nominal: {
-    qps: "2,840 QPS",
-    lat: "14.2 ms",
-    modeText: "NOMINAL · STEADY",
-    modeClass: "is-cyan",
-    traces: [
-      "管廊主干稳态输送 · Redis 缓存命中率 99.3% · InnoDB 缓冲池命中 99.8%",
-      "MCP 催化主塔空闲待命 · 5 座裂解限流阀压力正常 · 点击任意装置查看源码"
-    ]
-  },
-  mcp: {
-    qps: "4,120 QPS",
-    lat: "38.6 ms",
-    modeText: "MCP AGENT TRACE",
-    modeClass: "is-cyan",
-    traces: [
-      "[STEP 1] U02 Redis Lua → EVALSHA {1, 3, 0} ALLOWED · 放行请求至主塔",
-      "[STEP 2] U01 MCP 主塔 → JSON-RPC tools/call(query_readonly_sql)",
-      "[STEP 3] JSqlParser AST 只读沙箱校验通过 → 路由至 U03 InnoDB 聚簇查询",
-      "[STEP 4] 返回 18 行聚合数据 · Prompt Cache 命中 -68% Token 成本"
-    ],
-    cam: "tower"
-  },
-  spike: {
-    qps: "12,480 QPS",
-    lat: "41.8 ms",
-    modeText: "SPIKE · 429 SHEDDING",
-    modeClass: "is-amber",
-    traces: [
-      "[ALERT] 流量突增 4.4× · U02 Redis 裂解炉全负荷触发 ZSET 429 削峰",
-      "[RESIZE] U04 ConcurrentHashMap 触发多线程 helpTransfer() · stride=16 协同搬迁",
-      "[GUARD] 下游 U03 InnoDB 连接池受保护，零雪崩，核心 P99 稳住 < 45ms"
-    ],
-    cam: "furnace"
-  },
-  mvcc: {
-    qps: "3,460 QPS",
-    lat: "27.4 ms",
-    modeText: "MVCC · GAP LOCK CHECK",
-    modeClass: "is-red",
-    traces: [
-      "[SNAPSHOT] 普通 SELECT 走 ReadView + Undo Log 版本链，全程无锁零阻塞",
-      "[CONTENTION] T1 & T2 并发 SELECT ... FOR UPDATE 持有 Gap Lock (10, 20)",
-      "[FIX] 建议改为 INSERT ON DUPLICATE KEY UPDATE 或 RC 隔离级别根治死锁"
-    ],
-    cam: "silos"
-  }
+btnOrbit?.addEventListener("click", () => setAutoOrbit(!autoOrbit));
+
+/* ==========================================================
+ * 13B. Projected 3D Floating Architectural Zone Markers & Mastery Radar
+ * ========================================================== */
+const markersLayer = document.getElementById("zone-markers");
+const btnLabels = document.getElementById("btn-labels");
+let showLabels = true;
+
+const MARKER_ANCHORS = {
+  juc:    { code: "A // JAVA & JUC",    pos: new THREE.Vector3(-28, 45, -24) },
+  innodb: { code: "B // INNODB MVCC",   pos: new THREE.Vector3(-34, 40,  20) },
+  redis:  { code: "C // REDIS LUA",     pos: new THREE.Vector3( 30, 34, -25) },
+  agent:  { code: "D // MCP & AGENT",   pos: new THREE.Vector3( 26, 45,  20) },
+  infra:  { code: "E // DOCKER & NET",  pos: new THREE.Vector3(-31, 17,  62) },
+  system: { code: "F // SYSTEM DESIGN", pos: new THREE.Vector3( 31, 19,  62) }
 };
 
-let traceIdx = 0;
-let traceTimer = 0;
-
-function setSimMode(nextMode) {
-  simMode = SIM_PROFILES[nextMode] ? nextMode : "nominal";
-  const prof = SIM_PROFILES[simMode];
-  document.querySelectorAll(".sim-mode-btn").forEach((b) => {
-    b.classList.toggle("is-active", b.getAttribute("data-sim") === simMode);
-  });
-  teleQps.textContent = prof.qps;
-  teleLat.textContent = prof.lat;
-  teleMode.textContent = prof.modeText;
-  teleMode.className = "tele-val " + prof.modeClass;
-  traceIdx = 0;
-  traceTimer = 0;
-  teleTrace.textContent = prof.traces[0];
-
-  if (prof.cam && CAM_PRESETS[prof.cam]) {
-    const p = CAM_PRESETS[prof.cam];
-    flyTo(p.pos, p.target);
-    document.querySelectorAll(".cam-btn").forEach((b) => {
-      b.classList.toggle("is-active", b.getAttribute("data-cam") === prof.cam);
-    });
-    setAutoOrbit(false);
+const markerEls = {};
+if (markersLayer) {
+  for (const [id, info] of Object.entries(MARKER_ANCHORS)) {
+    const z = ZONES[id];
+    const el = document.createElement("button");
+    el.type = "button";
+    el.className = "zone-marker";
+    el.style.setProperty("--zm-accent", z.accentHex);
+    el.innerHTML = `<span class="zm-pill"><span class="zm-dot"></span><span class="zm-code">${info.code}</span><span class="zm-pct">0%</span></span><span class="zm-stem"></span>`;
+    el.addEventListener("click", () => openWorkstation(id, true));
+    markersLayer.appendChild(el);
+    markerEls[id] = { el, pctEl: el.querySelector(".zm-pct"), anchor: info.pos };
   }
 }
 
-document.querySelectorAll(".sim-mode-btn[data-sim]").forEach((btn) => {
-  btn.addEventListener("click", () => setSimMode(btn.getAttribute("data-sim")));
+btnLabels?.addEventListener("click", () => {
+  showLabels = !showLabels;
+  btnLabels.setAttribute("aria-pressed", showLabels ? "true" : "false");
+  btnLabels.textContent = showLabels ? "标牌 ON" : "标牌 OFF";
+  if (markersLayer) markersLayer.classList.toggle("is-hidden", !showLabels);
 });
 
+const _projVec = new THREE.Vector3();
+function updateProjectedMarkers() {
+  if (!showLabels || !markersLayer) return;
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const hideForMobile = w < 860;
+  const radarOpen = radarModal?.classList.contains("is-open");
+  const drawerOpen = drawer?.classList.contains("is-open");
+  const walkOpen = walkPanel?.classList.contains("is-open");
+  for (const [id, mk] of Object.entries(markerEls)) {
+    if (hideForMobile || radarOpen) {
+      mk.el.style.opacity = "0";
+      mk.el.style.pointerEvents = "none";
+      continue;
+    }
+    _projVec.copy(mk.anchor).project(camera);
+    const inFront = _projVec.z > -1 && _projVec.z < 1;
+    const sx = (_projVec.x * 0.5 + 0.5) * w;
+    const sy = (-_projVec.y * 0.5 + 0.5) * h;
+    // Smart exclusion zones so floating 3D markers NEVER get clipped by the top navbar or collide with HUD cards!
+    const hitsTelemetry = sx < 316 && sy < 306;
+    const hitsDrawer = drawerOpen && sx > w - 455;
+    const hitsWalk = walkOpen && sx < 515 && sy > h - 385;
+    const inBounds = inFront && sx > 78 && sx < w - 78 && sy > 112 && sy < h - 94 && !hitsTelemetry && !hitsDrawer && !hitsWalk;
+    if (!inBounds) {
+      mk.el.style.opacity = "0";
+      mk.el.style.pointerEvents = "none";
+      continue;
+    }
+    mk.el.style.transform = `translate3d(${sx.toFixed(1)}px, ${sy.toFixed(1)}px, 0) translate(-50%, -100%)`;
+    mk.el.style.opacity = selectedZoneId && selectedZoneId !== id ? "0.45" : "1";
+    mk.el.style.pointerEvents = "auto";
+    mk.el.classList.toggle("is-selected", selectedZoneId === id);
+    const m = getZoneMastery(id);
+    mk.pctEl.textContent = `${m.pct}%`;
+  }
+}
+
+/* Aerospace Control-Room Keyboard Shortcuts (1-5 Cameras, Arrows Walkthrough, Space Orbit, Esc Close) */
+window.addEventListener("keydown", (e) => {
+  if (e.target && (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT")) return;
+  const camKeys = { "1": "aerial", "2": "tower", "3": "furnace", "4": "boulevard", "5": "tanks" };
+  if (camKeys[e.key]) {
+    const k = camKeys[e.key];
+    flyTo(CAM_PRESETS[k].pos, CAM_PRESETS[k].target);
+    document.querySelectorAll(".cam-btn").forEach((b) => b.classList.toggle("is-active", b.getAttribute("data-cam") === k));
+    setAutoOrbit(k === "aerial");
+  } else if (e.key === "Escape") {
+    closeRadar();
+    closeWorkstation();
+    stopWalkthrough();
+  } else if (e.key === " ") {
+    e.preventDefault();
+    setAutoOrbit(!autoOrbit);
+  } else if (e.key === "ArrowRight" && activeWalkthrough) {
+    document.getElementById("wt-next")?.click();
+  } else if (e.key === "ArrowLeft" && activeWalkthrough) {
+    document.getElementById("wt-prev")?.click();
+  }
+});
+
+/* Global 2027 Internship Mastery Radar Modal */
+const radarModal = document.getElementById("radar-modal");
+const radarGrid = document.getElementById("radar-grid");
+const radarRec = document.getElementById("radar-rec");
+
+function renderRadarModal() {
+  if (!radarGrid) return;
+  const entries = Object.values(ZONES).map((z) => {
+    const m = getZoneMastery(z.id);
+    let dPass = 0;
+    z.drills.forEach((_, i) => { if (store.drillsPassed[`${z.id}-${i}`]) dPass++; });
+    return { z, m, dPass, dTotal: z.drills.length };
+  });
+
+  radarGrid.innerHTML = entries.map(({ z, m, dPass, dTotal }) => `
+    <button type="button" class="radar-card" data-radar-zone="${z.id}" style="--rc-accent:${z.accentHex}">
+      <div class="rc-top">
+        <span class="rc-code">${z.short}</span>
+        <span class="rc-pct">${m.pct}%</span>
+      </div>
+      <div class="rc-bar"><span class="rc-fill" style="width:${m.pct}%"></span></div>
+      <div class="rc-meta">考点 ${m.done}/${m.total} · 面试压测 ${dPass}/${dTotal}</div>
+    </button>
+  `).join("");
+
+  radarGrid.querySelectorAll("[data-radar-zone]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      closeRadar();
+      openWorkstation(btn.getAttribute("data-radar-zone"), true);
+    });
+  });
+
+  const weakest = entries.slice().sort((a, b) => a.m.pct - b.m.pct)[0];
+  if (radarRec && weakest) {
+    radarRec.innerHTML = `当前薄弱厂区：<strong>${weakest.z.short}（${weakest.m.pct}%）</strong> · 推荐优先前往打卡与面试压测 <button type="button" class="mini-btn" id="radar-go-weak">直达攻克 →</button>`;
+    document.getElementById("radar-go-weak")?.addEventListener("click", () => {
+      closeRadar();
+      openWorkstation(weakest.z.id, true);
+    });
+  }
+}
+
+function openRadar() {
+  if (!radarModal) return;
+  renderRadarModal();
+  radarModal.classList.add("is-open");
+  radarModal.setAttribute("aria-hidden", "false");
+}
+function closeRadar() {
+  if (!radarModal) return;
+  radarModal.classList.remove("is-open");
+  radarModal.setAttribute("aria-hidden", "true");
+}
+
+document.getElementById("btn-radar-open")?.addEventListener("click", openRadar);
+document.getElementById("radar-close")?.addEventListener("click", closeRadar);
+radarModal?.addEventListener("click", (e) => { if (e.target === radarModal) closeRadar(); });
+
+/* Random 2027 Mock Interview Fly-To Challenge (flies straight to an unpassed zone & opens Drill tab!) */
+function launchMockChallenge() {
+  const candidates = [];
+  for (const z of Object.values(ZONES)) {
+    z.drills.forEach((_, idx) => {
+      if (!store.drillsPassed[`${z.id}-${idx}`]) candidates.push(z.id);
+    });
+  }
+  const pool = candidates.length ? candidates : Object.keys(ZONES);
+  const pickId = pool[Math.floor(Math.random() * pool.length)];
+  closeRadar();
+  stopWalkthrough();
+  activeTab = "drill";
+  openWorkstation(pickId, true);
+  triggerZonePulse(pickId, "surge");
+}
+document.getElementById("btn-mock-drill")?.addEventListener("click", launchMockChallenge);
+document.getElementById("radar-mock-btn")?.addEventListener("click", launchMockChallenge);
+
 /* ==========================================================
- * 11. Main 60fps Render Loop & Resize Handling
+ * 13C. Zero-Asset Web Audio Refinery Focus Soundscape & 25m Pomodoro
+ * ========================================================== */
+let audioCtx = null;
+let audioMaster = null;
+let soundOn = false;
+const btnSound = document.getElementById("btn-sound");
+
+function toggleRefinerySound() {
+  if (!soundOn) {
+    try {
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        audioCtx = new AC();
+        audioMaster = audioCtx.createGain();
+        audioMaster.gain.value = 0.0001;
+        audioMaster.connect(audioCtx.destination);
+
+        // Deep 56Hz + 112Hz nocturnal refinery turbine hum
+        const osc1 = audioCtx.createOscillator();
+        const osc2 = audioCtx.createOscillator();
+        const humGain = audioCtx.createGain();
+        const humFilter = audioCtx.createBiquadFilter();
+        osc1.type = "sine"; osc1.frequency.value = 56;
+        osc2.type = "triangle"; osc2.frequency.value = 112;
+        humFilter.type = "lowpass"; humFilter.frequency.value = 160;
+        humGain.gain.value = 0.07;
+        osc1.connect(humFilter); osc2.connect(humFilter);
+        humFilter.connect(humGain); humGain.connect(audioMaster);
+        osc1.start(); osc2.start();
+
+        // Soft distant petrochemical steam & coastal night breeze (filtered brown noise)
+        const bufLen = audioCtx.sampleRate * 3;
+        const buf = audioCtx.createBuffer(1, bufLen, audioCtx.sampleRate);
+        const data = buf.getChannelData(0);
+        let last = 0;
+        for (let i = 0; i < bufLen; i++) {
+          const white = Math.random() * 2 - 1;
+          last = (last + 0.03 * white) / 1.03;
+          data[i] = last * 3.2;
+        }
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buf;
+        noise.loop = true;
+        const nFilter = audioCtx.createBiquadFilter();
+        nFilter.type = "bandpass"; nFilter.frequency.value = 420; nFilter.Q.value = 0.55;
+        const nGain = audioCtx.createGain();
+        nGain.gain.value = 0.14;
+        noise.connect(nFilter); nFilter.connect(nGain); nGain.connect(audioMaster);
+        noise.start();
+      }
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      audioMaster.gain.cancelScheduledValues(audioCtx.currentTime);
+      audioMaster.gain.linearRampToValueAtTime(0.65, audioCtx.currentTime + 0.8);
+      soundOn = true;
+    } catch {
+      soundOn = false;
+    }
+  } else {
+    if (audioCtx && audioMaster) {
+      audioMaster.gain.cancelScheduledValues(audioCtx.currentTime);
+      audioMaster.gain.linearRampToValueAtTime(0.0001, audioCtx.currentTime + 0.45);
+    }
+    soundOn = false;
+  }
+  if (btnSound) {
+    btnSound.setAttribute("aria-pressed", soundOn ? "true" : "false");
+    btnSound.textContent = soundOn ? "声景 ON" : "声景 OFF";
+  }
+}
+btnSound?.addEventListener("click", toggleRefinerySound);
+
+/* 25-Minute Industrial Control-Room Focus Pomodoro Timer */
+const focusTimeEl = document.getElementById("focus-time");
+const focusBtn = document.getElementById("btn-focus-toggle");
+const focusResetBtn = document.getElementById("btn-focus-reset");
+let focusSec = 25 * 60;
+let focusRunning = false;
+let focusInterval = null;
+
+function renderFocusClock() {
+  if (!focusTimeEl) return;
+  const mm = String(Math.floor(focusSec / 60)).padStart(2, "0");
+  const ss = String(focusSec % 60).padStart(2, "0");
+  focusTimeEl.textContent = `${mm}:${ss}`;
+}
+
+function toggleFocusTimer() {
+  if (focusRunning) {
+    clearInterval(focusInterval);
+    focusRunning = false;
+    if (focusBtn) focusBtn.textContent = "继续专注";
+  } else {
+    if (focusSec <= 0) focusSec = 25 * 60;
+    focusRunning = true;
+    if (focusBtn) focusBtn.textContent = "暂停";
+    focusInterval = setInterval(() => {
+      focusSec = Math.max(0, focusSec - 1);
+      renderFocusClock();
+      if (focusSec === 0) {
+        clearInterval(focusInterval);
+        focusRunning = false;
+        if (focusBtn) focusBtn.textContent = "完成 ✓";
+        Object.keys(ZONES).forEach((id) => triggerZonePulse(id, "surge"));
+      }
+    }, 1000);
+  }
+}
+
+focusBtn?.addEventListener("click", toggleFocusTimer);
+focusResetBtn?.addEventListener("click", () => {
+  clearInterval(focusInterval);
+  focusRunning = false;
+  focusSec = 25 * 60;
+  renderFocusClock();
+  if (focusBtn) focusBtn.textContent = "开始专注";
+});
+renderFocusClock();
+
+document.getElementById("radar-export")?.addEventListener("click", () => {
+  const blob = new Blob([JSON.stringify(store, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "mjc-knowledge-refinery-progress.json";
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+const importInput = document.getElementById("radar-import-input");
+document.getElementById("radar-import-btn")?.addEventListener("click", () => importInput?.click());
+importInput?.addEventListener("change", () => {
+  const file = importInput.files?.[0];
+  if (!file) return;
+  file.text().then((txt) => {
+    const parsed = JSON.parse(txt);
+    if (parsed && typeof parsed === "object") {
+      store = {
+        checked: parsed.checked || {},
+        drillsPassed: parsed.drillsPassed || {},
+        notes: parsed.notes || {}
+      };
+      saveStore();
+      syncMasteryUI();
+      renderRadarModal();
+      if (selectedZoneId) renderWorkstationBody();
+    }
+  }).catch(() => {});
+});
+
+syncMasteryUI();
+
+/* ==========================================================
+ * 14. 60fps HDR Animation Loop (Beacons, Flares, Fans, Pulses, Twin Lights)
  * ========================================================== */
 let lastTime = performance.now();
 
@@ -1336,11 +2052,22 @@ function animate(now) {
   lastTime = now;
   const t = now * 0.001;
 
-  // Smooth inertial camera orbit & fly-to damping
-  if (autoOrbit && !isDown) {
-    desiredSph.theta += dt * 0.065;
+  // Walkthrough auto-advance every 6.5s
+  if (activeWalkthrough && walkAutoPlay) {
+    walkAutoTimer += dt;
+    if (walkAutoTimer > 6.5) {
+      walkAutoTimer = 0;
+      const len = WALKTHROUGHS[activeWalkthrough].steps.length;
+      walkStepIdx = (walkStepIdx + 1) % len;
+      applyWalkStep();
+    }
   }
-  const damp = 1 - Math.exp(-dt * 4.8);
+
+  // Smooth inertial camera orbit & fly-to
+  if (autoOrbit && !isDown) {
+    desiredSph.theta += dt * 0.048;
+  }
+  const damp = 1 - Math.exp(-dt * 4.6);
   sph.theta += (desiredSph.theta - sph.theta) * damp;
   sph.phi   += (desiredSph.phi - sph.phi) * damp;
   sph.r     += (desiredSph.r - sph.r) * damp;
@@ -1352,97 +2079,154 @@ function animate(now) {
     camTarget.z + sph.r * Math.sin(sph.phi) * Math.cos(sph.theta)
   );
   camera.lookAt(camTarget);
+  skyDome.position.copy(camera.position);
 
-  // Pulsing crimson aircraft warning beacons atop high towers & flare stacks
+  // Pulsing HDR crimson aircraft warning beacons
   for (let i = 0; i < beacons.length; i++) {
     const b = beacons[i];
-    const pulse = 0.25 + 0.75 * Math.pow(0.5 + 0.5 * Math.sin(t * 2.4 + b.phase), 2);
-    b.sprite.material.opacity = pulse;
-    const sc = 3.8 + pulse * 2.4;
-    b.sprite.scale.set(sc, sc, 1);
+    const p = 0.25 + 0.75 * Math.pow(0.5 + 0.5 * Math.sin(t * 2.2 + b.phase), 3);
+    b.mat.color.setRGB(6.8 * p, 0.48 * p, 0.65 * p);
   }
 
-  // Animate rising soft steam plumes from furnace stacks & flare chimneys
+  // Live flickering refinery flare flames
+  for (let i = 0; i < flares.length; i++) {
+    const f = flares[i];
+    const fl = 0.86 + 0.28 * Math.sin(t * 11.0 + f.phase) + 0.14 * Math.cos(t * 19.3 + f.phase);
+    f.cone.scale.set(0.92 + fl * 0.14, fl, 0.92 + fl * 0.14);
+  }
+
+  // Spinning Fin-Fan Air-Cooler rotors in Zone B
+  for (let i = 0; i < fanRotors.length; i++) {
+    fanRotors[i].rotation.y += dt * (4.5 + i * 0.4);
+  }
+
+  // Soft rising steam plumes from cracking furnaces & chimneys
   const posAttr = steamGeo.attributes.position;
+  const activeSim = activeWalkthrough ? WALKTHROUGHS[activeWalkthrough].simKind : "nominal";
   for (let i = 0; i < STEAM_COUNT; i++) {
     const m = steamMeta[i];
-    m.age = (m.age + dt * m.speed * (simMode === "spike" ? 1.55 : 1.0)) % 1;
-    const rise = m.age * 20;
-    const sway = Math.sin(t * 0.7 + i) * m.age * 1.8;
-    posAttr.setXYZ(
-      i,
-      m.anchor.x + m.age * m.driftX + sway,
-      m.anchor.y + rise,
-      m.anchor.z + m.age * m.driftZ
-    );
+    m.age = (m.age + dt * m.speed * (activeSim === "spike" ? 1.5 : 1.0)) % 1;
+    const rise = m.age * 24;
+    const sway = Math.sin(t * 0.65 + i) * m.age * 2.1;
+    posAttr.setXYZ(i, m.anchor.x + m.age * m.driftX + sway, m.anchor.y + rise, m.anchor.z + m.age * m.driftZ);
   }
   posAttr.needsUpdate = true;
 
-  // Animate luminous telemetry packets racing along 3D overhead pipes!
-  const speedMult = simMode === "spike" ? 2.4 : simMode === "mcp" ? 1.5 : 1.0;
-  for (let i = 0; i < packets.length; i++) {
-    const pk = packets[i];
-    pk.u = (pk.u + dt * pk.baseSpeed * speedMult) % 1;
-    const pos = samplePolyline(pk.path.pts, pk.u);
-    pk.sprite.position.copy(pos);
+  // HDR glowing telemetry bolts racing inside elevated pipes
+  const speedMult = activeSim === "spike" ? 2.3 : activeSim === "mcp" ? 1.55 : 1.0;
+  for (let i = 0; i < pulses.length; i++) {
+    const pk = pulses[i];
+    pk.u = (pk.u + dt * pk.speed * speedMult) % 1;
+    samplePolyline(pk.path.pts, pk.u, _pVec);
+    samplePolyline(pk.path.pts, pk.u + 0.008, _pNext);
+    pk.mesh.position.copy(_pVec);
+    pk.mesh.lookAt(_pNext);
 
-    const highlighted = simMode === "nominal" || pk.path.role === simMode;
-    if (simMode === "spike" && pk.path.role === "spike") {
-      pk.sprite.material.map = texGlowAmber;
-      pk.sprite.scale.set(3.8, 3.8, 1);
-      pk.sprite.material.opacity = 1.0;
-    } else if (simMode === "mvcc" && pk.path.role === "mvcc") {
-      pk.sprite.material.map = i % 2 === 0 ? texGlowRed : texGlowCyan;
-      pk.sprite.scale.set(3.5, 3.5, 1);
-      pk.sprite.material.opacity = 1.0;
+    const isFocused = activeSim === "nominal" || pk.path.role === activeSim;
+    if (activeSim === "spike" && pk.path.role === "spike") {
+      pk.mat.color.setRGB(5.8, 2.9, 0.55);
+      pk.mesh.scale.set(1.2, 1.2, 1.5);
+    } else if (activeSim === "mvcc" && pk.path.role === "mvcc") {
+      if (i % 2 === 0) pk.mat.color.setRGB(6.2, 0.65, 0.80);
+      else pk.mat.color.setRGB(2.4, 4.4, 5.4);
+      pk.mesh.scale.set(1.15, 1.15, 1.4);
+    } else if (isFocused) {
+      pk.mat.color.setRGB(2.0, 4.2, 5.2);
+      pk.mesh.scale.set(1.0, 1.0, 1.15);
     } else {
-      pk.sprite.material.map = highlighted ? texGlowCyan : texGlowCyan;
-      const sc = highlighted ? 3.1 : 1.6;
-      pk.sprite.scale.set(sc, sc, 1);
-      pk.sprite.material.opacity = highlighted ? 0.95 : 0.28;
+      pk.mat.color.setRGB(0.45, 0.95, 1.25);
+      pk.mesh.scale.set(0.65, 0.65, 0.75);
     }
   }
 
-  // Dynamic furnace glow & ConcurrentHashMap bucket silo migration wave
-  ptFurnace.intensity = (simMode === "spike" ? 185 : 125) + Math.sin(t * 3.8) * 14;
-  ptInno.intensity = (simMode === "mvcc" ? 150 : 85) + Math.sin(t * 4.5) * 18;
+  // Physical Knowledge Twin: Zone Lights & Ground Rings respond live to Mastery %, Drills & Alarms!
+  for (const [id, zl] of Object.entries(zoneLights)) {
+    const m = getZoneMastery(id);
+    const masteryFactor = 0.55 + (m.pct / 100) * 0.75;
+    const zr = zoneRings[id];
+    const isSel = selectedZoneId === id;
+
+    if (t < zl.alarmUntil) {
+      const flash = 0.5 + 0.5 * Math.sin(t * 16.0);
+      zl.light.color.setHex(0xff384c);
+      zl.light.intensity = zl.base * (1.2 + flash * 1.1);
+      if (zr) {
+        zr.mat.color.setRGB(6.0, 0.55, 0.65);
+        zr.mat.opacity = 0.55 + flash * 0.40;
+      }
+    } else if (t < zl.surgeUntil) {
+      zl.light.color.copy(zl.baseColor);
+      zl.light.intensity = zl.base * 1.85;
+      if (zr) {
+        zr.mat.color.copy(zr.baseColor).multiplyScalar(3.6);
+        zr.mat.opacity = 0.88;
+      }
+    } else {
+      zl.light.color.copy(zl.baseColor);
+      zl.light.intensity = zl.base * masteryFactor + Math.sin(t * 2.4 + id.length) * 8;
+      if (zr) {
+        zr.mat.color.copy(zr.baseColor).multiplyScalar(isSel ? 2.8 : 1.1 + (m.pct / 100) * 1.2);
+        zr.mat.opacity = isSel ? 0.72 + 0.16 * Math.sin(t * 3.2) : 0.14 + (m.pct / 100) * 0.24;
+      }
+    }
+  }
+
+  // ConcurrentHashMap 4x4 Bucket Silos dynamic wave (subtle crisp technical rings, zero white blowout!)
   for (let i = 0; i < siloHighlights.length; i++) {
     const sh = siloHighlights[i];
-    if (simMode === "spike") {
+    if (activeSim === "spike") {
       const wave = Math.sin(t * 6.0 - sh.index * 0.45);
-      sh.mesh.material.color.setHex(wave > 0.25 ? 0xf5b841 : 0x6ce6ff);
+      if (wave > 0.2) sh.mat.color.setRGB(3.2, 1.8, 0.42);
+      else sh.mat.color.setRGB(0.95, 2.2, 2.9);
     } else {
-      sh.mesh.material.color.setHex(0x3b86b8);
+      const m = getZoneMastery("system");
+      const lit = sh.index < Math.ceil((m.pct / 100) * 16);
+      if (lit) sh.mat.color.setRGB(0.90, 2.1, 2.8);
+      else sh.mat.color.setRGB(0.24, 0.58, 0.84);
     }
   }
 
-  // Gentle selection ring pulse
-  if (selectedUnitId) {
-    selectRing.material.opacity = 0.55 + 0.30 * Math.sin(t * 3.2);
-  }
+  // Update 3D projected architectural zone beacon labels smoothly at 60fps
+  updateProjectedMarkers();
 
-  // Cycle telemetry trace message every 3.4s
-  traceTimer += dt;
-  if (traceTimer > 3.4) {
-    traceTimer = 0;
-    const traces = SIM_PROFILES[simMode].traces;
-    traceIdx = (traceIdx + 1) % traces.length;
-    teleTrace.textContent = traces[traceIdx];
-  }
-
-  renderer.render(scene, camera);
+  // Render full HDR Selective Bloom + Anamorphic Flare + Filmic ACES Composite!
+  hdrPipeline.render(scene, camera, t);
 }
 
 window.addEventListener("resize", () => {
   camera.aspect = window.innerWidth / window.innerHeight;
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
+  hdrPipeline.resize(window.innerWidth, window.innerHeight);
 });
 
+// Deterministic camera snap helper for visual regression verification & instant jump
+window.__snapCam = (presetKey) => {
+  const p = CAM_PRESETS[presetKey];
+  if (!p) return false;
+  flyTo(p.pos, p.target);
+  sph.theta = desiredSph.theta;
+  sph.phi = desiredSph.phi;
+  sph.r = desiredSph.r;
+  camTarget.copy(desiredTarget);
+  setAutoOrbit(false);
+  document.querySelectorAll(".cam-btn").forEach((b) => b.classList.toggle("is-active", b.getAttribute("data-cam") === presetKey));
+  return true;
+};
+window.__snapNow = () => {
+  sph.theta = desiredSph.theta;
+  sph.phi = desiredSph.phi;
+  sph.r = desiredSph.r;
+  camTarget.copy(desiredTarget);
+  return true;
+};
+
 window.__foundryState = () => ({
-  simMode,
-  selectedUnitId,
+  selectedZoneId,
+  activeWalkthrough,
+  walkStepIdx,
   autoOrbit,
+  globalMastery: getGlobalMastery(),
   drawCalls: renderer.info.render.calls,
   triangles: renderer.info.render.triangles,
   camPos: camera.position.toArray().map((n) => Number(n.toFixed(1)))

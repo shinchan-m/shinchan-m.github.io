@@ -3,115 +3,173 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>内核炼厂 · CORE REFINERY 3D | MJC no Gakushuu Note</title>
-<meta name="description" content="以现代石化重工业夜景美学重构 Java 后端与 AI Agent 分布式架构：可交互 3D 蒸馏塔、热裂解限流炉阵、InnoDB 加氢反应器与立体钢铁管廊。">
+<title>知识炼厂 · KNOWLEDGE REFINERY 3D | MJC no Gakushuu Note</title>
+<meta name="description" content="以镇海炼化现代石化重工业夜景美学构建的 3D 后端工程学习中枢：360m 六大厂区映射 Java/JUC、InnoDB/MVCC、Redis 高并发与 MCP AI Agent 知识体系，内置考点打卡、面试压测与分步代码全链路演练。">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
-<meta name="theme-color" content="#040B12">
+<meta name="theme-color" content="#02070D">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="foundry.css?v=20261217a">
+<link rel="stylesheet" href="foundry.css?v=20261217e">
 </head>
 <body>
 
-<canvas id="refinery-canvas" aria-label="内核炼厂 3D 现代工业架构互动场景"></canvas>
+<canvas id="refinery-canvas" aria-label="知识炼厂 3D 镇海炼化风格现代重工业后端学习中枢"></canvas>
 
-<!-- Subtle atmospheric top/bottom cinema vignette -->
-<div class="cinema-vignette" aria-hidden="true"></div>
+<!-- 3D Projected Floating Architectural Zone Beacon Labels -->
+<div class="zone-markers" id="zone-markers" aria-label="厂区 3D 标牌"></div>
 
-<!-- Top Industrial Minimal Header -->
+<!-- Top Ultra-Slim Industrial Glass Navigation Bar -->
 <header class="hud-top">
   <div class="hud-brand">
     <span class="beacon-dot" aria-hidden="true"></span>
-    <a href="../index.html#home" class="brand-code">MJC // CORE REFINERY 3D</a>
-    <span class="brand-sub">分布式架构重工业内核展厅</span>
+    <a href="../index.html#home" class="brand-code">MJC // KNOWLEDGE REFINERY</a>
+    <button type="button" class="mastery-pill" id="btn-radar-open" title="打开 2027 实习学习雷达与总览">
+      <span class="mp-label">MASTERY</span>
+      <span class="mp-track"><span class="mp-fill" id="global-bar" style="width:38%"></span></span>
+      <span class="mp-pct" id="global-pct">38%</span>
+      <span class="mp-count" id="global-count">12/32 考点</span>
+    </button>
   </div>
 
-  <nav class="cam-pills" aria-label="机位视角">
-    <button type="button" class="cam-btn is-active" data-cam="aerial">01 航拍全景</button>
+  <nav class="cam-pills" aria-label="电影级机位视角">
+    <button type="button" class="cam-btn is-active" data-cam="aerial">01 中轴航拍</button>
     <button type="button" class="cam-btn" data-cam="tower">02 主塔仰视</button>
-    <button type="button" class="cam-btn" data-cam="furnace">03 炉阵管廊</button>
-    <button type="button" class="cam-btn" data-cam="silos">04 罐区巡检</button>
+    <button type="button" class="cam-btn" data-cam="furnace">03 裂解炉阵</button>
+    <button type="button" class="cam-btn" data-cam="boulevard">04 管廊穿行</button>
+    <button type="button" class="cam-btn" data-cam="tanks">05 罐区全览</button>
   </nav>
 
   <div class="hud-actions">
-    <button type="button" class="hud-chip" id="btn-orbit" aria-pressed="true" title="开关自动巡航">自动巡航 ON</button>
-    <a class="hud-back" href="../index.html#home">← 返回画廊</a>
+    <button type="button" class="hud-chip" id="btn-sound" aria-pressed="false" title="开关重工业夜景白噪专注声景">声景 OFF</button>
+    <button type="button" class="hud-chip" id="btn-labels" aria-pressed="true" title="开关 3D 厂区悬浮标牌">标牌 ON</button>
+    <button type="button" class="hud-chip" id="btn-orbit" aria-pressed="true" title="开关自动巡航">巡航 ON</button>
+    <a class="hud-back" href="../index.html#home">← 返回博客</a>
   </div>
 </header>
 
-<!-- Whisper-quiet Left Live Telemetry Strip -->
+<!-- Whisper-Quiet Left Learning Telemetry Strip -->
 <aside class="hud-telemetry" aria-live="polite">
   <div class="tele-row">
-    <span class="tele-label">PLANT LOAD</span>
-    <span class="tele-val" id="tele-qps">2,840 QPS</span>
+    <span class="tele-label">KNOWLEDGE LOAD</span>
+    <span class="tele-val is-cyan" id="tele-mastery">36% (12/33)</span>
   </div>
   <div class="tele-row">
-    <span class="tele-label">P99 LATENCY</span>
-    <span class="tele-val" id="tele-lat">14.2 ms</span>
+    <span class="tele-label">INTERVIEW DRILLS</span>
+    <span class="tele-val is-amber" id="tele-drills">0 / 18 PASS</span>
   </div>
   <div class="tele-row">
-    <span class="tele-label">ACTIVE FLOW</span>
-    <span class="tele-val is-cyan" id="tele-mode">NOMINAL · STEADY</span>
+    <span class="tele-label">PLANT STATUS</span>
+    <span class="tele-val" id="tele-mode">NOMINAL · 稳态运行</span>
   </div>
-  <div class="tele-trace" id="tele-trace">点击任意 3D 装置塔体查看底层架构，或启动下方实时链路仿真。</div>
+  <div class="tele-hint" id="tele-hint">点击任意 3D 厂区开启考点打卡、面试压测，或启动下方全链路代码教学。</div>
+  <div class="focus-bar" aria-label="25 分钟番茄学习专注钟">
+    <span class="focus-clock" id="focus-time">25:00</span>
+    <div class="focus-btns">
+      <button type="button" class="focus-btn" id="btn-focus-toggle">开始专注</button>
+      <button type="button" class="focus-btn is-dim" id="btn-focus-reset" title="重置计时">↺</button>
+    </div>
+  </div>
+  <button type="button" class="tele-action-btn" id="btn-mock-drill">⚡ 随机大厂面试抽查 →</button>
 </aside>
 
-<!-- Hover Tooltip (follows pointer over 3D units) -->
+<!-- Step-by-Step Real-Code Architecture Walkthrough Floating Card (Bottom-Left) -->
+<section class="walkthrough-panel" id="walkthrough-panel" aria-label="全链路代码分步教学" aria-hidden="true">
+  <div class="wt-head">
+    <span class="wt-badge" id="wt-badge">STEP 01 / 04</span>
+    <div class="wt-ctrl">
+      <button type="button" class="wt-btn" id="wt-prev" title="上一步">←</button>
+      <button type="button" class="wt-btn" id="wt-next" title="下一步">→</button>
+      <button type="button" class="wt-btn is-auto" id="wt-auto">自动演练</button>
+      <button type="button" class="wt-btn" id="wt-close" aria-label="关闭教学">×</button>
+    </div>
+  </div>
+  <h3 class="wt-title" id="wt-title">步骤标题</h3>
+  <p class="wt-desc" id="wt-desc"></p>
+  <pre class="wt-code"><code id="wt-code"></code></pre>
+</section>
+
+<!-- Hover Tooltip over 3D Industrial Learning Zones -->
 <div class="unit-tooltip" id="unit-tooltip" aria-hidden="true"></div>
 
-<!-- Collapsible Right Unit Engineering Inspector Drawer -->
-<aside class="inspector" id="inspector" aria-label="工业装置技术规格" aria-hidden="true">
-  <div class="insp-head">
-    <div>
-      <div class="insp-code" id="insp-code">UNIT 01 · FRACTIONATOR</div>
-      <h2 class="insp-title" id="insp-title">MCP &amp; AI Agent 主蒸馏塔</h2>
+<!-- Collapsible Right 3-Tab Backend Learning Workstation Drawer -->
+<aside class="workstation" id="workstation" aria-label="厂区学习工作台" aria-hidden="true">
+  <div class="ws-head">
+    <div class="ws-head-main">
+      <div class="ws-code" id="ws-code">ZONE A · JAVA CORE &amp; JUC</div>
+      <h2 class="ws-title" id="ws-title">Java 核心与 JUC 并发精馏主塔群</h2>
+      <div class="ws-sub" id="ws-sub"></div>
     </div>
-    <button type="button" class="insp-close" id="insp-close" aria-label="关闭详情面板">×</button>
+    <button type="button" class="ws-close" id="ws-close" aria-label="关闭工作台">×</button>
   </div>
 
-  <p class="insp-desc" id="insp-desc"></p>
-
-  <div class="insp-metrics" id="insp-metrics"></div>
-
-  <div class="insp-specs">
-    <div class="insp-specs-head">CORE MECHANISMS</div>
-    <ul class="insp-list" id="insp-list"></ul>
+  <div class="ws-progress">
+    <div class="ws-prog-bar"><div class="ws-prog-fill" id="ws-mastery-fill" style="width:50%"></div></div>
+    <div class="ws-prog-text" id="ws-mastery-text">本区掌握度 50% · 3/6 考点</div>
   </div>
 
-  <div class="insp-foot">
-    <a class="insp-cta" id="insp-link" href="../posts/mcp-protocol-langchain4j-architecture.html">阅读对应技术专著 <span>→</span></a>
+  <div class="ws-tabs" role="tablist" aria-label="学习模式切换">
+    <button type="button" class="ws-tab is-active" data-tab="checklist" role="tab">考点打卡</button>
+    <button type="button" class="ws-tab" data-tab="drill" role="tab">面试压测</button>
+    <button type="button" class="ws-tab" data-tab="notes" role="tab">学习日志</button>
   </div>
+
+  <div class="ws-body" id="ws-body"></div>
+
+  <div class="ws-foot" id="ws-links"></div>
 </aside>
 
-<!-- Bottom Frosted Industrial Control Dock -->
+<!-- Bottom Minimal Control Dock: 3 Real-Code Walkthroughs + 6 Learning Zones -->
 <footer class="hud-bottom">
-  <div class="sim-dock" role="group" aria-label="实时架构仿真模式">
-    <button type="button" class="sim-mode-btn is-active" data-sim="nominal">
-      <span class="dot cyan"></span>稳态巡航
+  <div class="sim-dock" role="group" aria-label="全链路真实代码演练">
+    <button type="button" class="sim-mode-btn is-active" data-walk="none">
+      <span class="dot slate"></span>自由巡检
     </button>
-    <button type="button" class="sim-mode-btn" data-sim="mcp">
-      <span class="dot cyan"></span>MCP 链路追踪
+    <button type="button" class="sim-mode-btn" data-walk="mcp_flow">
+      <span class="dot cyan"></span>MCP 全链路追踪
     </button>
-    <button type="button" class="sim-mode-btn" data-sim="spike">
-      <span class="dot amber"></span>12K QPS 突发压测
+    <button type="button" class="sim-mode-btn" data-walk="spike_flow">
+      <span class="dot amber"></span>12K QPS 压测防线
     </button>
-    <button type="button" class="sim-mode-btn" data-sim="mvcc">
-      <span class="dot red"></span>MVCC / 间隙锁巡检
+    <button type="button" class="sim-mode-btn" data-walk="mvcc_flow">
+      <span class="dot red"></span>MVCC 间隙锁实录
     </button>
   </div>
 
-  <div class="unit-quickbar" aria-label="快捷定位装置">
-    <button type="button" class="uq-btn" data-focus="mcp">U01 MCP主塔</button>
-    <button type="button" class="uq-btn" data-focus="redis">U02 Redis炉阵</button>
-    <button type="button" class="uq-btn" data-focus="innodb">U03 InnoDB塔组</button>
-    <button type="button" class="uq-btn" data-focus="chm">U04 并发罐区</button>
-    <button type="button" class="uq-btn" data-focus="pipe">U05 传输管廊</button>
+  <div class="unit-quickbar" aria-label="6 大后端学习厂区快捷定位">
+    <button type="button" class="uq-btn" data-focus="juc">A Java/JUC <span class="uq-pct">50%</span></button>
+    <button type="button" class="uq-btn" data-focus="innodb">B InnoDB <span class="uq-pct">33%</span></button>
+    <button type="button" class="uq-btn" data-focus="redis">C Redis炉阵 <span class="uq-pct">40%</span></button>
+    <button type="button" class="uq-btn" data-focus="agent">D MCP/Agent <span class="uq-pct">40%</span></button>
+    <button type="button" class="uq-btn" data-focus="infra">E 管廊/Docker <span class="uq-pct">40%</span></button>
+    <button type="button" class="uq-btn" data-focus="system">F 系统设计 <span class="uq-pct">20%</span></button>
   </div>
-
-  <div class="hud-hint">拖拽旋转 · 滚轮缩放 · 点击装置查看源码</div>
 </footer>
 
-<script type="module" src="foundry.js?v=20261217a"></script>
+<!-- Global 2027 Internship Mastery Radar Overview Modal -->
+<div class="radar-modal" id="radar-modal" aria-hidden="true" role="dialog" aria-label="后端学习雷达总览">
+  <div class="radar-dialog">
+    <div class="radar-head">
+      <div>
+        <div class="ws-code">2027 INTERNSHIP · BACKEND LEARNING RADAR</div>
+        <h2 class="ws-title">六大知识厂区精通度总览</h2>
+      </div>
+      <button type="button" class="ws-close" id="radar-close" aria-label="关闭总览">×</button>
+    </div>
+    <div class="radar-grid" id="radar-grid"></div>
+    <div class="radar-rec" id="radar-rec"></div>
+    <div class="radar-foot">
+      <span class="notes-status">所有打卡、压测与学习日志均实时持久化于本机</span>
+      <div class="notes-btns">
+        <button type="button" class="mini-btn is-accent" id="radar-mock-btn">⚡ 随机面试抽查</button>
+        <input type="file" id="radar-import-input" accept="application/json" hidden>
+        <button type="button" class="mini-btn" id="radar-import-btn">导入存档 JSON</button>
+        <button type="button" class="mini-btn" id="radar-export">导出学习档案</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="foundry.js?v=20261217e"></script>
 </body>
 </html>
