@@ -630,6 +630,11 @@ function addHeroColumn(x, z, rBase, height, tiers = 9, opts = {}) {
   if (hasBeacon) {
     B.cDark.add(x, height + rTop + 2.2, z, 0.08, 4.4, 0.08);
     addBeacon(x, height + rTop + 4.5, z, x * 0.14 + z * 0.11, 0.30);
+    // Authentic Petrochemical Tower Top Maintenance Davit Crane Arm (Photo 2 signature!)
+    const da = angleOffset + 0.8;
+    const dx = Math.cos(da), dz = Math.sin(da);
+    B.yellow.add(x + dx * (rTop * 0.65), height + rTop + 1.1, z + dz * (rTop * 0.65), 0.16, 2.4, 0.16);
+    B.yellow.add(x + dx * (rTop * 1.35), height + rTop + 2.2, z + dz * (rTop * 1.35), 0.14, 0.14, rTop * 1.6, 0, Math.atan2(dx, dz), 0);
   }
 }
 
@@ -1321,6 +1326,29 @@ let radarDish = null;
       B.blue.add(bx, h + 12, bz, 1.4, 24, 1.4);
       B.blue.add(bx + 8, h + 22, bz, 18, 1.1, 1.1);
       B.hdrAmber.add(bx + 15, h + 22.8, bz, 0.6, 0.6, 0.6);
+    }
+  }
+
+  // Far-Horizon Coastal Cable-Stayed Sea Bridge Silhouette (Ningbo Zhenhai Harbor Soul at Z = -248!)
+  const bz = -248;
+  const deckY = 14.5;
+  B.dark.add(0, deckY, bz, 360, 1.2, 4.2);
+  // Warm sodium highway deck light strip sparkling across the distant bay
+  for (let bx = -165; bx <= 165; bx += 11) {
+    B.hdrPinA.add(bx, deckY + 1.2, bz + 1.4, 0.22, 0.22, 0.22);
+  }
+  // Twin A-frame bridge pylons with slender stay-cables & pulsing crimson aircraft beacons!
+  for (const px of [-64, 64]) {
+    addStrut(B.blue, px - 5.5, 0, bz, px - 1.2, 62, bz, 1.15);
+    addStrut(B.blue, px + 5.5, 0, bz, px + 1.2, 62, bz, 1.15);
+    B.blue.add(px, 32, bz, 7.2, 1.2, 1.2);
+    B.blue.add(px, 52, bz, 4.4, 1.0, 1.0);
+    addBeacon(px, 63.5, bz, px * 0.04, 0.42);
+    for (let c = 1; c <= 6; c++) {
+      const span = c * 9.5;
+      const topY = 58 - c * 3.8;
+      addStrut(B.cPipe, px, topY, bz, px - span, deckY + 0.6, bz, 0.09);
+      addStrut(B.cPipe, px, topY, bz, px + span, deckY + 0.6, bz, 0.09);
     }
   }
 })();
@@ -2097,7 +2125,7 @@ function updateProjectedMarkers() {
   const hideForMobile = w < 860;
   const radarOpen = radarModal?.classList.contains("is-open");
   const drawerOpen = drawer?.classList.contains("is-open");
-  const walkOpen = walkPanel?.classList.contains("is-open");
+  const walkOpen = walkPanel?.classList.contains("is-open") || examPanel?.classList.contains("is-open");
   for (const [id, mk] of Object.entries(markerEls)) {
     if (hideForMobile || radarOpen) {
       mk.el.style.opacity = "0";
@@ -2128,21 +2156,188 @@ function updateProjectedMarkers() {
   }
 }
 
-/* Pure Cinema / 4K Wallpaper Immersion Toggle (Shortcut: H) */
+/* Pure Cinema / 4K Wallpaper Immersion Toggle + Automated 5-Shot Drone Showreel (Shortcut: H) */
 const btnCinema = document.getElementById("btn-cinema");
 const btnCinemaExit = document.getElementById("btn-cinema-exit");
+const SHOWREEL_KEYS = ["aerial", "tower", "furnace", "boulevard", "tanks"];
+let showreelActive = false;
+let showreelIdx = 0;
+let showreelTimer = 0;
+
 function setCinemaMode(on) {
   document.body.classList.toggle("is-cinema", !!on);
   if (btnCinema) btnCinema.setAttribute("aria-pressed", on ? "true" : "false");
+  showreelActive = !!on;
+  showreelTimer = 0;
   if (on) {
     closeRadar();
     closeWorkstation();
     stopWalkthrough();
+    closeMockExam();
     setAutoOrbit(true);
   }
 }
 btnCinema?.addEventListener("click", () => setCinemaMode(!document.body.classList.contains("is-cinema")));
 btnCinemaExit?.addEventListener("click", () => setCinemaMode(false));
+
+/* ==========================================================
+ * 13D. 5-Question Timed Cross-Zone 2027 Mock Interview Sprint
+ * ========================================================== */
+const examPanel = document.getElementById("exam-panel");
+const examProg = document.getElementById("exam-prog");
+const examTimerEl = document.getElementById("exam-timer");
+const examBody = document.getElementById("exam-body");
+let examState = null;
+let examTick = null;
+
+function closeMockExam() {
+  if (examTick) { clearInterval(examTick); examTick = null; }
+  examState = null;
+  if (examPanel) {
+    examPanel.classList.remove("is-open");
+    examPanel.setAttribute("aria-hidden", "true");
+  }
+  document.body.classList.remove("has-walkthrough");
+}
+
+function startMockExam() {
+  closeRadar();
+  closeWorkstation();
+  stopWalkthrough();
+  setCinemaMode(false);
+
+  // Pick 5 diverse high-value questions across 5 distinct refinery zones!
+  const zoneIds = Object.keys(ZONES).slice().sort(() => Math.random() - 0.5).slice(0, 5);
+  const questions = zoneIds.map((zid) => {
+    const z = ZONES[zid];
+    const dIdx = Math.floor(Math.random() * z.drills.length);
+    return { zoneId: zid, drillIdx: dIdx, zone: z, drill: z.drills[dIdx], picked: null, correct: false };
+  });
+
+  examState = { questions, idx: 0, secLeft: 180, finished: false };
+  if (examTick) clearInterval(examTick);
+  examTick = setInterval(() => {
+    if (!examState || examState.finished) return;
+    examState.secLeft = Math.max(0, examState.secLeft - 1);
+    const m = String(Math.floor(examState.secLeft / 60)).padStart(2, "0");
+    const s = String(examState.secLeft % 60).padStart(2, "0");
+    if (examTimerEl) examTimerEl.textContent = `${m}:${s}`;
+    if (examState.secLeft === 0) finishMockExam();
+  }, 1000);
+
+  if (examTimerEl) examTimerEl.textContent = "03:00";
+  document.body.classList.add("has-walkthrough");
+  examPanel?.classList.add("is-open");
+  examPanel?.setAttribute("aria-hidden", "false");
+  renderMockExamStep();
+}
+
+function renderMockExamStep() {
+  if (!examState || !examBody) return;
+  const item = examState.questions[examState.idx];
+  const z = item.zone;
+  if (examProg) examProg.textContent = `MOCK INTERVIEW · Q${examState.idx + 1} / 5 · ${z.short}`;
+  examPanel?.style.setProperty("--wt-accent", z.accentHex);
+
+  // Fly 3D camera dramatically to this question's refinery zone!
+  setAutoOrbit(false);
+  flyTo(z.camPos, z.focusPos);
+  selectedZoneId = z.id;
+  syncMasteryUI();
+
+  examBody.innerHTML = `
+    <div class="exam-q">${item.drill.q}</div>
+    <div class="drill-opts">
+      ${item.drill.options.map((opt, oIdx) => `
+        <button type="button" class="drill-opt" data-eo="${oIdx}">
+          <span class="opt-key">${String.fromCharCode(65 + oIdx)}</span>
+          <span>${opt}</span>
+        </button>
+      `).join("")}
+    </div>
+    <div class="drill-explain" id="exam-exp"></div>
+    <div class="exam-actions" id="exam-next-wrap" style="display:none">
+      <button type="button" class="mini-btn is-accent" id="exam-next-btn">${examState.idx < 4 ? "下一站飞镜 →" : "生成 2027 评估报告 →"}</button>
+    </div>
+  `;
+
+  examBody.querySelectorAll("[data-eo]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      if (item.picked !== null) return;
+      const oIdx = Number(btn.getAttribute("data-eo"));
+      item.picked = oIdx;
+      item.correct = oIdx === item.drill.answer;
+      const dk = `${item.zoneId}-${item.drillIdx}`;
+      const exp = document.getElementById("exam-exp");
+      if (item.correct) {
+        btn.classList.add("is-right");
+        if (!store.drillsPassed[dk]) bumpDaily("drills");
+        store.drillsPassed[dk] = true;
+        delete store.drillsWrong[dk];
+        triggerZonePulse(item.zoneId, "surge");
+        exp.className = "drill-explain is-show is-ok";
+        exp.innerHTML = `<strong>✓ 回答精准</strong> · ${item.drill.explain}`;
+      } else {
+        btn.classList.add("is-wrong");
+        const rightBtn = examBody.querySelector(`[data-eo="${item.drill.answer}"]`);
+        rightBtn?.classList.add("is-right");
+        store.drillsWrong[dk] = true;
+        triggerZonePulse(item.zoneId, "alarm");
+        exp.className = "drill-explain is-show is-err";
+        exp.innerHTML = `<strong>⚠ 触发告警（正确答案 ${String.fromCharCode(65 + item.drill.answer)} · 已收错题本）</strong> · ${item.drill.explain}`;
+      }
+      saveStore();
+      syncMasteryUI();
+      const nw = document.getElementById("exam-next-wrap");
+      if (nw) nw.style.display = "flex";
+      document.getElementById("exam-next-btn")?.addEventListener("click", () => {
+        if (examState.idx < 4) {
+          examState.idx++;
+          renderMockExamStep();
+        } else {
+          finishMockExam();
+        }
+      });
+    });
+  });
+}
+
+function finishMockExam() {
+  if (!examState || !examBody) return;
+  examState.finished = true;
+  if (examTick) { clearInterval(examTick); examTick = null; }
+  const score = examState.questions.filter((q) => q.correct).length * 20;
+  const grade = score === 100 ? "S · 大厂核心直通" : score >= 80 ? "A · 具备 2027 实习竞争力" : score >= 60 ? "B · 建议补齐薄弱厂区" : "C · 需回炉精读源码专著";
+  const missed = examState.questions.filter((q) => !q.correct);
+
+  if (examProg) examProg.textContent = "2027 实习模拟面试评估报告";
+  selectedZoneId = null;
+  syncMasteryUI();
+  flyTo(CAM_PRESETS.aerial.pos, CAM_PRESETS.aerial.target);
+  if (score >= 80) Object.keys(ZONES).forEach((id) => triggerZonePulse(id, "surge"));
+
+  examBody.innerHTML = `
+    <div class="exam-score-row">
+      <div class="exam-score">${score}<span> / 100</span></div>
+      <div class="exam-grade">${grade}</div>
+    </div>
+    <div class="exam-summary">
+      ${missed.length === 0
+        ? "全部 5 大后端核心厂区压测一次通过！你对 Java/JUC、存储引擎、缓存与 Agent 架构的理解已非常扎实。"
+        : `本次共发现 ${missed.length} 处薄弱环节，已自动归入雷达错题本：<div class="exam-weak-links">${missed.map((m) => `<a class="mini-btn" href="${m.zone.monographUrl}">${m.zone.short} 专著 ↗</a>`).join("")}</div>`}
+    </div>
+    <div class="exam-actions" style="display:flex">
+      <button type="button" class="mini-btn is-accent" id="exam-retry">再来一轮 5 题突击</button>
+      <button type="button" class="mini-btn" id="exam-done">返回厂区巡检</button>
+    </div>
+  `;
+  document.getElementById("exam-retry")?.addEventListener("click", startMockExam);
+  document.getElementById("exam-done")?.addEventListener("click", closeMockExam);
+}
+
+document.getElementById("exam-close")?.addEventListener("click", closeMockExam);
+document.getElementById("btn-mock-exam")?.addEventListener("click", startMockExam);
+document.getElementById("radar-exam-btn")?.addEventListener("click", startMockExam);
 
 /* Aerospace Control-Room Keyboard Shortcuts (1-5 Cameras, / or Ctrl+K Search, H Cinema, Arrows, Space, Esc) */
 window.addEventListener("keydown", (e) => {
@@ -2171,6 +2366,7 @@ window.addEventListener("keydown", (e) => {
     closeRadar();
     closeWorkstation();
     stopWalkthrough();
+    closeMockExam();
   } else if (e.key === " ") {
     e.preventDefault();
     setAutoOrbit(!autoOrbit);
@@ -2550,9 +2746,20 @@ function animate(now) {
     }
   }
 
+  // Automated 5-Shot Drone Showreel cycling gracefully in Pure Cinema Mode
+  if (showreelActive && !isDown) {
+    showreelTimer += dt;
+    if (showreelTimer > 9.5) {
+      showreelTimer = 0;
+      showreelIdx = (showreelIdx + 1) % SHOWREEL_KEYS.length;
+      const k = SHOWREEL_KEYS[showreelIdx];
+      flyTo(CAM_PRESETS[k].pos, CAM_PRESETS[k].target);
+    }
+  }
+
   // Smooth inertial camera orbit & fly-to
   if (autoOrbit && !isDown) {
-    desiredSph.theta += dt * 0.048;
+    desiredSph.theta += dt * (showreelActive ? 0.036 : 0.048);
   }
   const damp = 1 - Math.exp(-dt * 4.6);
   sph.theta += (desiredSph.theta - sph.theta) * damp;

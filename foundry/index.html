@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="foundry.css?v=20261217j">
+<link rel="stylesheet" href="foundry.css?v=20261217k">
 </head>
 <body>
 
@@ -76,8 +76,23 @@
       <button type="button" class="focus-btn is-dim" id="btn-focus-reset" title="重置计时">↺</button>
     </div>
   </div>
-  <button type="button" class="tele-action-btn" id="btn-mock-drill">⚡ 随机大厂面试抽查 →</button>
+  <div class="tele-action-row">
+    <button type="button" class="tele-action-btn" id="btn-mock-drill">⚡ 随机抽查</button>
+    <button type="button" class="tele-action-btn is-cyan" id="btn-mock-exam">🎯 5 题模拟面</button>
+  </div>
 </aside>
+
+<!-- 5-Question Timed Cross-Zone 2027 Mock Interview Card -->
+<section class="exam-panel" id="exam-panel" aria-label="2027 实习限时模拟面试" aria-hidden="true">
+  <div class="wt-head">
+    <span class="wt-badge" id="exam-prog">MOCK INTERVIEW · Q1 / 5</span>
+    <div class="wt-ctrl">
+      <span class="exam-clock" id="exam-timer">03:00</span>
+      <button type="button" class="wt-btn" id="exam-close" aria-label="退出模拟面">×</button>
+    </div>
+  </div>
+  <div class="exam-body" id="exam-body"></div>
+</section>
 
 <!-- Step-by-Step Real-Code Architecture Walkthrough Floating Card (Bottom-Left) -->
 <section class="walkthrough-panel" id="walkthrough-panel" aria-label="全链路代码分步教学" aria-hidden="true">
@@ -176,10 +191,11 @@
     <div class="radar-foot">
       <span class="notes-status">所有打卡、压测与学习日志均实时持久化于本机</span>
       <div class="notes-btns">
-        <button type="button" class="mini-btn is-accent" id="radar-mock-btn">⚡ 随机面试抽查</button>
+        <button type="button" class="mini-btn is-accent" id="radar-exam-btn">🎯 5 题全栈模拟面</button>
+        <button type="button" class="mini-btn" id="radar-mock-btn">⚡ 随机抽查</button>
         <input type="file" id="radar-import-input" accept="application/json" hidden>
-        <button type="button" class="mini-btn" id="radar-import-btn">导入存档 JSON</button>
-        <button type="button" class="mini-btn" id="radar-export">导出学习档案</button>
+        <button type="button" class="mini-btn" id="radar-import-btn">导入 JSON</button>
+        <button type="button" class="mini-btn" id="radar-export">导出档案</button>
       </div>
     </div>
   </div>
@@ -188,6 +204,6 @@
 <!-- Subtle Exit Pill Visible Only in Pure Cinema Mode (Shortcut H) -->
 <button type="button" class="cinema-exit-pill" id="btn-cinema-exit">退出纯净影院 (H / Esc)</button>
 
-<script type="module" src="foundry.js?v=20261217j"></script>
+<script type="module" src="foundry.js?v=20261217k"></script>
 </body>
 </html>
