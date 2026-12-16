@@ -2,7 +2,7 @@
    MJC no Gakushuu Note — Collector Edition Minimalism
    Physical 18px 3D Album Boxes · Zero-Gravity Elastic Cover Flow
    ============================================================ */
-@import url("./vars.css?v=20261216v4b");
+@import url("./vars.css?v=20261216v5b");
 
 @property --cf-glow {
   syntax: "<color>";
@@ -285,7 +285,7 @@ html[data-theme="light"] .cf-floor-pool {
   z-index: 5;
   max-width: var(--container-w);
   width: 100%;
-  margin: 0 auto;
+  margin: 0 auto 10px;
   padding: 0 32px;
   display: flex;
   align-items: center;
@@ -343,9 +343,9 @@ html[data-theme="light"] .cf-floor-pool {
 .cf-stage {
   position: relative;
   width: 100%;
-  height: calc(var(--cf-size) + 186px);
-  perspective: 1420px;
-  perspective-origin: 50% 43%;
+  height: calc(var(--cf-size) + 212px);
+  perspective: 1320px;
+  perspective-origin: 50% 45%;
   overflow: hidden;
   cursor: grab;
   touch-action: pan-y;
@@ -367,7 +367,7 @@ html[data-theme="light"] .cf-floor-pool {
 .cf-item {
   position: absolute;
   left: 50%;
-  top: 43%;
+  top: 45%;
   width: var(--cf-size);
   height: var(--cf-size);
   margin-left: calc(var(--cf-size) / -2);
@@ -406,7 +406,7 @@ html[data-theme="light"] .cf-levitate-shadow {
 }
 
 /* ============================================================
-   3. Physical 18px Collector Album Box Geometry (Front / Spine / Tray / Reflection)
+   3. Physical 30px Smoked-Acrylic Jewel Case / Collector Album Box
    ============================================================ */
 .cf-face-front {
   position: absolute;
@@ -414,87 +414,143 @@ html[data-theme="light"] .cf-levitate-shadow {
   transform: translateZ(calc(var(--cf-depth) / 2));
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  border-radius: 3px;
+  border-radius: 4px;
+  background: #08080b;
   overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.20);
   box-shadow:
-    0 34px 72px rgba(0, 0, 0, 0.62),
-    inset 0 1px 0 rgba(255, 255, 255, 0.26),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.45),
-    inset 1px 0 0 rgba(255, 255, 255, 0.14),
-    inset -1px 0 0 rgba(0, 0, 0, 0.35);
-  transition: box-shadow 440ms var(--ease-silk);
+    0 36px 76px rgba(0, 0, 0, 0.72),
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.08),
+    inset 1px 0 0 rgba(255, 255, 255, 0.22),
+    inset -1px 0 0 rgba(255, 255, 255, 0.14);
+  transition: border-color 420ms var(--ease-silk), box-shadow 440ms var(--ease-silk);
 }
 
 .cf-item.is-active .cf-face-front {
+  border-color: rgba(255, 255, 255, 0.34);
   box-shadow:
-    0 46px 104px rgba(0, 0, 0, 0.78),
-    0 12px 30px rgba(0, 0, 0, 0.46),
-    inset 0 1px 0 rgba(255, 255, 255, 0.36),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.45),
-    inset 1px 0 0 rgba(255, 255, 255, 0.18),
-    inset -1px 0 0 rgba(0, 0, 0, 0.32);
+    0 48px 110px rgba(0, 0, 0, 0.88),
+    0 14px 36px rgba(0, 0, 0, 0.56),
+    inset 0 1px 0 rgba(255, 255, 255, 0.48),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.14),
+    inset 1px 0 0 rgba(255, 255, 255, 0.28),
+    inset -1px 0 0 rgba(255, 255, 255, 0.18);
 }
 
 html[data-theme="light"] .cf-face-front {
+  border: 1px solid rgba(18, 20, 26, 0.22);
   box-shadow:
-    0 24px 52px rgba(14, 16, 22, 0.22),
-    0 2px 6px rgba(14, 16, 22, 0.10),
-    inset 0 1px 0 rgba(255, 255, 255, 0.42),
-    inset 0 -1px 0 rgba(0, 0, 0, 0.18);
-}
-
-html[data-theme="light"] .cf-item.is-active .cf-face-front {
-  box-shadow:
-    0 38px 86px rgba(14, 16, 22, 0.28),
-    0 10px 26px rgba(14, 16, 22, 0.14),
+    0 26px 56px rgba(12, 14, 20, 0.24),
+    0 2px 8px rgba(12, 14, 20, 0.10),
     inset 0 1px 0 rgba(255, 255, 255, 0.55),
     inset 0 -1px 0 rgba(0, 0, 0, 0.18);
 }
 
-/* Authentic Physical Album Hinge / Jewel-Case Pressed Spine Groove on Front Left! */
-.cf-hinge-seam {
+html[data-theme="light"] .cf-item.is-active .cf-face-front {
+  border-color: rgba(18, 20, 26, 0.28);
+  box-shadow:
+    0 40px 90px rgba(12, 14, 20, 0.32),
+    0 12px 28px rgba(12, 14, 20, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.68),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.18);
+}
+
+/* Authentic Physical CD Jewel-Case Left Translucent Ribbed Tray Strip! */
+.cf-jewel-tray {
   position: absolute;
   top: 0;
   bottom: 0;
   left: 0;
-  width: 19px;
+  width: 24px;
   pointer-events: none;
-  z-index: 4;
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.10) 0%,
-    rgba(0, 0, 0, 0.16) 46%,
-    rgba(0, 0, 0, 0.34) 84%,
-    rgba(255, 255, 255, 0.22) 92%,
-    transparent 100%
-  );
-  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  z-index: 5;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.12) 0px,
+      rgba(255, 255, 255, 0.12) 1px,
+      rgba(0, 0, 0, 0.28) 1px,
+      rgba(0, 0, 0, 0.28) 3.5px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.20) 0%,
+      rgba(16, 18, 24, 0.50) 22%,
+      rgba(8, 10, 14, 0.62) 72%,
+      rgba(0, 0, 0, 0.78) 91%,
+      rgba(255, 255, 255, 0.36) 100%
+    );
+  backdrop-filter: blur(2.5px);
+  border-right: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 2px 0 12px rgba(0, 0, 0, 0.48);
 }
 
-.cf-item.is-light-sleeve .cf-hinge-seam {
-  background: linear-gradient(
-    90deg,
-    rgba(255, 255, 255, 0.45) 0%,
-    rgba(0, 0, 0, 0.04) 55%,
-    rgba(0, 0, 0, 0.16) 86%,
-    rgba(255, 255, 255, 0.72) 94%,
-    transparent 100%
-  );
+/* Frosted clear polycarbonate tray for light architectural sleeves (04 concrete, 08 platinum) */
+.cf-item.is-light-sleeve .cf-jewel-tray {
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.44) 0px,
+      rgba(255, 255, 255, 0.44) 1px,
+      rgba(24, 28, 34, 0.12) 1px,
+      rgba(24, 28, 34, 0.12) 3.5px
+    ),
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.62) 0%,
+      rgba(218, 222, 226, 0.48) 28%,
+      rgba(192, 198, 204, 0.56) 76%,
+      rgba(96, 104, 114, 0.42) 92%,
+      rgba(255, 255, 255, 0.78) 100%
+    );
+  border-right: 1px solid rgba(16, 20, 26, 0.16);
+  box-shadow: 2px 0 10px rgba(0, 0, 0, 0.16);
 }
 
-/* Subtle tactile satin paper / anodized grain (inline SVG noise, zero network) */
-.cf-grain {
+/* Recessed polycarbonate jewel-case top & bottom hinge clips */
+.cf-jewel-tray::before,
+.cf-jewel-tray::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  right: 4px;
+  height: 16px;
+  border-radius: 1px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0.06));
+  border: 1px solid rgba(255, 255, 255, 0.20);
+}
+.cf-jewel-tray::before { top: 20px; }
+.cf-jewel-tray::after { bottom: 20px; }
+
+.cf-item.is-light-sleeve .cf-jewel-tray::before,
+.cf-item.is-light-sleeve .cf-jewel-tray::after {
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.68), rgba(160, 166, 174, 0.28));
+  border-color: rgba(16, 20, 26, 0.16);
+}
+
+/* Inner Jewel-Case Acrylic Lip Shadow around cover art */
+.cf-case-bevel {
   position: absolute;
   inset: 0;
   pointer-events: none;
-  z-index: 3;
-  opacity: 0.055;
-  mix-blend-mode: overlay;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 140 140' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  background-size: 140px 140px;
+  z-index: 6;
+  border-radius: 4px;
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 0.18),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.44),
+    inset -3px 0 6px rgba(0, 0, 0, 0.34);
 }
 
-/* Real 1:1 Image Cover Support */
+/* Precision optical glass chamfer for light architectural sleeves (zero dark corner smudge!) */
+.cf-item.is-light-sleeve .cf-case-bevel {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 2px rgba(16, 20, 26, 0.14),
+    inset -1px 0 2px rgba(16, 20, 26, 0.10);
+}
+
+/* Real 1:1 Photographic Album Art */
 .cf-cover-img {
   position: absolute;
   inset: 0;
@@ -502,6 +558,60 @@ html[data-theme="light"] .cf-item.is-active .cf-face-front {
   height: 100%;
   object-fit: cover;
   display: block;
+  transform: scale(1.01);
+}
+
+/* Whisper-quiet bottom editorial label over photographic cover (fades cleanly to 0 on wings!) */
+.cf-cover-caption {
+  position: absolute;
+  left: 24px;
+  right: 0;
+  bottom: 0;
+  z-index: 4;
+  padding: 36px 18px 14px 16px;
+  background: linear-gradient(180deg, transparent 0%, rgba(4, 4, 7, 0.44) 56%, rgba(4, 4, 7, 0.80) 100%);
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.cf-item.is-light-sleeve .cf-cover-caption {
+  background: linear-gradient(180deg, transparent 0%, rgba(232, 234, 232, 0.52) 56%, rgba(220, 223, 222, 0.88) 100%);
+}
+
+.cf-cap-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.cf-cap-title {
+  font-family: var(--font-sans);
+  font-size: clamp(14px, 1.12vw, 16.5px);
+  font-weight: 500;
+  letter-spacing: 0.015em;
+  color: rgba(255, 255, 255, 0.94);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.65);
+}
+
+.cf-cap-no {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.58);
+  flex-shrink: 0;
+}
+
+.cf-item.is-light-sleeve .cf-cap-title {
+  color: rgba(16, 18, 24, 0.92);
+  text-shadow: 0 1px 8px rgba(255, 255, 255, 0.45);
+}
+
+.cf-item.is-light-sleeve .cf-cap-no {
+  color: rgba(16, 18, 24, 0.54);
 }
 
 .cf-face-back {
@@ -510,18 +620,19 @@ html[data-theme="light"] .cf-item.is-active .cf-face-front {
   transform: rotateY(180deg) translateZ(calc(var(--cf-depth) / 2));
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
-  background: #070709;
-  border-radius: 3px;
+  background: #060608;
+  border-radius: 4px;
 }
 
-/* ---- 18px Solid 3D Physical Album Box Sides ---- */
+/* ---- 30px Solid 3D Slanted Jewel-Case / Collector Album Box Sides ----
+   Exposed wide and dramatically angled (±62°~±75°) on left & right wings! */
 .cf-edge {
   position: absolute;
   pointer-events: none;
   backface-visibility: visible;
 }
 
-/* Left Spine: Solid hardbound / anodized spine with vertical typography! */
+/* Left Slanted Spine Face (clearly visible on ALL left-wing unopened albums!) */
 .cf-edge-left {
   top: 1px;
   bottom: 1px;
@@ -530,23 +641,40 @@ html[data-theme="light"] .cf-item.is-active .cf-face-front {
   transform: rotateY(-90deg);
   background: linear-gradient(
     90deg,
-    var(--spine-lo, #0d0d10) 0%,
-    var(--spine-mid, #23232a) 42%,
-    var(--spine-hi, #464652) 84%,
-    rgba(255, 255, 255, 0.42) 100%
+    rgba(255, 255, 255, 0.36) 0%,
+    rgba(255, 255, 255, 0.08) 7%,
+    var(--spine-lo, #0b0b0f) 14%,
+    var(--spine-mid, #1c1d24) 50%,
+    var(--spine-hi, #343642) 86%,
+    rgba(255, 255, 255, 0.16) 93%,
+    rgba(255, 255, 255, 0.56) 100%
   );
-  box-shadow:
-    inset 1px 0 0 rgba(255, 255, 255, 0.14),
-    inset -1px 0 0 rgba(255, 255, 255, 0.28);
+  border-top: 1px solid rgba(255, 255, 255, 0.32);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  padding: 16px 0;
+  padding: 18px 0;
   overflow: hidden;
 }
 
-/* Right Open Box Edge: Realistic layered inner booklet / jewel-case tray stratification! */
+/* Crisp recessed jewel-case acrylic seam lines along left spine lips */
+.cf-edge-left::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 4px;
+  right: 4px;
+  border-left: 1px solid rgba(0, 0, 0, 0.34);
+  border-right: 1px solid rgba(255, 255, 255, 0.18);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Right Slanted Case Opening Face (clearly visible on ALL right-wing unopened albums!)
+   Shows clear acrylic outer lid walls + anodized spine inlay + subtle brushed inner-disc groove! */
 .cf-edge-right {
   top: 1px;
   bottom: 1px;
@@ -555,19 +683,36 @@ html[data-theme="light"] .cf-item.is-active .cf-face-front {
   transform: rotateY(90deg);
   background: linear-gradient(
     90deg,
-    rgba(255, 255, 255, 0.46) 0%,
-    var(--spine-hi, #484852) 10%,
-    #111115 24%,
-    #2d2d34 34%,
-    #dcd9d0 46%,
-    #b6b2a8 56%,
-    #24242b 70%,
-    #0e0e12 86%,
-    var(--spine-lo, #1c1c22) 100%
+    rgba(255, 255, 255, 0.58) 0%,
+    rgba(255, 255, 255, 0.18) 7%,
+    var(--spine-hi, #343642) 14%,
+    var(--spine-mid, #1d1e26) 50%,
+    var(--spine-lo, #16171d) 86%,
+    rgba(255, 255, 255, 0.14) 93%,
+    rgba(255, 255, 255, 0.36) 100%
   );
-  box-shadow:
-    inset 1px 0 0 rgba(255, 255, 255, 0.34),
-    inset -1px 0 0 rgba(255, 255, 255, 0.14);
+  border-top: 1px solid rgba(255, 255, 255, 0.32);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 0;
+  overflow: hidden;
+}
+
+/* Crisp recessed jewel-case acrylic seam lines along outer box lips */
+.cf-edge-right::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 4px;
+  right: 4px;
+  border-left: 1px solid rgba(255, 255, 255, 0.16);
+  border-right: 1px solid rgba(0, 0, 0, 0.34);
+  pointer-events: none;
+  z-index: 1;
 }
 
 .cf-edge-top {
@@ -576,7 +721,11 @@ html[data-theme="light"] .cf-item.is-active .cf-face-front {
   top: calc(var(--cf-depth) / -2);
   height: var(--cf-depth);
   transform: rotateX(90deg);
-  background: linear-gradient(180deg, #4a4a55 0%, #1c1c22 50%, #3a3a42 100%);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.34) 0%, #262730 16%, #111217 50%, #2b2c36 88%, rgba(255, 255, 255, 0.42) 100%);
+}
+
+.cf-item.is-light-sleeve .cf-edge-top {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.84) 0%, #dcdfdd 18%, #bcc0be 50%, #dfe2e0 86%, rgba(255, 255, 255, 0.92) 100%);
 }
 
 .cf-edge-bottom {
@@ -585,95 +734,105 @@ html[data-theme="light"] .cf-item.is-active .cf-face-front {
   top: calc(100% - var(--cf-depth) / 2);
   height: var(--cf-depth);
   transform: rotateX(-90deg);
-  background: #060608;
+  background: #050507;
 }
 
-/* Engraved Vertical Spine Typography (Visible when Albums Turn in 3D!) */
+/* Crisp Engraved Vertical Spine Typography on BOTH Slanted Side Faces! */
 .cf-spine-no {
+  position: relative;
+  z-index: 2;
   font-family: var(--font-mono);
-  font-size: 8px;
+  font-size: 9.5px;
   font-weight: 600;
-  letter-spacing: 0.1em;
-  color: rgba(255, 255, 255, 0.68);
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.84);
   writing-mode: vertical-rl;
 }
 
-.cf-spine-label {
-  font-family: var(--font-mono);
-  font-size: 7.5px;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.42);
+.cf-spine-title {
+  position: relative;
+  z-index: 2;
+  font-family: var(--font-sans);
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  color: rgba(255, 255, 255, 0.72);
   writing-mode: vertical-rl;
   white-space: nowrap;
+  max-height: 62%;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .cf-spine-bar {
-  width: 2px;
-  height: 16px;
+  position: relative;
+  z-index: 2;
+  width: 2.5px;
+  height: 18px;
+  border-radius: 1px;
   background: var(--accent);
-  opacity: 0.8;
+  opacity: 0.85;
 }
 
-.cf-item.is-light-sleeve .cf-spine-no { color: rgba(18, 18, 22, 0.72); }
-.cf-item.is-light-sleeve .cf-spine-label { color: rgba(18, 18, 22, 0.45); }
+.cf-item.is-light-sleeve .cf-edge-left,
+.cf-item.is-light-sleeve .cf-edge-right {
+  border-top-color: rgba(255, 255, 255, 0.55);
+}
+.cf-item.is-light-sleeve .cf-spine-no { color: rgba(16, 18, 24, 0.82); }
+.cf-item.is-light-sleeve .cf-spine-title { color: rgba(16, 18, 24, 0.68); }
 
 /* Dynamic Depth Dimming Overlay (keeps preserve-3d intact!) */
 .cf-shade {
   position: absolute;
   inset: 0;
-  background: #040406;
+  background: #020204;
   opacity: 0;
   pointer-events: none;
-  z-index: 6;
+  z-index: 7;
   will-change: opacity;
 }
 
-/* Acrylic Studio Glass Specular Reflection tracking cursor */
+/* Studio Softbox Glossy Acrylic Reflection across Clear Jewel Case Lid */
 .cf-specular {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(132deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.03) 30%, transparent 46%),
+    linear-gradient(122deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.05) 26%, rgba(255, 255, 255, 0.0) 27.5%),
     radial-gradient(
       circle at var(--mx, 34%) var(--my, 24%),
-      rgba(255, 255, 255, 0.15) 0%,
+      rgba(255, 255, 255, 0.16) 0%,
       rgba(255, 255, 255, 0.04) 28%,
-      transparent 60%
+      transparent 58%
     );
-  opacity: 0.48;
+  opacity: 0.56;
   pointer-events: none;
-  z-index: 5;
+  z-index: 6;
   transition: opacity 420ms ease;
 }
 
 .cf-item.is-active .cf-specular {
-  opacity: 0.85;
-}
-
-html[data-theme="light"] .cf-item.is-light-sleeve .cf-face-front {
-  border: 1px solid rgba(18, 18, 22, 0.13);
+  opacity: 0.92;
 }
 
 /* Soft Floor Glass Reflection strictly BELOW the album box */
 .cf-reflection {
   position: absolute;
   left: 0;
-  top: calc(100% + 12px);
+  top: calc(100% + 6px);
   width: 100%;
-  height: 24%;
+  height: 28%;
   transform: translateZ(calc(var(--cf-depth) / 2));
   overflow: hidden;
   pointer-events: none;
-  opacity: 0.24;
-  border-radius: 3px;
+  opacity: 0.34;
+  border-radius: 4px;
   will-change: transform, opacity;
-  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.56) 0%, rgba(0, 0, 0, 0.14) 44%, transparent 92%);
-  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.56) 0%, rgba(0, 0, 0, 0.14) 44%, transparent 92%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.22) 48%, transparent 94%);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.72) 0%, rgba(0, 0, 0, 0.22) 48%, transparent 94%);
 }
 
 html[data-theme="light"] .cf-reflection {
-  opacity: 0.14;
+  opacity: 0.16;
 }
 
 .cf-reflection-inner {
@@ -684,7 +843,7 @@ html[data-theme="light"] .cf-reflection {
   height: var(--cf-size);
   transform: scaleY(-1);
   transform-origin: center center;
-  filter: blur(2px);
+  filter: blur(1px);
 }
 
 /* ============================================================
@@ -809,7 +968,7 @@ html[data-theme="light"] .cf-reflection {
   z-index: 5;
   max-width: 620px;
   width: 100%;
-  margin: -8px auto 0;
+  margin: -14px auto 0;
   padding: 0 24px;
   text-align: center;
 }
@@ -1455,6 +1614,10 @@ html[data-theme="light"] .cf-reflection {
 /* ============================================================
    9. Responsive Breakpoints (Zero Horizontal Overflow)
    ============================================================ */
+@media (max-width: 1480px) {
+  .cf-stage { height: calc(var(--cf-size) + 190px); }
+}
+
 @media (max-width: 1080px) {
   .roadmap-flow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1487,7 +1650,11 @@ html[data-theme="light"] .cf-reflection {
   }
   .cf-filters::-webkit-scrollbar { display: none; }
   .cf-stage { height: calc(var(--cf-size) + 128px); perspective: 1040px; }
-  .cf-hinge-seam { width: 13px; }
+  .cf-jewel-tray { width: 15px; }
+  .cf-jewel-tray::before, .cf-jewel-tray::after { height: 11px; top: 14px; }
+  .cf-jewel-tray::after { top: auto; bottom: 14px; }
+  .cf-cover-caption { left: 15px; padding: 26px 12px 11px 12px; }
+  .cf-cap-title { font-size: 13.5px; }
   .sleeve-art { padding: 15px 14px 15px 22px; }
   .sleeve-big-no { font-size: 52px; right: 12px; top: 26px; }
   .sleeve-title { font-size: 14.5px; }

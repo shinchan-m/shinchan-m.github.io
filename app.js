@@ -1,6 +1,6 @@
 /**
- * MJC no Gakushuu Note — Collector Edition Minimalism
- * Physical 18px 3D Album Boxes · Fluid Momentum Flywheel · Per-Card Elastic Wave
+ * MJC no Gakushuu Note — Collector Jewel-Case Edition
+ * Physical 30px 3D Acrylic Album Boxes · Steep Slanted Side Faces · Fluid Flywheel
  * Zero external dependencies · Frame-delta normalized 60/120/240fps physics
  */
 (function () {
@@ -45,7 +45,7 @@
   function syncThemeUI() {
     var dark = currentTheme() === "dark";
     var meta = document.querySelector('meta[name="theme-color"]');
-    if (meta) meta.setAttribute("content", dark ? "#070709" : "#F4F4F1");
+    if (meta) meta.setAttribute("content", dark ? "#030305" : "#F5F5F2");
     document.querySelectorAll("[data-theme-label]").forEach(function (el) {
       el.textContent = dark ? "深色" : "浅色";
     });
@@ -85,24 +85,24 @@
       category: "青春文学",
       cats: ["青春文学"],
       date: "2026.11.18",
-      cover: "",
+      cover: "assets/covers/01.jpg",
       url: "posts/mai-sui-yu-yang.html",
       cta: "阅读全文",
-      lightSleeve: true,
-      artA: "#EFE9DC",
-      artB: "#D8CDB8",
-      artHi: "rgba(255, 250, 238, 0.72)",
-      artLo: "rgba(186, 152, 98, 0.24)",
-      artOrb: "rgba(216, 168, 92, 0.36)",
-      artInk: "#1B1813",
-      artMuted: "rgba(27, 24, 19, 0.52)",
-      artRule: "rgba(27, 24, 19, 0.14)",
-      artWm: "rgba(27, 24, 19, 0.06)",
-      spineLo: "#B8AA92",
-      spineMid: "#D4C8B2",
-      spineHi: "#EAE1D0",
-      stroke: "#8A6934",
-      glow: "#C8AE82",
+      lightSleeve: false,
+      artA: "#2B2218",
+      artB: "#0E0B08",
+      artHi: "rgba(232, 184, 108, 0.28)",
+      artLo: "rgba(156, 114, 58, 0.22)",
+      artOrb: "rgba(216, 168, 92, 0.34)",
+      artInk: "#F6F1E7",
+      artMuted: "rgba(236, 224, 204, 0.54)",
+      artRule: "rgba(226, 202, 166, 0.16)",
+      artWm: "rgba(255, 255, 255, 0.055)",
+      spineLo: "#120D08",
+      spineMid: "#2A2015",
+      spineHi: "#4E3C26",
+      stroke: "#DFB674",
+      glow: "#C99A58",
       motif: "wheat",
       summary: "一段关于杨沫与宋穗的青春故事，从九年级的同桌开始。含 109 页网页精排阅读版与原版 PDF。"
     },
@@ -117,7 +117,7 @@
       category: "AI Agent",
       cats: ["AI Agent"],
       date: "2026.11.11",
-      cover: "",
+      cover: "assets/covers/02.jpg",
       url: "posts/copilot-personal-agent-research.html",
       cta: "阅读全文",
       lightSleeve: false,
@@ -130,11 +130,11 @@
       artMuted: "rgba(216, 228, 246, 0.52)",
       artRule: "rgba(186, 212, 248, 0.14)",
       artWm: "rgba(255, 255, 255, 0.055)",
-      spineLo: "#09101C",
-      spineMid: "#1B2E4B",
-      spineHi: "#3A5A8A",
+      spineLo: "#080D16",
+      spineMid: "#142238",
+      spineHi: "#2C4872",
       stroke: "#9CC4FA",
-      glow: "#5B8AD4",
+      glow: "#5888D6",
       motif: "protocol",
       summary: "用四组离线实验区分消费者 Copilot 的普通聊天兼容、模型标签与真正的工具调用。附固定提交与可复现脚本。"
     },
@@ -149,24 +149,24 @@
       category: "AI Agent",
       cats: ["AI Agent", "踩坑实录"],
       date: "2026.10.28",
-      cover: "",
+      cover: "assets/covers/03.jpg",
       url: "posts/deepseek-qq-astrbot-napcat-guide.html",
       cta: "阅读全文",
       lightSleeve: false,
-      artA: "#221A34",
-      artB: "#0B0912",
-      artHi: "rgba(178, 152, 240, 0.26)",
-      artLo: "rgba(94, 68, 158, 0.24)",
-      artOrb: "rgba(164, 134, 236, 0.34)",
-      artInk: "#F4F2FA",
-      artMuted: "rgba(222, 214, 246, 0.52)",
-      artRule: "rgba(202, 188, 244, 0.14)",
+      artA: "#1D1F2A",
+      artB: "#090A0E",
+      artHi: "rgba(176, 186, 220, 0.24)",
+      artLo: "rgba(88, 96, 134, 0.22)",
+      artOrb: "rgba(156, 168, 208, 0.30)",
+      artInk: "#F4F5FA",
+      artMuted: "rgba(218, 222, 238, 0.52)",
+      artRule: "rgba(196, 204, 228, 0.14)",
       artWm: "rgba(255, 255, 255, 0.055)",
-      spineLo: "#0E0B18",
-      spineMid: "#2A2042",
-      spineHi: "#514078",
-      stroke: "#C7B5F6",
-      glow: "#8D75C6",
+      spineLo: "#0C0D12",
+      spineMid: "#1C1E28",
+      spineHi: "#373B4E",
+      stroke: "#C4CBE4",
+      glow: "#868EA8",
       motif: "nodes",
       summary: "按 27 个章节完整拆解 NapCat 登录、OneBot 连接、DeepSeek 模型、长期记忆、语音与故障排查。"
     },
@@ -181,24 +181,24 @@
       category: "踩坑实录",
       cats: ["踩坑实录"],
       date: "2026.10.10",
-      cover: "",
+      cover: "assets/covers/04.jpg",
       url: "posts/windows-docker-linux-mysql.html",
       cta: "阅读全文",
       lightSleeve: true,
-      artA: "#E7ECEE",
-      artB: "#C7D3D8",
+      artA: "#E7ECEA",
+      artB: "#C9D0CE",
       artHi: "rgba(255, 255, 255, 0.78)",
-      artLo: "rgba(74, 136, 152, 0.20)",
-      artOrb: "rgba(88, 162, 182, 0.30)",
-      artInk: "#121D22",
-      artMuted: "rgba(18, 29, 34, 0.52)",
-      artRule: "rgba(18, 29, 34, 0.14)",
-      artWm: "rgba(18, 29, 34, 0.06)",
-      spineLo: "#9DB0B8",
-      spineMid: "#BDCDD3",
-      spineHi: "#DFE7EA",
-      stroke: "#266376",
-      glow: "#6DA6B8",
+      artLo: "rgba(92, 114, 118, 0.18)",
+      artOrb: "rgba(122, 148, 152, 0.26)",
+      artInk: "#131718",
+      artMuted: "rgba(19, 23, 24, 0.52)",
+      artRule: "rgba(19, 23, 24, 0.14)",
+      artWm: "rgba(19, 23, 24, 0.06)",
+      spineLo: "#B4B9B6",
+      spineMid: "#CFD4D1",
+      spineHi: "#E6EAE8",
+      stroke: "#36565C",
+      glow: "#9AA8A4",
       motif: "container",
       summary: "不用虚拟机，通过 WSL2 + Docker Desktop 在 Windows 里部署 Linux MySQL 8.0.26，数据放 D 盘并开机自启。"
     },
@@ -213,7 +213,7 @@
       category: "Java核心",
       cats: ["Java核心"],
       date: "2026.07.01",
-      cover: "",
+      cover: "assets/covers/05.jpg",
       url: "posts/hashmap-source-analysis.html",
       cta: "阅读全文",
       lightSleeve: false,
@@ -226,11 +226,11 @@
       artMuted: "rgba(232, 224, 210, 0.54)",
       artRule: "rgba(222, 204, 172, 0.16)",
       artWm: "rgba(255, 255, 255, 0.055)",
-      spineLo: "#0E0D0B",
-      spineMid: "#2E281F",
-      spineHi: "#5B4F3E",
+      spineLo: "#12110F",
+      spineMid: "#26231D",
+      spineHi: "#4C4436",
       stroke: "#DFC9A2",
-      glow: "#B9A47F",
+      glow: "#C8B088",
       motif: "hashmap",
       summary: "逐行分析扰动函数、哈希冲突、红黑树转换阈值与 JDK 1.8 位运算扩容——不背八股，真正看懂源码。"
     },
@@ -245,7 +245,7 @@
       category: "AI Agent",
       cats: ["AI Agent", "Java核心"],
       date: "2026.06.25",
-      cover: "",
+      cover: "assets/covers/06.jpg",
       url: "posts/ai-agent-differentiation.html",
       cta: "阅读全文",
       lightSleeve: false,
@@ -258,11 +258,11 @@
       artMuted: "rgba(206, 232, 222, 0.52)",
       artRule: "rgba(164, 218, 198, 0.14)",
       artWm: "rgba(255, 255, 255, 0.055)",
-      spineLo: "#08120F",
-      spineMid: "#19352C",
-      spineHi: "#356857",
+      spineLo: "#07100E",
+      spineMid: "#132924",
+      spineHi: "#28544A",
       stroke: "#9ADCC2",
-      glow: "#589D82",
+      glow: "#4F9B83",
       motif: "agent",
       summary: "95% 的候选人简历上没有 AI 项目。用 Spring Boot + LangChain4j + DeepSeek 打造完整 Agent 系统。"
     },
@@ -277,7 +277,7 @@
       category: "就业真相",
       cats: ["就业真相"],
       date: "2026.06.24",
-      cover: "",
+      cover: "assets/covers/07.jpg",
       url: "posts/job-market-2026-truth.html",
       cta: "阅读全文",
       lightSleeve: false,
@@ -290,11 +290,11 @@
       artMuted: "rgba(242, 216, 208, 0.54)",
       artRule: "rgba(232, 174, 156, 0.15)",
       artWm: "rgba(255, 255, 255, 0.055)",
-      spineLo: "#140A09",
-      spineMid: "#3B201C",
-      spineHi: "#6F3D35",
+      spineLo: "#120B09",
+      spineMid: "#2C1B15",
+      spineHi: "#5A372B",
       stroke: "#E8B09E",
-      glow: "#B87260",
+      glow: "#B87654",
       motif: "telemetry",
       summary: "全国 Java 岗 ~42,000，初级岗竞争比 1:35+，阿里系超 80% 要求 AI 技能。用真实数据拆解破局路线。"
     },
@@ -309,24 +309,24 @@
       category: "Java核心",
       cats: ["Java核心", "就业真相"],
       date: "2026.06.23",
-      cover: "",
+      cover: "assets/covers/08.jpg",
       url: "posts/java-roadmap-14-weeks.html",
       cta: "阅读全文",
       lightSleeve: true,
-      artA: "#EAEBF0",
-      artB: "#CDD1DC",
+      artA: "#EAEAE6",
+      artB: "#CECEC8",
       artHi: "rgba(255, 255, 255, 0.80)",
-      artLo: "rgba(102, 114, 168, 0.20)",
-      artOrb: "rgba(118, 132, 198, 0.30)",
-      artInk: "#131520",
-      artMuted: "rgba(19, 21, 32, 0.52)",
-      artRule: "rgba(19, 21, 32, 0.14)",
-      artWm: "rgba(19, 21, 32, 0.06)",
-      spineLo: "#A6ACBE",
-      spineMid: "#C4C9D6",
-      spineHi: "#E4E6EE",
-      stroke: "#3E4A84",
-      glow: "#7E8AC4",
+      artLo: "rgba(116, 114, 106, 0.18)",
+      artOrb: "rgba(154, 150, 138, 0.26)",
+      artInk: "#151513",
+      artMuted: "rgba(21, 21, 19, 0.52)",
+      artRule: "rgba(21, 21, 19, 0.14)",
+      artWm: "rgba(21, 21, 19, 0.06)",
+      spineLo: "#B2B2AC",
+      spineMid: "#CECEC8",
+      spineHi: "#E6E6E0",
+      stroke: "#484742",
+      glow: "#B8B6AC",
       motif: "compass",
       summary: "面向 2027 年第一份日常实习，逐天拆解 14 周核心模块——从 Java 源码基础到 AI Agent 工程部署。"
     },
@@ -341,24 +341,24 @@
       category: "青春文学",
       cats: ["AI Agent", "青春文学"],
       date: "LIVE · 3D",
-      cover: "",
+      cover: "assets/covers/09.jpg",
       url: "book/index.html",
       cta: "走进 3D 书店",
       lightSleeve: false,
-      artA: "#2B1A24",
-      artB: "#0D080B",
-      artHi: "rgba(228, 166, 184, 0.28)",
-      artLo: "rgba(142, 74, 102, 0.24)",
-      artOrb: "rgba(224, 152, 174, 0.34)",
-      artInk: "#FAF3F6",
-      artMuted: "rgba(242, 218, 226, 0.54)",
-      artRule: "rgba(234, 184, 200, 0.15)",
+      artA: "#2B1E1D",
+      artB: "#0E0A0A",
+      artHi: "rgba(228, 174, 166, 0.28)",
+      artLo: "rgba(142, 86, 80, 0.24)",
+      artOrb: "rgba(224, 164, 156, 0.34)",
+      artInk: "#FAF4F3",
+      artMuted: "rgba(242, 220, 218, 0.54)",
+      artRule: "rgba(234, 188, 182, 0.15)",
       artWm: "rgba(255, 255, 255, 0.055)",
-      spineLo: "#120A0F",
-      spineMid: "#39222F",
-      spineHi: "#6C415A",
-      stroke: "#E8BAC8",
-      glow: "#B67D90",
+      spineLo: "#161212",
+      spineMid: "#302422",
+      spineHi: "#5C433F",
+      stroke: "#E8C0B8",
+      glow: "#C68B82",
       motif: "hallway",
       summary: "一间会下雨、有天光的 3D 书店，博客文章实时同步为架上的书。走进去，抽一本，翻开来读。"
     }
@@ -530,8 +530,8 @@
     var activeIndex = -1;
     var swapTimer = null;
 
-    var cardSize = 340;
-    var boxDepth = 18;
+    var cardSize = 352;
+    var boxDepth = 30;
     var stageW = 1280;
     var inViewport = true;
     var rafId = null;
@@ -547,8 +547,8 @@
       var cs = getComputedStyle(document.documentElement);
       var parsed = parseFloat(cs.getPropertyValue("--cf-size"));
       var parsedDepth = parseFloat(cs.getPropertyValue("--cf-depth"));
-      cardSize = isFinite(parsed) && parsed > 100 ? parsed : 320;
-      boxDepth = isFinite(parsedDepth) && parsedDepth > 4 ? parsedDepth : 18;
+      cardSize = isFinite(parsed) && parsed > 100 ? parsed : 352;
+      boxDepth = isFinite(parsedDepth) && parsedDepth > 4 ? parsedDepth : 30;
       stageW = stage.clientWidth || window.innerWidth;
     }
 
@@ -575,43 +575,58 @@
 
       var sleeveHtml = buildSleeveMarkup(item);
       var frontContent = sleeveHtml;
+      var reflContent = sleeveHtml;
       if (item.cover) {
         frontContent =
-          '<img class="cf-cover-img" src="' + escapeHtml(item.cover) + '" alt="' + escapeHtml(item.title) + '" loading="eager">' +
-          '<div class="cf-fallback-wrap" style="display:none;width:100%;height:100%">' + sleeveHtml + '</div>';
+          '<img class="cf-cover-img" src="' + escapeHtml(item.cover) + '" alt="' + escapeHtml(item.title) + '" loading="eager" decoding="async">' +
+          '<div class="cf-fallback-wrap" style="display:none;width:100%;height:100%">' + sleeveHtml + '</div>' +
+          '<div class="cf-cover-caption" aria-hidden="true">' +
+            '<div class="cf-cap-row">' +
+              '<span class="cf-cap-title">' + escapeHtml(item.shortTitle) + '</span>' +
+              '<span class="cf-cap-no">' + escapeHtml(item.no) + '</span>' +
+            '</div>' +
+          '</div>';
+        reflContent =
+          '<img class="cf-cover-img" src="' + escapeHtml(item.cover) + '" alt="" loading="eager" decoding="async">' +
+          '<div class="cf-jewel-tray" aria-hidden="true"></div>';
       }
+
+      var spineMarkup =
+        '<span class="cf-spine-no">' + escapeHtml(item.no) + '</span>' +
+        '<span class="cf-spine-title">' + escapeHtml(item.shortTitle) + '</span>' +
+        '<span class="cf-spine-bar"></span>';
 
       el.innerHTML =
         '<div class="cf-slab">' +
           '<div class="cf-levitate-shadow" aria-hidden="true"></div>' +
           '<div class="cf-face-front">' +
             frontContent +
-            '<div class="cf-grain" aria-hidden="true"></div>' +
-            '<div class="cf-hinge-seam" aria-hidden="true"></div>' +
+            '<div class="cf-jewel-tray" aria-hidden="true"></div>' +
+            '<div class="cf-case-bevel" aria-hidden="true"></div>' +
             '<div class="cf-specular" aria-hidden="true"></div>' +
             '<div class="cf-shade" aria-hidden="true"></div>' +
           '</div>' +
           '<div class="cf-face-back" aria-hidden="true"></div>' +
-          '<div class="cf-edge cf-edge-left" aria-hidden="true">' +
-            '<span class="cf-spine-no">' + escapeHtml(item.no) + '</span>' +
-            '<span class="cf-spine-label">' + escapeHtml(item.spineTag) + '</span>' +
-            '<span class="cf-spine-bar"></span>' +
-          '</div>' +
-          '<div class="cf-edge cf-edge-right" aria-hidden="true"></div>' +
+          '<div class="cf-edge cf-edge-left" aria-hidden="true">' + spineMarkup + '</div>' +
+          '<div class="cf-edge cf-edge-right" aria-hidden="true">' + spineMarkup + '</div>' +
           '<div class="cf-edge cf-edge-top" aria-hidden="true"></div>' +
           '<div class="cf-edge cf-edge-bottom" aria-hidden="true"></div>' +
           '<div class="cf-reflection" aria-hidden="true">' +
-            '<div class="cf-reflection-inner">' + sleeveHtml + '</div>' +
+            '<div class="cf-reflection-inner">' + reflContent + '</div>' +
           '</div>' +
         '</div>';
 
       if (item.cover) {
-        var img = el.querySelector(".cf-cover-img");
+        var img = el.querySelector(".cf-face-front .cf-cover-img");
         var fb = el.querySelector(".cf-fallback-wrap");
+        var cap = el.querySelector(".cf-cover-caption");
+        var reflInner = el.querySelector(".cf-reflection-inner");
         if (img && fb) {
           img.addEventListener("error", function () {
             img.style.display = "none";
+            if (cap) cap.style.display = "none";
             fb.style.display = "block";
+            if (reflInner) reflInner.innerHTML = sleeveHtml;
           });
         }
       }
@@ -623,6 +638,7 @@
         cardPos: cameraPos,  // Individual elastic follow-through position!
         shade: el.querySelector(".cf-shade"),
         front: el.querySelector(".cf-face-front"),
+        caption: el.querySelector(".cf-cover-caption"),
         specular: el.querySelector(".cf-specular"),
         refl: el.querySelector(".cf-reflection"),
         shadow: el.querySelector(".cf-levitate-shadow"),
@@ -699,13 +715,13 @@
       }, 150);
     }
 
-    /* Render each physical album box using its own elastically trailing `cardPos`! */
+    /* Render each physical 30px jewel-case album box with steep slanted side faces! */
     function renderFrame(dt, nowMs) {
       var narrow = stageW < 680;
-      var stackStep = cardSize * (narrow ? 0.24 : 0.32);
-      var centerBoost = cardSize * (narrow ? 0.46 : 0.62);
-      var maxAngle = narrow ? 44 : 49;
-      var activeZ = narrow ? 56 : 98;
+      var stackStep = cardSize * (narrow ? 0.19 : 0.285);
+      var centerBoost = cardSize * (narrow ? 0.42 : 0.64);
+      var maxAngle = narrow ? 64 : 75;
+      var activeZ = narrow ? 58 : 112;
       var nearest = clampIndex(Math.round(cameraPos));
       var tSec = nowMs * 0.001;
       var isLight = currentTheme() === "light";
@@ -718,11 +734,11 @@
           n.cardPos = cameraPos;
         } else {
           var dist = Math.abs(i - cameraPos);
-          var rate = Math.max(5.2, 16.5 - dist * 2.1);
+          var rate = Math.max(5.0, 16.0 - dist * 2.1);
           var prevCard = n.cardPos;
           n.cardPos += (cameraPos - n.cardPos) * (1 - Math.exp(-dt * rate));
           // Distance-scaled progressive max lag preserves silky silk-ribbon wave even at high spin speed!
-          var maxLag = 0.055 + Math.min(dist, 4) * 0.072;
+          var maxLag = 0.06 + Math.min(dist, 4) * 0.075;
           n.cardPos = clamp(n.cardPos, cameraPos - maxLag, cameraPos + maxLag);
           var cardLocalVel = dt > 0.001 ? (n.cardPos - prevCard) / dt : 0;
         }
@@ -744,39 +760,40 @@
 
         // Local aerodynamic banking & buoyant glide lift from this card's own velocity
         var localVel = reduceMotion ? 0 : cardLocalVel;
-        var bankRotY = clamp(localVel * 3.4, -11.0, 11.0);
-        var bankLift = Math.min(Math.abs(localVel) * 3.4, 12);
+        var bankRotY = clamp(localVel * 3.6, -11.5, 11.5);
+        var bankRollZ = clamp(-localVel * 0.55, -2.2, 2.2);
+        var bankLift = Math.min(Math.abs(localVel) * 3.8, 13);
 
-        // 1. C∞ horizontal spacing (zero crossover 3D clipping)
-        var x = d * stackStep + Math.tanh(d * 1.22) * centerBoost;
+        // 1. C∞ horizontal spacing (mathematically verified zero crossover 3D clipping)
+        var x = d * stackStep + Math.tanh(d * 1.25) * centerBoost;
 
-        // 2. C∞ smooth 3D rotation + airflow banking + magnetic cursor parallax
-        var rotY = -maxAngle * Math.tanh(d * 0.96) + bankRotY * (0.42 + 0.58 * gaussActive);
+        // 2. Steep C∞ 3D rotation exposing 30px slanted album box side faces (±62° at d=±1, ±74° on wings!)
+        var rotY = -maxAngle * Math.tanh(d * 1.18) + bankRotY * (0.42 + 0.58 * gaussActive);
         var rotX = 0;
         var rotZ = 0;
 
         // Subtle floating curved amphitheater arc: centerpiece hovers slightly higher above wings
-        var arcY = (1 - gaussWide) * 14 - 8 * gaussActive;
+        var arcY = (1 - gaussWide) * 14 - 6 * gaussActive;
         var floatY = arcY;
 
         // 3. Dual-harmonic non-repetitive zero-gravity levitation breath
         if (!reduceMotion) {
-          var p1 = tSec * 0.94 + i * 0.95;
-          var p2 = tSec * 0.43 + i * 1.65;
-          var breath = Math.sin(p1) * (3.6 + gaussActive * 5.0) + Math.sin(p2) * (1.3 + gaussActive * 1.8);
+          var p1 = tSec * 0.90 + i * 0.95;
+          var p2 = tSec * 0.41 + i * 1.65;
+          var breath = Math.sin(p1) * (3.4 + gaussActive * 4.8) + Math.sin(p2) * (1.2 + gaussActive * 1.7);
           floatY += breath - bankLift * (0.38 + 0.62 * gaussActive);
-          rotX = Math.cos(p1 * 0.85) * (0.85 + gaussActive * 1.05) - ptrY * 5.4 * gaussActive;
-          rotZ = Math.sin(p2) * (0.32 + gaussActive * 0.42);
-          rotY += ptrX * 6.4 * gaussActive;
+          rotX = Math.cos(p1 * 0.85) * (0.85 + gaussActive * 1.05) - ptrY * 5.2 * gaussActive;
+          rotZ = Math.sin(p2) * (0.32 + gaussActive * 0.42) + bankRollZ * (0.45 + 0.55 * gaussActive);
+          rotY += ptrX * 6.2 * gaussActive;
         }
 
-        // 4. Smooth Z levitation depth & scale bloom
-        var z = activeZ * Math.exp(-d * d * 1.08) - (1 - Math.exp(-d * d * 0.66)) * 142 - absD * 44;
-        var scale = 0.75 + 0.32 * gaussWide;
+        // 4. Deep sculptural Z levitation clearance & center bloom
+        var z = activeZ * Math.exp(-d * d * 1.12) - (1 - Math.exp(-d * d * 0.72)) * 164 - absD * 48;
+        var scale = 0.76 + 0.32 * gaussWide;
 
-        // 5. Restrained depth dimming (keeps light parchment sleeves rich while emphasizing center)
-        var shadeMax = n.item.lightSleeve ? 0.44 : 0.56;
-        var shadeAlpha = clamp((1 - gaussWide) * 0.36 + Math.max(0, absD - 1.2) * 0.08, 0, shadeMax);
+        // 5. Restrained depth dimming (keeps slanted photography rich & luminous while centerpiece pops!)
+        var shadeMax = n.item.lightSleeve ? 0.38 : 0.48;
+        var shadeAlpha = clamp((1 - gaussWide) * 0.32 + Math.max(0, absD - 1.2) * 0.07, 0, shadeMax);
         var zIdx = Math.round(100 - absD * 12);
 
         n.el.style.transform =
@@ -789,6 +806,12 @@
         n.el.classList.toggle("is-active", i === nearest && absD < 0.35);
 
         if (n.shade) n.shade.style.opacity = shadeAlpha.toFixed(3);
+
+        // Fade front bottom caption smoothly out on slanted wings so wing covers show pure art + full vertical spine titles!
+        if (n.caption) {
+          var capAlpha = absD < 0.85 ? Math.pow(gaussActive, 1.55) : 0;
+          n.caption.style.opacity = capAlpha.toFixed(3);
+        }
 
         // Detached grounded floor shadow responds inversely to floatY (unmistakable levitation!)
         var liftDelta = floatY - arcY;
@@ -809,7 +832,7 @@
         if (n.front) n.front.style.opacity = edgeFade.toFixed(3);
         // True optical floor reflection: recedes symmetrically downward & softens as the box levitates upward!
         if (n.refl) {
-          var baseRefl = isLight ? 0.14 : 0.25;
+          var baseRefl = isLight ? 0.16 : 0.36;
           var reflOpt = clamp(1 + liftDelta * 0.022, 0.55, 1.2);
           n.refl.style.transform =
             "translate3d(0px, " + (-liftDelta * 1.85).toFixed(2) + "px, " + (boxDepth / 2).toFixed(1) + "px)";
@@ -844,7 +867,7 @@
         flyVel = (cameraPos - prev) / dt;
       } else if (mode === "free") {
         // Pure zero-gravity fluid coasting! Smooth exponential decay like magnetic air bearing
-        var friction = Math.exp(-dt * 3.55);
+        var friction = Math.exp(-dt * 3.15);
         flyVel *= friction;
         cameraPos += flyVel * dt;
 
@@ -859,20 +882,20 @@
           if (flyVel > 0) flyVel *= 0.6;
         }
 
-        // Transition gracefully into whisper-soft magnetic detent once drifting slowly
-        if (Math.abs(flyVel) < 0.62) {
-          detentTarget = clampIndex(Math.round(cameraPos + flyVel * 0.16));
+        // Transition imperceptibly into velvet magnetic detent once drifting slowly
+        if (Math.abs(flyVel) < 0.52) {
+          detentTarget = clampIndex(Math.round(cameraPos + flyVel * 0.22));
           mode = "detent";
         }
       } else {
-        // Ultra-smooth critically-damped magnetic detent cradle (never harsh, never bounces)
-        var stiffness = 24;
-        var damping = 9.8;
+        // Ultra-smooth critically-damped magnetic detent cradle (ζ≈1.006, zero bounce, liquid velvet settle)
+        var stiffness = 20;
+        var damping = 9.0;
         var accel = (detentTarget - cameraPos) * stiffness - flyVel * damping;
         flyVel += accel * dt;
         cameraPos += flyVel * dt;
 
-        if (Math.abs(detentTarget - cameraPos) < 0.0006 && Math.abs(flyVel) < 0.003) {
+        if (Math.abs(detentTarget - cameraPos) < 0.0005 && Math.abs(flyVel) < 0.0025) {
           cameraPos = detentTarget;
           flyVel = 0;
         }
@@ -1087,10 +1110,10 @@
       wheelBoundaryAccum = 0;
       e.preventDefault();
 
-      // Continuous fluid impulse: integral of v0 * e^(-3.55t) = v0 / 3.55
-      // 1 desktop mouse notch (100px) -> v0 ≈ 3.65 -> glides effortlessly ~1.02 covers!
+      // Continuous fluid impulse: integral of v0 * e^(-3.15t) = v0 / 3.15
+      // 1 desktop mouse notch (100px) -> v0 ≈ 3.28 -> glides effortlessly ~1.04 covers!
       // Rapid multi-notch spin compounds smoothly into one continuous liquid wave!
-      var impulse = clamp(raw / 27.5, -5.2, 5.2);
+      var impulse = clamp(raw / 30.5, -5.0, 5.0);
       // If reversing direction mid-flight, gently bleed old momentum first for responsive feel
       if (flyVel * impulse < 0) flyVel *= 0.25;
       flyVel = clamp(flyVel + impulse, -13.0, 13.0);

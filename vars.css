@@ -1,44 +1,44 @@
 /* ============================================================
-   MJC no Gakushuu Note — Collector Edition Minimalism Tokens
-   Studio Obsidian Noir (#070709) × Museum Limestone (#F4F4F1)
+   MJC no Gakushuu Note — Collector Jewel-Case Edition
+   Keynote Studio Noir (#030305) × Museum Gallery White (#F5F5F2)
    ============================================================ */
 
 :root {
-  /* Core Studio Surfaces — Deep Architectural Obsidian */
-  --bg:             #070709;
-  --bg-ambient:     #101015;
-  --bg-floor:       #040406;
-  --bg-surface:     #101014;
-  --bg-surface-2:   #16161c;
-  --bg-glass:       rgba(7, 7, 9, 0.72);
+  /* Core Studio Surfaces — True Deep Keynote Pitch Obsidian */
+  --bg:             #030305;
+  --bg-ambient:     #0d0d12;
+  --bg-floor:       #020203;
+  --bg-surface:     #0c0c10;
+  --bg-surface-2:   #131318;
+  --bg-glass:       rgba(3, 3, 5, 0.74);
 
-  /* Ultra-Fine Architectural Hairlines */
-  --line:           rgba(255, 255, 255, 0.085);
+  /* Ultra-Fine Hairlines */
+  --line:           rgba(255, 255, 255, 0.08);
   --line-strong:    rgba(255, 255, 255, 0.18);
-  --line-subtle:    rgba(255, 255, 255, 0.048);
+  --line-subtle:    rgba(255, 255, 255, 0.045);
 
-  /* Editorial Ink Hierarchy */
-  --text:           #d6d6dc;
-  --text-strong:    #f5f5f7;
-  --text-muted:     #8a8a95;
-  --text-dim:       #565660;
+  /* Platinum Editorial Ink */
+  --text:           #d6d6de;
+  --text-strong:    #f6f6f8;
+  --text-muted:     #8e8e9b;
+  --text-dim:       #666673;
 
-  /* Understated Warm Titanium Accent (strictly restrained) */
-  --accent:         #d5c7ae;
-  --accent-soft:    rgba(213, 199, 174, 0.10);
-  --accent-line:    rgba(213, 199, 174, 0.36);
+  /* Understated Champagne Titanium Accent */
+  --accent:         #d6c7ae;
+  --accent-soft:    rgba(214, 199, 174, 0.10);
+  --accent-line:    rgba(214, 199, 174, 0.36);
 
   /* Code Surfaces */
-  --code-bg:        #0c0c10;
+  --code-bg:        #0a0a0e;
   --code-inline:    rgba(255, 255, 255, 0.075);
-  --code-text:      #e4e4ec;
+  --code-text:      #e6e6ee;
 
-  /* Physical Collector Album Box 3D Geometry */
-  --cf-size:        340px;
-  --cf-depth:       18px;
-  --cf-glow-alpha:  0.16;
+  /* Physical 30px CD Jewel-Case / Collector Album Box Geometry */
+  --cf-size:        352px;
+  --cf-depth:       30px;
+  --cf-glow-alpha:  0.18;
 
-  /* Layout & Editorial Typography */
+  /* Layout & Typography */
   --container-w:    1120px;
   --post-w:         740px;
   --font-sans:      "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
@@ -47,44 +47,44 @@
   --ease-silk:      cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Museum Limestone Light Mode */
+/* Museum Gallery White Light Mode */
 html[data-theme="light"] {
-  --bg:             #f4f4f1;
-  --bg-ambient:     #fcfcfb;
-  --bg-floor:       #eaeae5;
+  --bg:             #f5f5f2;
+  --bg-ambient:     #ffffff;
+  --bg-floor:       #ebebea;
   --bg-surface:     #ffffff;
-  --bg-surface-2:   #efefe9;
-  --bg-glass:       rgba(244, 244, 241, 0.80);
+  --bg-surface-2:   #efefec;
+  --bg-glass:       rgba(245, 245, 242, 0.82);
 
-  --line:           rgba(18, 18, 22, 0.085);
-  --line-strong:    rgba(18, 18, 22, 0.19);
-  --line-subtle:    rgba(18, 18, 22, 0.048);
+  --line:           rgba(16, 16, 20, 0.085);
+  --line-strong:    rgba(16, 16, 20, 0.20);
+  --line-subtle:    rgba(16, 16, 20, 0.048);
 
   --text:           #2c2c32;
-  --text-strong:    #111114;
+  --text-strong:    #0f0f13;
   --text-muted:     #666670;
-  --text-dim:       #9696a0;
+  --text-dim:       #94949e;
 
   --accent:         #877556;
   --accent-soft:    rgba(135, 117, 86, 0.09);
   --accent-line:    rgba(135, 117, 86, 0.34);
 
-  --code-bg:        #111115;
-  --code-inline:    rgba(18, 18, 22, 0.06);
+  --code-bg:        #0f0f13;
+  --code-inline:    rgba(16, 16, 20, 0.06);
   --code-text:      #ececf2;
 
-  --cf-glow-alpha:  0.13;
+  --cf-glow-alpha:  0.14;
 }
 
 @media (min-width: 1960px) {
-  :root { --cf-size: 382px; --cf-depth: 20px; }
+  :root { --cf-size: 394px; --cf-depth: 34px; }
 }
 @media (max-width: 1480px) {
-  :root { --cf-size: 304px; --cf-depth: 16px; }
+  :root { --cf-size: 312px; --cf-depth: 26px; }
 }
 @media (max-width: 960px) {
-  :root { --cf-size: 256px; --cf-depth: 14px; }
+  :root { --cf-size: 262px; --cf-depth: 22px; }
 }
 @media (max-width: 600px) {
-  :root { --cf-size: 222px; --cf-depth: 12px; }
+  :root { --cf-size: 214px; --cf-depth: 20px; }
 }
