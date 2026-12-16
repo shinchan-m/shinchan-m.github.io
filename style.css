@@ -2336,6 +2336,17 @@ html[data-theme="light"] .cmdk-backdrop {
   .cf-stage { height: calc(var(--cf-size) + 190px); }
 }
 
+/* Laptop 1280x720 / 1366x768 above-the-fold perfection (zero scroll to reach Cover Flow CTA & scrubber!) */
+@media (max-height: 820px) and (min-width: 860px) {
+  :root { --cf-size: clamp(238px, 34vh, 286px); }
+  .cf-gallery-band { padding: 4px 0 18px; }
+  .cf-stage { height: calc(var(--cf-size) + 122px); }
+  .cf-meta-panel { margin-top: -14px; gap: 6px; }
+  .cf-meta-title { font-size: clamp(18px, 2.2vw, 24px); }
+  .cf-meta-desc { font-size: 12.5px; }
+  .cf-bottom-rail { margin-top: 6px; }
+}
+
 @media (max-width: 1080px) {
   .roadmap-flow { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .grid4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }

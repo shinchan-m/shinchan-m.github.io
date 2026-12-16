@@ -560,7 +560,7 @@ export const WALKTHROUGHS = {
 
   ops_flow: {
     id: "ops_flow",
-    name: "线上 CPU 100% 排障实战",
+    name: "CPU 100% 排障实战",
     colorHex: "#b8a6ff",
     simKind: "nominal",
     steps: [

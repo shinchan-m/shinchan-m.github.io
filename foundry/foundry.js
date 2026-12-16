@@ -777,6 +777,14 @@ function addStorageTank(x, z, r = 5.4, h = 11.5) {
   B.cPipe.add(x + r + 1.4, 1.35, z, 0.28, 3.2, 0.28, 0, 0, Math.PI / 2);
   B.cRed.add(x + r + 1.6, 2.05, z, 0.36, 0.14, 0.36);
 
+  // Vertical yellow crown handrail stanchion posts + pressure-gauge telemetry mast
+  for (let k = 0; k < 12; k++) {
+    const a = (k / 12) * Math.PI * 2;
+    B.yellow.add(x + Math.cos(a) * (r - 0.12), h + 0.62, z + Math.sin(a) * (r - 0.12), 0.06, 0.90, 0.06);
+  }
+  B.cDark.add(x, h + 2.45, z, 0.08, 1.4, 0.08);
+  B.hdrWhite.add(x, h + 3.18, z, 0.24, 0.14, 0.24);
+
   // Wrap-around spiral staircase up tank wall
   for (let s = 0; s < 18; s++) {
     const t = s / 18;
@@ -1003,7 +1011,46 @@ addPipeCorridor( 54, -72,  54, 86, 2, 9.8, 4.6, 6);
   B.hdrAmber.add(3.2, 11.95, gz + 0.42, 1.4, 0.16, 0.08);
 }
 
-// Wet Central Boulevard Halogen Streetlamps, W-Beam Guardrails & Luminous Curb Reflector Studs!
+// Wet Central Boulevard Halogen Streetlamps, W-Beam Guardrails, Reflectors & Fresnel-Feathered Tyndall Mist Cones!
+const mistCones = [];
+const matMistCone = new THREE.ShaderMaterial({
+  uniforms: {
+    uColor: { value: new THREE.Color(0x88e6ff) },
+    uOpacity: { value: 0.085 }
+  },
+  vertexShader: /* glsl */ `
+    varying vec2 vUv;
+    varying vec3 vNormalV;
+    varying vec3 vViewDir;
+    void main() {
+      vUv = uv;
+      vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+      vNormalV = normalize(normalMatrix * normal);
+      vViewDir = normalize(-mvPos.xyz);
+      gl_Position = projectionMatrix * mvPos;
+    }
+  `,
+  fragmentShader: /* glsl */ `
+    uniform vec3 uColor;
+    uniform float uOpacity;
+    varying vec2 vUv;
+    varying vec3 vNormalV;
+    varying vec3 vViewDir;
+    void main() {
+      // Zero hard cone silhouette edges: smooth Fresnel grazing falloff + vertical mist attenuation!
+      float edge = pow(abs(dot(normalize(vNormalV), normalize(vViewDir))), 2.6);
+      float vert = smoothstep(0.0, 0.48, vUv.y) * smoothstep(1.0, 0.58, vUv.y);
+      float alpha = edge * vert * uOpacity;
+      gl_FragColor = vec4(uColor * alpha, alpha);
+    }
+  `,
+  transparent: true,
+  blending: THREE.AdditiveBlending,
+  depthWrite: false,
+  side: THREE.DoubleSide
+});
+const coneGeo = new THREE.ConeGeometry(5.0, 8.2, 20, 1, true);
+
 for (let z = -96; z <= 120; z += 13) {
   for (const side of [-7.0, 7.0]) {
     B.cDark.add(side, 3.2, z, 0.12, 6.4, 0.12);
@@ -1012,7 +1059,23 @@ for (let z = -96; z <= 120; z += 13) {
     const studBatch = Math.abs(z) % 26 === 0 ? B.hdrAmber : B.hdrCyan;
     studBatch.add(side * 0.94, 0.12, z + 6.5, 0.16, 0.08, 0.28);
   }
+  // Delicate volumetric Tyndall mist cone under alternating boulevard halogen pairs!
+  if (z >= -56 && z <= 98 && Math.abs(z) % 26 === 0) {
+    for (const sx of [-5.8, 5.8]) {
+      const mc = new THREE.Mesh(coneGeo, matMistCone);
+      mc.position.set(sx, 2.35, z);
+      scene.add(mc);
+      mistCones.push(mc);
+    }
+  }
 }
+// Overhead Bridge Under-Span Volumetric Mist Cones over the central wet avenue
+[-46, -2, 42, 84].forEach((bz) => {
+  const mc = new THREE.Mesh(new THREE.ConeGeometry(6.4, 8.6, 18, 1, true), matMistCone);
+  mc.position.set(0, 3.5, bz);
+  scene.add(mc);
+  mistCones.push(mc);
+});
 // Continuous steel W-beam road guardrails along central boulevard segments (skipping cross-roads!)
 [[-84, -52], [-40, -8], [6, 36], [48, 78], [90, 118]].forEach(([zA, zB]) => {
   const len = zB - zA, cz = (zA + zB) / 2;
@@ -1372,6 +1435,7 @@ function setAtmosphereMood(mood) {
     ground.material.roughness = 0.88;
     ground.material.metalness = 0.34;
     rainLines.visible = false;
+    matMistCone.uniforms.uOpacity.value = 0.045;
     hdrPipeline.matComposite.uniforms.uExposure.value = 1.15;
   } else if (mood === "rain") {
     scene.background.setHex(0x05121d);
@@ -1386,6 +1450,7 @@ function setAtmosphereMood(mood) {
     ground.material.roughness = 0.42; // Mirror-wet rain-slicked asphalt!
     ground.material.metalness = 0.48;
     rainLines.visible = true;
+    matMistCone.uniforms.uOpacity.value = 0.125; // Velvety coastal rain mist scatter (zero hard edge!)
     hdrPipeline.matComposite.uniforms.uExposure.value = 1.18;
   } else {
     scene.background.setHex(0x071a27);
@@ -1400,6 +1465,7 @@ function setAtmosphereMood(mood) {
     ground.material.roughness = 0.92;
     ground.material.metalness = 0.34;
     rainLines.visible = false;
+    matMistCone.uniforms.uOpacity.value = 0.085;
     hdrPipeline.matComposite.uniforms.uExposure.value = 1.12;
   }
   document.querySelectorAll(".mood-btn[data-mood]").forEach((b) => {
@@ -1896,6 +1962,7 @@ function applyWalkStep() {
   walkPanel.style.setProperty("--wt-accent", wf.colorHex);
   walkPanel.classList.add("is-open");
   walkPanel.setAttribute("aria-hidden", "false");
+  document.body.classList.add("has-walkthrough");
 
   if (teleMode) {
     teleMode.textContent = wf.name;
@@ -1928,6 +1995,7 @@ function stopWalkthrough() {
   if (wtAutoBtn) wtAutoBtn.textContent = "自动演练";
   walkPanel.classList.remove("is-open");
   walkPanel.setAttribute("aria-hidden", "true");
+  document.body.classList.remove("has-walkthrough");
   document.querySelectorAll(".sim-mode-btn").forEach((b) => {
     b.classList.toggle("is-active", b.getAttribute("data-walk") === "none");
   });
