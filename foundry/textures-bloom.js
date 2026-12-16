@@ -267,12 +267,12 @@ export function createSkyTexture(mood = "night") {
   const g = ctx.createLinearGradient(0, 0, 0, 256);
   if (mood === "dawn") {
     g.addColorStop(0.00, "#040a18");
-    g.addColorStop(0.26, "#0b1f3b");
-    g.addColorStop(0.41, "#183c63");
-    g.addColorStop(0.485, "#465162");
-    g.addColorStop(0.505, "#6b5046"); // Subtle Ningbo harbor 5:30 AM rose-amber pre-dawn horizon whisper!
-    g.addColorStop(0.535, "#102438");
-    g.addColorStop(1.00, "#0c1b2c");
+    g.addColorStop(0.24, "#0b1f3b");
+    g.addColorStop(0.39, "#183c63");
+    g.addColorStop(0.47, "#3a4b62");
+    g.addColorStop(0.502, "#6c524a"); // Subtle Ningbo harbor 5:30 AM rose-amber pre-dawn horizon whisper!
+    g.addColorStop(0.545, "#192638"); // Smooth transition into twilight ground haze
+    g.addColorStop(1.00, "#0e1a2b");
   } else if (mood === "rain") {
     g.addColorStop(0.00, "#010306");
     g.addColorStop(0.32, "#030a12");
@@ -293,6 +293,21 @@ export function createSkyTexture(mood = "night") {
   const tex = new THREE.CanvasTexture(sc);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
+}
+
+/** Smooth radial alpha feather map so the outer ground apron dissolves invisibly into horizon mist */
+export function createRadialFadeAlpha() {
+  const c = document.createElement("canvas");
+  c.width = 256; c.height = 256;
+  const ctx = c.getContext("2d");
+  const g = ctx.createRadialGradient(128, 128, 36, 128, 128, 126);
+  g.addColorStop(0.00, "#ffffff");
+  g.addColorStop(0.42, "#ffffff");
+  g.addColorStop(0.76, "#555555");
+  g.addColorStop(1.00, "#000000");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 256, 256);
+  return new THREE.CanvasTexture(c);
 }
 
 /** Multi-lobe soft wispy refinery steam cloud texture (zero round bokeh dots!) */

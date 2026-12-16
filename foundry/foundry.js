@@ -9,6 +9,7 @@ import {
   createCladdingTextures,
   createBlueSteelRoughness,
   createRefineryGroundTextures,
+  createRadialFadeAlpha,
   createSkyTexture,
   createSteamTexture,
   HDRBloomPipeline
@@ -246,10 +247,17 @@ const matHdrWhite = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.35, 2
 const matHdrAmber = new THREE.MeshBasicMaterial({ color: new THREE.Color(4.40, 2.05, 0.44), toneMapped: false });
 const matHdrRed   = new THREE.MeshBasicMaterial({ color: new THREE.Color(5.40, 0.45, 0.62), toneMapped: false });
 
-/* Seamless Rain-Wet Industrial Ground & Fog-Matched Infinite Horizon Apron */
+/* Seamless Rain-Wet Industrial Ground & Radially Feathered Infinite Horizon Apron (Zero Dawn Rim!) */
 const outerApron = new THREE.Mesh(
-  new THREE.CircleGeometry(820, 64),
-  new THREE.MeshStandardMaterial({ color: 0x071a27, roughness: 0.78, metalness: 0.14 })
+  new THREE.CircleGeometry(720, 64),
+  new THREE.MeshStandardMaterial({
+    color: 0x071a27,
+    alphaMap: createRadialFadeAlpha(),
+    transparent: true,
+    depthWrite: false,
+    roughness: 0.80,
+    metalness: 0.14
+  })
 );
 outerApron.rotation.x = -Math.PI / 2;
 outerApron.position.y = -0.06;
@@ -850,6 +858,20 @@ for (let b = 0; b < 4; b++) {
   scene.add(rotor);
   fanRotors.push(rotor);
 }
+// Animated Overhead Safety-Yellow Industrial Gantry Crane Trolley atop Zone B InnoDB!
+const craneTrolley = new THREE.Group();
+{
+  const bridge = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.65, 19.6), matYellow);
+  const hoist = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.1, 2.2), matDarkSteel);
+  hoist.position.set(0, -0.75, 2.5);
+  const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 3.2, 6), matPipeSilver);
+  cable.position.set(0, -2.5, 2.5);
+  const lamp = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.18, 0.45), matHdrAmber);
+  lamp.position.set(0, -1.35, 2.5);
+  craneTrolley.add(bridge, hoist, cable, lamp);
+  craneTrolley.position.set(-28, 17.2, 22);
+  scene.add(craneTrolley);
+}
 
 /* --- ZONE D (+30, +22): Spring Boot & MCP AI Agent Bulbous FCC Catalytic Cracker + 64m Flare Derrick! --- */
 addSteelStructure(30, 22, 28, 22, 5, 4.2, false);
@@ -1338,10 +1360,10 @@ function setAtmosphereMood(mood) {
   skyMat.needsUpdate = true;
 
   if (mood === "dawn") {
-    scene.background.setHex(0x0c1b2c);
-    scene.fog.color.setHex(0x0c1b2c);
-    scene.fog.density = 0.0034;
-    outerApron.material.color.setHex(0x0c1b2c);
+    scene.background.setHex(0x162436);
+    scene.fog.color.setHex(0x19283c);
+    scene.fog.density = 0.0032;
+    outerApron.material.color.setHex(0x162436);
     hemiLight.color.setHex(0x7ab0dc);
     hemiLight.groundColor.setHex(0x142230);
     hemiLight.intensity = 1.25;
@@ -2054,15 +2076,26 @@ function setCinemaMode(on) {
 btnCinema?.addEventListener("click", () => setCinemaMode(!document.body.classList.contains("is-cinema")));
 btnCinemaExit?.addEventListener("click", () => setCinemaMode(false));
 
-/* Aerospace Control-Room Keyboard Shortcuts (1-5 Cameras, H Cinema, Arrows Walkthrough, Space Orbit, Esc Close) */
+/* Aerospace Control-Room Keyboard Shortcuts (1-5 Cameras, / or Ctrl+K Search, H Cinema, Arrows, Space, Esc) */
 window.addEventListener("keydown", (e) => {
-  if (e.target && (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT")) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+    e.preventDefault();
+    openRadar(true);
+    return;
+  }
+  if (e.target && (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT")) {
+    if (e.key === "Escape") { e.target.blur(); closeRadar(); }
+    return;
+  }
   const camKeys = { "1": "aerial", "2": "tower", "3": "furnace", "4": "boulevard", "5": "tanks" };
   if (camKeys[e.key]) {
     const k = camKeys[e.key];
     flyTo(CAM_PRESETS[k].pos, CAM_PRESETS[k].target);
     document.querySelectorAll(".cam-btn").forEach((b) => b.classList.toggle("is-active", b.getAttribute("data-cam") === k));
     setAutoOrbit(k === "aerial");
+  } else if (e.key === "/") {
+    e.preventDefault();
+    openRadar(true);
   } else if (e.key === "h" || e.key === "H") {
     setCinemaMode(!document.body.classList.contains("is-cinema"));
   } else if (e.key === "Escape") {
@@ -2149,11 +2182,99 @@ function renderRadarModal() {
   }
 }
 
-function openRadar() {
+/* In-Plant Instant Knowledge Spotlight Search across 32 Checkpoints + 24 Drills + 4 Walkthroughs */
+const radarSearchInput = document.getElementById("radar-search");
+const radarResultsEl = document.getElementById("radar-results");
+
+const SEARCH_CORPUS = [];
+for (const z of Object.values(ZONES)) {
+  for (const ck of z.checklist) {
+    SEARCH_CORPUS.push({
+      kind: "考点",
+      zoneId: z.id,
+      zoneShort: z.short,
+      accent: z.accentHex,
+      tab: "checklist",
+      title: ck.title,
+      sub: ck.hint || "",
+      hay: `${z.short} ${ck.title} ${ck.tag} ${ck.hint || ""}`.toLowerCase()
+    });
+  }
+  z.drills.forEach((dr, idx) => {
+    SEARCH_CORPUS.push({
+      kind: `面试 Q${idx + 1}`,
+      zoneId: z.id,
+      zoneShort: z.short,
+      accent: z.accentHex,
+      tab: "drill",
+      title: dr.q,
+      sub: dr.explain,
+      hay: `${z.short} ${dr.q} ${dr.explain}`.toLowerCase()
+    });
+  });
+}
+for (const wf of Object.values(WALKTHROUGHS)) {
+  SEARCH_CORPUS.push({
+    kind: "代码演练",
+    walkId: wf.id,
+    zoneShort: wf.name,
+    accent: wf.colorHex,
+    title: wf.name,
+    sub: wf.steps.map((s) => s.title).join(" → "),
+    hay: `${wf.name} ${wf.steps.map((s) => s.title + " " + s.code).join(" ")}`.toLowerCase()
+  });
+}
+
+function renderRadarSearch(query) {
+  if (!radarResultsEl || !radarGrid) return;
+  const q = (query || "").trim().toLowerCase();
+  if (!q) {
+    radarResultsEl.classList.remove("is-show");
+    radarResultsEl.innerHTML = "";
+    radarGrid.style.display = "";
+    return;
+  }
+  const tokens = q.split(/\s+/);
+  const hits = SEARCH_CORPUS.filter((it) => tokens.every((tk) => it.hay.includes(tk))).slice(0, 8);
+  radarGrid.style.display = "none";
+  radarResultsEl.classList.add("is-show");
+  if (!hits.length) {
+    radarResultsEl.innerHTML = `<div class="rs-empty">未找到包含「${q}」的考点或真题，试试搜 MVCC / Lua / sizeCtl / Arthas / JSqlParser</div>`;
+    return;
+  }
+  radarResultsEl.innerHTML = hits.map((h, i) => `
+    <button type="button" class="rs-item" data-rs-idx="${i}" style="--rc-accent:${h.accent}">
+      <span class="rs-badge">${h.kind} · ${h.zoneShort}</span>
+      <span class="rs-title">${h.title}</span>
+      <span class="rs-sub">${h.sub.slice(0, 96)}${h.sub.length > 96 ? "…" : ""}</span>
+    </button>
+  `).join("");
+  radarResultsEl.querySelectorAll("[data-rs-idx]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const h = hits[Number(btn.getAttribute("data-rs-idx"))];
+      closeRadar();
+      if (h.walkId) {
+        startWalkthrough(h.walkId);
+      } else {
+        activeTab = h.tab || "checklist";
+        openWorkstation(h.zoneId, true);
+      }
+    });
+  });
+}
+
+radarSearchInput?.addEventListener("input", () => renderRadarSearch(radarSearchInput.value));
+
+function openRadar(focusSearch = false) {
   if (!radarModal) return;
+  if (radarSearchInput) {
+    radarSearchInput.value = "";
+    renderRadarSearch("");
+  }
   renderRadarModal();
   radarModal.classList.add("is-open");
   radarModal.setAttribute("aria-hidden", "false");
+  if (focusSearch && radarSearchInput) setTimeout(() => radarSearchInput.focus(), 60);
 }
 function closeRadar() {
   if (!radarModal) return;
@@ -2161,7 +2282,7 @@ function closeRadar() {
   radarModal.setAttribute("aria-hidden", "true");
 }
 
-document.getElementById("btn-radar-open")?.addEventListener("click", openRadar);
+document.getElementById("btn-radar-open")?.addEventListener("click", () => openRadar(false));
 document.getElementById("radar-close")?.addEventListener("click", closeRadar);
 radarModal?.addEventListener("click", (e) => { if (e.target === radarModal) closeRadar(); });
 
@@ -2393,11 +2514,12 @@ function animate(now) {
     f.cone.scale.set(0.92 + fl * 0.14, fl, 0.92 + fl * 0.14);
   }
 
-  // Spinning Fin-Fan Air-Cooler & Cooling Tower rotors + Ops HQ radar dish
+  // Spinning Fin-Fan Air-Cooler & Cooling Tower rotors + Ops HQ radar dish + Zone B overhead gantry crane
   for (let i = 0; i < fanRotors.length; i++) {
     fanRotors[i].rotation.y += dt * (4.5 + i * 0.4);
   }
   if (radarDish) radarDish.rotation.y += dt * 1.15;
+  craneTrolley.position.x = -30 + Math.sin(t * 0.28) * 9.5;
 
   // Live Patrol Shuttles gliding smoothly down the wet central arterial boulevard!
   for (let i = 0; i < shuttles.length; i++) {
