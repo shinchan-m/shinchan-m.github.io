@@ -649,8 +649,7 @@
             '</div>' +
           '</div>';
         reflContent =
-          '<img class="cf-cover-img" src="' + escapeHtml(item.cover) + '" alt="" loading="eager" decoding="async">' +
-          '<div class="cf-jewel-tray" aria-hidden="true"></div>';
+          '<img class="cf-cover-img" src="' + escapeHtml(item.cover) + '" alt="" loading="eager" decoding="async">';
       }
 
       var spineMarkup =
@@ -663,7 +662,6 @@
           '<div class="cf-levitate-shadow" aria-hidden="true"></div>' +
           '<div class="cf-face-front">' +
             frontContent +
-            '<div class="cf-jewel-tray" aria-hidden="true"></div>' +
             '<div class="cf-case-bevel" aria-hidden="true"></div>' +
             '<div class="cf-specular" aria-hidden="true"></div>' +
             '<div class="cf-shade" aria-hidden="true"></div>' +
