@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="foundry.css?v=20261217e">
+<link rel="stylesheet" href="foundry.css?v=20261217f">
 </head>
 <body>
 
@@ -56,11 +56,16 @@
   </div>
   <div class="tele-row">
     <span class="tele-label">INTERVIEW DRILLS</span>
-    <span class="tele-val is-amber" id="tele-drills">0 / 18 PASS</span>
+    <span class="tele-val is-amber" id="tele-drills">0 / 24 PASS</span>
   </div>
   <div class="tele-row">
     <span class="tele-label">PLANT STATUS</span>
     <span class="tele-val" id="tele-mode">NOMINAL · 稳态运行</span>
+  </div>
+  <div class="mood-strip" role="group" aria-label="厂区夜景光影氛围">
+    <button type="button" class="mood-btn is-active" data-mood="night">深海夜雾</button>
+    <button type="button" class="mood-btn" data-mood="rain">细雨湿地</button>
+    <button type="button" class="mood-btn" data-mood="dawn">蓝调拂晓</button>
   </div>
   <div class="tele-hint" id="tele-hint">点击任意 3D 厂区开启考点打卡、面试压测，或启动下方全链路代码教学。</div>
   <div class="focus-bar" aria-label="25 分钟番茄学习专注钟">
@@ -132,7 +137,10 @@
       <span class="dot amber"></span>12K QPS 压测防线
     </button>
     <button type="button" class="sim-mode-btn" data-walk="mvcc_flow">
-      <span class="dot red"></span>MVCC 间隙锁实录
+      <span class="dot red"></span>MVCC 间隙锁
+    </button>
+    <button type="button" class="sim-mode-btn" data-walk="ops_flow">
+      <span class="dot violet"></span>CPU 100% 排障
     </button>
   </div>
 
@@ -170,6 +178,6 @@
   </div>
 </div>
 
-<script type="module" src="foundry.js?v=20261217e"></script>
+<script type="module" src="foundry.js?v=20261217f"></script>
 </body>
 </html>

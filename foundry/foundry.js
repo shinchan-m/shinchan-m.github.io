@@ -9,6 +9,7 @@ import {
   createCladdingTextures,
   createBlueSteelRoughness,
   createRefineryGroundTextures,
+  createSkyTexture,
   createSteamTexture,
   HDRBloomPipeline
 } from "./textures-bloom.js";
@@ -32,6 +33,7 @@ function loadStore() {
       "sys-1": true
     },
     drillsPassed: {},
+    pomodoros: 0,
     notes: {
       juc: "重点复盘：sizeCtl 在扩容时的位运算含义，以及 JDK 8 computeIfAbsent 同桶死锁原因。",
       innodb: "记住 RR 下“快照读不加锁，当前读更新后改写 DB_TRX_ID 会突破旧 ReadView”。"
@@ -44,6 +46,7 @@ function loadStore() {
     return {
       checked: parsed.checked || fallback.checked,
       drillsPassed: parsed.drillsPassed || {},
+      pomodoros: Number(parsed.pomodoros || 0),
       notes: parsed.notes || fallback.notes
     };
   } catch {
@@ -147,27 +150,15 @@ const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerH
   scene.environment = rt.texture;
 })();
 
-/* Deep Steel-Teal Night Sky Dome locked to camera position (zero far-plane clipping forever!) */
-const skyDome = (function buildSkyDome() {
-  const geo = new THREE.SphereGeometry(540, 40, 24);
-  const sc = document.createElement("canvas");
-  sc.width = 32; sc.height = 256;
-  const ctx = sc.getContext("2d");
-  const g = ctx.createLinearGradient(0, 0, 0, 256);
-  g.addColorStop(0.00, "#010509");
-  g.addColorStop(0.32, "#030d18");
-  g.addColorStop(0.45, "#082032");
-  g.addColorStop(0.50, "#11364d"); // Zhenhai coastal steel-teal nocturnal mist horizon glow!
-  g.addColorStop(0.535, "#071a27"); // Seamless exact match to fog & infinite horizon apron
-  g.addColorStop(1.00, "#071a27");
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, 32, 256);
-  const tex = new THREE.CanvasTexture(sc);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex, side: THREE.BackSide, fog: false, depthWrite: false }));
-  scene.add(mesh);
-  return mesh;
-})();
+/* Deep Steel-Teal Night Sky Dome locked to camera position (3 Cinema Moods: Night / Rain / Pre-Dawn!) */
+const skyTextures = {
+  night: createSkyTexture("night"),
+  rain:  createSkyTexture("rain"),
+  dawn:  createSkyTexture("dawn")
+};
+const skyMat = new THREE.MeshBasicMaterial({ map: skyTextures.night, side: THREE.BackSide, fog: false, depthWrite: false });
+const skyDome = new THREE.Mesh(new THREE.SphereGeometry(540, 40, 24), skyMat);
+scene.add(skyDome);
 
 /* ==========================================================
  * 4. Procedural PBR Materials & HDR Emissive Fixtures
@@ -261,7 +252,8 @@ scene.add(ground);
 /* ==========================================================
  * 5. Studio Lighting Rig + Per-Zone Knowledge Twin PointLights
  * ========================================================== */
-scene.add(new THREE.HemisphereLight(0x4c8cb4, 0x08131d, 0.85));
+const hemiLight = new THREE.HemisphereLight(0x4c8cb4, 0x08131d, 0.85);
+scene.add(hemiLight);
 
 const keyLight = new THREE.DirectionalLight(0xc2ebff, 1.35);
 keyLight.position.set(55, 92, 48);
@@ -288,12 +280,12 @@ for (const [id, spec] of Object.entries(zoneLightSpecs)) {
   zoneLights[id] = { light: pl, baseColor: new THREE.Color(spec.color), base: spec.base, alarmUntil: 0, surgeUntil: 0 };
 }
 
-// Boulevard spine illumination
-const ptBlvdN = new THREE.PointLight(0xb2f0ff, 110, 74, 1.5);
-ptBlvdN.position.set(0, 16, -12);
+// Boulevard spine illumination (elevated smoothly so wet asphalt reflects silky continuous sheen!)
+const ptBlvdN = new THREE.PointLight(0xb2f0ff, 88, 78, 1.45);
+ptBlvdN.position.set(0, 22, -14);
 scene.add(ptBlvdN);
-const ptBlvdS = new THREE.PointLight(0xa4e8ff, 105, 74, 1.5);
-ptBlvdS.position.set(0, 16, 44);
+const ptBlvdS = new THREE.PointLight(0xa4e8ff, 74, 78, 1.45);
+ptBlvdS.position.set(0, 22, 44);
 scene.add(ptBlvdS);
 
 /* ==========================================================
@@ -971,11 +963,86 @@ addPipeCorridor( 54, -72,  54, 86, 2, 9.8, 4.6, 6);
   B.hdrAmber.add(3.2, 11.95, gz + 0.42, 1.4, 0.16, 0.08);
 }
 
-// Wet Central Boulevard Halogen Streetlamps (220m runway perspective!)
+// Wet Central Boulevard Halogen Streetlamps, W-Beam Guardrails & Luminous Curb Reflector Studs!
 for (let z = -96; z <= 120; z += 13) {
   for (const side of [-7.0, 7.0]) {
     B.cDark.add(side, 3.2, z, 0.12, 6.4, 0.12);
     B.hdrWhite.add(side + (side < 0 ? 0.55 : -0.55), 6.45, z, 0.9, 0.12, 0.22);
+    // Curb reflector cat-eye studs
+    const studBatch = Math.abs(z) % 26 === 0 ? B.hdrAmber : B.hdrCyan;
+    studBatch.add(side * 0.94, 0.12, z + 6.5, 0.16, 0.08, 0.28);
+  }
+}
+// Continuous steel W-beam road guardrails along central boulevard segments (skipping cross-roads!)
+[[-84, -52], [-40, -8], [6, 36], [48, 78], [90, 118]].forEach(([zA, zB]) => {
+  const len = zB - zA, cz = (zA + zB) / 2;
+  for (const sx of [-6.85, 6.85]) {
+    B.cPipe.add(sx, 0.72, cz, 0.08, len, 0.08, Math.PI / 2, 0, 0);
+    for (let pz = zA; pz <= zB; pz += 4.5) B.dark.add(sx, 0.42, pz, 0.10, 0.84, 0.10);
+  }
+});
+
+/* --- ORGANIC INTER-ZONE CURVED PROCESS PIPING (Eliminates Rigid Grid Feel!) --- */
+function addCurvedTransferPipe(pts, radius = 0.34, mat = matPipeSilver) {
+  const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(...p)));
+  scene.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 24, radius, 10, false), mat));
+}
+// Sweeping high-pressure headers tying Zone A 52m Tower, Zone B InnoDB, Zone C Furnaces, Zone D FCC & Zone E/F Tanks directly into trunk racks!
+addCurvedTransferPipe([[-24, 18, -24], [-17, 18.5, -24], [-13, 13.5, -22], [-10.5, 11.2, -18]], 0.38);
+addCurvedTransferPipe([[-24, 13, -22], [-16, 13.2, -16], [-10.5, 11.2, -12]], 0.30);
+addCurvedTransferPipe([[16, 13, -15], [13.5, 15.5, -12], [10.5, 13.8, -8]], 0.36);
+addCurvedTransferPipe([[26, 14, -14], [26, 16.5, -2], [26, 14.5, 12]], 0.42);
+addCurvedTransferPipe([[32, 13.5, -14], [32, 16.0, -2], [32, 14.0, 12]], 0.34);
+addCurvedTransferPipe([[22, 17, 20], [15, 17.5, 20], [10.5, 13.8, 22]], 0.38);
+addCurvedTransferPipe([[-22, 14, 22], [-15, 15.0, 22], [-10.5, 13.8, 22]], 0.36);
+addCurvedTransferPipe([[-26, 11, 30], [-26, 12.8, 42], [-25, 10.5, 50]], 0.34);
+addCurvedTransferPipe([[-34, 11, 30], [-34, 12.8, 42], [-38, 10.5, 50]], 0.30);
+addCurvedTransferPipe([[24, 12, 32], [24, 14.2, 42], [22, 11.2, 50]], 0.36);
+addCurvedTransferPipe([[34, 12, 32], [36, 14.2, 42], [38, 11.5, 49]], 0.34);
+addCurvedTransferPipe([[16, 10.5, 56], [13, 11.8, 56], [10.5, 11.2, 58]], 0.28);
+
+/* --- WEST-FLANK FORCED-DRAFT INDUSTRIAL COOLING TOWER COMPLEX (-76, +12) --- */
+{
+  const cx = -76;
+  for (let i = 0; i < 4; i++) {
+    const cz = -6 + i * 13.5;
+    // Heavy corrugated cooling tower cell housing + louver intake bands
+    B.dark.add(cx, 6.2, cz, 12.5, 12.4, 11.2);
+    B.blue.add(cx + 6.4, 6.2, cz, 0.35, 12.4, 11.4);
+    B.yellow.add(cx, 13.2, cz - 5.6, 12.5, 0.08, 0.08);
+    B.yellow.add(cx, 13.2, cz + 5.6, 12.5, 0.08, 0.08);
+    // Cylindrical top fan shroud + spinning cooling fan + rising backlit mist!
+    B.cDark.add(cx, 14.1, cz, 3.6, 3.4, 3.6);
+    B.hdrCyan.add(cx + 6.5, 11.6, cz, 0.16, 0.16, 6.2);
+    B.hdrWhite.add(cx + 6.5, 4.2, cz, 0.16, 0.14, 5.4);
+    const rotor = new THREE.Group();
+    rotor.position.set(cx, 14.8, cz);
+    const bl = new THREE.BoxGeometry(5.6, 0.10, 0.45);
+    const m1 = new THREE.Mesh(bl, matPipeSilver), m2 = new THREE.Mesh(bl, matPipeSilver);
+    m2.rotation.y = Math.PI / 2;
+    rotor.add(m1, m2);
+    scene.add(rotor);
+    fanRotors.push(rotor);
+    steamAnchors.push(new THREE.Vector3(cx, 16.5, cz));
+  }
+}
+
+/* --- EAST-FLANK HIGH-VOLTAGE ELECTRICAL SWITCHYARD & TRANSFORMER SUBSTATION (+76, -16) --- */
+{
+  const ex = 76;
+  for (let i = 0; i < 4; i++) {
+    const ez = -34 + i * 11.0;
+    // Heavy steel switchyard H-portal frames
+    B.blue.add(ex - 5, 7.5, ez, 0.32, 15.0, 0.32);
+    B.blue.add(ex + 5, 7.5, ez, 0.32, 15.0, 0.32);
+    B.blue.add(ex, 14.2, ez, 11.2, 0.28, 0.28);
+    // Transformer block + high-voltage porcelain insulator stacks
+    B.dark.add(ex, 2.6, ez, 4.6, 5.2, 5.2);
+    for (let k = -1; k <= 1; k++) {
+      B.cWhite.add(ex + k * 1.4, 6.6, ez, 0.22, 3.0, 0.22);
+    }
+    B.hdrCyan.add(ex, 13.8, ez, 4.2, 0.12, 0.12);
+    B.hdrAmber.add(ex - 2.4, 3.8, ez + 2.7, 0.42, 0.16, 0.08);
   }
 }
 
@@ -1145,6 +1212,86 @@ const steamPoints = new THREE.Points(
   })
 );
 scene.add(steamPoints);
+
+/* Fine GPU Diagonal Rain Curtain (Visible cleanly in "细雨湿地" Cinema Mood!) */
+const RAIN_COUNT = 1200;
+const rainPositions = new Float32Array(RAIN_COUNT * 6);
+const rainSpeeds = new Float32Array(RAIN_COUNT);
+for (let i = 0; i < RAIN_COUNT; i++) {
+  const rx = (Math.random() - 0.5) * 190;
+  const ry = Math.random() * 95;
+  const rz = (Math.random() - 0.5) * 210 + 18;
+  rainSpeeds[i] = 48 + Math.random() * 26;
+  const idx = i * 6;
+  rainPositions[idx]     = rx;       rainPositions[idx + 1] = ry;       rainPositions[idx + 2] = rz;
+  rainPositions[idx + 3] = rx - 0.5; rainPositions[idx + 4] = ry - 3.6; rainPositions[idx + 5] = rz - 0.2;
+}
+const rainGeo = new THREE.BufferGeometry();
+rainGeo.setAttribute("position", new THREE.BufferAttribute(rainPositions, 3));
+const rainLines = new THREE.LineSegments(
+  rainGeo,
+  new THREE.LineBasicMaterial({ color: 0x8adcf5, transparent: true, opacity: 0.28, depthWrite: false })
+);
+rainLines.visible = false;
+scene.add(rainLines);
+
+let activeMood = "night";
+function setAtmosphereMood(mood) {
+  if (!skyTextures[mood]) mood = "night";
+  activeMood = mood;
+  skyMat.map = skyTextures[mood];
+  skyMat.needsUpdate = true;
+
+  if (mood === "dawn") {
+    scene.background.setHex(0x0c1b2c);
+    scene.fog.color.setHex(0x0c1b2c);
+    scene.fog.density = 0.0034;
+    outerApron.material.color.setHex(0x0c1b2c);
+    hemiLight.color.setHex(0x7ab0dc);
+    hemiLight.groundColor.setHex(0x142230);
+    hemiLight.intensity = 1.25;
+    keyLight.color.setHex(0xffd2a8);
+    keyLight.intensity = 1.55;
+    ground.material.roughness = 0.88;
+    ground.material.metalness = 0.34;
+    rainLines.visible = false;
+    hdrPipeline.matComposite.uniforms.uExposure.value = 1.15;
+  } else if (mood === "rain") {
+    scene.background.setHex(0x05121d);
+    scene.fog.color.setHex(0x05121d);
+    scene.fog.density = 0.0046;
+    outerApron.material.color.setHex(0x05121d);
+    hemiLight.color.setHex(0x4684aa);
+    hemiLight.groundColor.setHex(0x06101a);
+    hemiLight.intensity = 0.80;
+    keyLight.color.setHex(0xb2e6ff);
+    keyLight.intensity = 1.28;
+    ground.material.roughness = 0.42; // Mirror-wet rain-slicked asphalt!
+    ground.material.metalness = 0.48;
+    rainLines.visible = true;
+    hdrPipeline.matComposite.uniforms.uExposure.value = 1.18;
+  } else {
+    scene.background.setHex(0x071a27);
+    scene.fog.color.setHex(0x071a27);
+    scene.fog.density = 0.0040;
+    outerApron.material.color.setHex(0x071a27);
+    hemiLight.color.setHex(0x4c8cb4);
+    hemiLight.groundColor.setHex(0x08131d);
+    hemiLight.intensity = 0.85;
+    keyLight.color.setHex(0xc2ebff);
+    keyLight.intensity = 1.35;
+    ground.material.roughness = 0.92;
+    ground.material.metalness = 0.34;
+    rainLines.visible = false;
+    hdrPipeline.matComposite.uniforms.uExposure.value = 1.12;
+  }
+  document.querySelectorAll(".mood-btn[data-mood]").forEach((b) => {
+    b.classList.toggle("is-active", b.getAttribute("data-mood") === mood);
+  });
+}
+document.querySelectorAll(".mood-btn[data-mood]").forEach((btn) => {
+  btn.addEventListener("click", () => setAtmosphereMood(btn.getAttribute("data-mood")));
+});
 
 /* Luminous HDR Data Capsules Racing Along the Overhead 3D Pipe Corridors! */
 const FLOW_PATHS = [
@@ -1771,7 +1918,7 @@ function updateProjectedMarkers() {
     const sx = (_projVec.x * 0.5 + 0.5) * w;
     const sy = (-_projVec.y * 0.5 + 0.5) * h;
     // Smart exclusion zones so floating 3D markers NEVER get clipped by the top navbar or collide with HUD cards!
-    const hitsTelemetry = sx < 316 && sy < 306;
+    const hitsTelemetry = sx < 316 && sy < 348;
     const hitsDrawer = drawerOpen && sx > w - 455;
     const hitsWalk = walkOpen && sx < 515 && sy > h - 385;
     const inBounds = inFront && sx > 78 && sx < w - 78 && sy > 112 && sy < h - 94 && !hitsTelemetry && !hitsDrawer && !hitsWalk;
@@ -1846,7 +1993,7 @@ function renderRadarModal() {
 
   const weakest = entries.slice().sort((a, b) => a.m.pct - b.m.pct)[0];
   if (radarRec && weakest) {
-    radarRec.innerHTML = `当前薄弱厂区：<strong>${weakest.z.short}（${weakest.m.pct}%）</strong> · 推荐优先前往打卡与面试压测 <button type="button" class="mini-btn" id="radar-go-weak">直达攻克 →</button>`;
+    radarRec.innerHTML = `累计专注：<strong>${store.pomodoros || 0} 个番茄</strong> · 薄弱厂区：<strong>${weakest.z.short}（${weakest.m.pct}%）</strong> <button type="button" class="mini-btn" id="radar-go-weak">直达攻克 →</button>`;
     document.getElementById("radar-go-weak")?.addEventListener("click", () => {
       closeRadar();
       openWorkstation(weakest.z.id, true);
@@ -1991,6 +2138,8 @@ function toggleFocusTimer() {
       if (focusSec === 0) {
         clearInterval(focusInterval);
         focusRunning = false;
+        store.pomodoros = (store.pomodoros || 0) + 1;
+        saveStore();
         if (focusBtn) focusBtn.textContent = "完成 ✓";
         Object.keys(ZONES).forEach((id) => triggerZonePulse(id, "surge"));
       }
@@ -2112,6 +2261,27 @@ function animate(now) {
   }
   posAttr.needsUpdate = true;
 
+  // Animate crisp falling GPU rain streaks when in "细雨湿地" mood
+  if (rainLines.visible) {
+    const rp = rainGeo.attributes.position.array;
+    for (let i = 0; i < RAIN_COUNT; i++) {
+      const idx = i * 6;
+      const dy = rainSpeeds[i] * dt;
+      rp[idx]     -= dy * 0.12;
+      rp[idx + 1] -= dy;
+      rp[idx + 3] -= dy * 0.12;
+      rp[idx + 4] -= dy;
+      if (rp[idx + 1] < 0) {
+        const nx = (Math.random() - 0.5) * 190;
+        const ny = 75 + Math.random() * 25;
+        const nz = (Math.random() - 0.5) * 210 + 18;
+        rp[idx]     = nx;       rp[idx + 1] = ny;       rp[idx + 2] = nz;
+        rp[idx + 3] = nx - 0.5; rp[idx + 4] = ny - 3.6; rp[idx + 5] = nz - 0.2;
+      }
+    }
+    rainGeo.attributes.position.needsUpdate = true;
+  }
+
   // HDR glowing telemetry bolts racing inside elevated pipes
   const speedMult = activeSim === "spike" ? 2.3 : activeSim === "mcp" ? 1.55 : 1.0;
   for (let i = 0; i < pulses.length; i++) {
@@ -2221,10 +2391,13 @@ window.__snapNow = () => {
   return true;
 };
 
+window.__setMood = (m) => { setAtmosphereMood(m); return activeMood; };
+
 window.__foundryState = () => ({
   selectedZoneId,
   activeWalkthrough,
   walkStepIdx,
+  activeMood,
   autoOrbit,
   globalMastery: getGlobalMastery(),
   drawCalls: renderer.info.render.calls,

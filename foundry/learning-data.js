@@ -63,6 +63,17 @@ export const ZONES = {
         ],
         answer: 1,
         explain: "JDK 8 computeIfAbsent 会先插入占位节点并加桶锁，若回调里递归更新映射到同一槽位的 Key，会进入死循环等待 ReservationNode 变为真实节点（JDK 9+ 已显式检测并抛 IllegalStateException）。"
+      },
+      {
+        q: "HotSpot JVM 中 synchronized 锁升级的完整演进路径，以及为什么 JDK 15 后默认废弃了偏向锁？",
+        options: [
+          "无锁 → 重量级锁 → 轻量级锁；废弃是因为内存不够",
+          "无锁 → 偏向锁 → 轻量级锁（CAS 自旋）→ 重量级锁（ObjectMonitor）；高并发多线程竞争下偏向锁撤销需进入全局 SafePoint，STW 开销反而高于收益",
+          "直接全程使用操作系统互斥量 pthread_mutex",
+          "锁降级只能在 Full GC 时关闭"
+        ],
+        answer: 1,
+        explain: "偏向锁假设锁总由同一线程反复重入；现代高并发服务端（线程池/Netty/Spring）普遍存在多线程交替抢锁，批量撤销偏向锁触发 SafePoint 停顿，反而拖累吞吐，故 JDK 15 起默认禁用。"
       }
     ]
   },
@@ -123,6 +134,17 @@ export const ZONES = {
         ],
         answer: 1,
         explain: "非叶子页存 8B BIGINT 主键 + 6B 页指针 = 14B，单页可放 ~1,170 个指针；两层非叶子可指向 1,170² ≈ 136 万个叶子页；按单行 ~1KB 计每叶子页 ~15 行，总计约 2,050 万行。"
+      },
+      {
+        q: "线上慢查询 EXPLAIN 输出中，以下哪种 type + Extra 组合通常代表性能最差、必须立即优化？",
+        options: [
+          "type = const, Extra = Using index",
+          "type = ref, Extra = Using index condition",
+          "type = ALL, Extra = Using filesort; Using temporary",
+          "type = range, Extra = Using where"
+        ],
+        answer: 2,
+        explain: "type=ALL 代表全表扫描，叠加 Using filesort（无法利用索引顺序需内存/磁盘外排）与 Using temporary（建临时表分组/去重），百万行表下极易打满 CPU 与磁盘 I/O。"
       }
     ]
   },
@@ -182,6 +204,17 @@ export const ZONES = {
         ],
         answer: 1,
         explain: "主从异步复制未同步锁 Key 时发生 Failover，新主可能再次发锁。分布式锁只是并发优化，资金/库存等强一致写操作必须配合 DB 乐观锁版本号或单调 Fencing Token 兜底。"
+      },
+      {
+        q: "生产 Redis 突然出现 P99 延迟毛刺（从 1ms 飙到 300ms），排查发现存在一个包含 20 万元素的 Hash BigKey，线上安全清理应使用哪条命令？",
+        options: [
+          "直接执行 DEL big_hash 一次性删干净",
+          "使用 UNLINK 异步释放（或先 HSCAN 分批 HDEL 再 UNLINK），避免 DEL 在单线程主循环同步回收海量内存阻塞所有请求",
+          "执行 FLUSHALL 清空整库",
+          "重启宿主机 Linux"
+        ],
+        answer: 1,
+        explain: "DEL 是同步阻塞释放内存，删百万级元素大 Key 会卡死 Redis 主线程数百毫秒；UNLINK 仅 O(1) 从全局字典摘除并交给后台 BIO 线程异步回收，超大集合建议 HSCAN + 分批 HDEL 更平稳。"
       }
     ]
   },
@@ -243,6 +276,17 @@ export const ZONES = {
         ],
         answer: 0,
         explain: "慢 I/O 隔离（独立线程池 + 硬超时）保护核心业务可用性；输出截断 + 结构化摘要保护上下文窗口不被垃圾数据污染，同时防止账单失控。"
+      },
+      {
+        q: "Spring Boot 业务代码中，类内部方法 A 直接调用同类标有 @Transactional 的方法 B，为什么事务往往不会生效？",
+        options: [
+          "MySQL 不支持 Spring 事务",
+          "Spring AOP 默认基于动态代理，this.methodB() 属于目标对象内部自调用，绕过了代理对象拦截器链",
+          "@Transactional 只能加在 Controller 层",
+          "因为方法 B 抛出的是 RuntimeException"
+        ],
+        answer: 1,
+        explain: "Spring 声明式事务通过代理拦截外部调用开启/提交事务。类内自调用走的是原始 target 的 this 指针，完全跳过代理。解法：拆分独立 Service Bean（最推荐）或注入自身代理。"
       }
     ]
   },
@@ -304,6 +348,17 @@ export const ZONES = {
         ],
         answer: 0,
         explain: "反向 WS 模式下客户端主动重连服务端，实现进程隔离、断线自愈与跨语言插件扩展，避免协议端掉线拖死整个 Agent 记忆与业务服务。"
+      },
+      {
+        q: "线上 Java 容器突然 CPU 飙升至 100%，在 Linux 宿主机/容器内秒级定位具体哪一行 Java 代码死循环的标准三步命令流是？",
+        options: [
+          "ls -la → ping localhost → reboot",
+          "top -Hp <pid> 找高 CPU 线程 tid → printf '%x\\n' <tid> 转十六进制 → jstack <pid> | grep -A 30 <hex_tid>（或直接 arthas thread -n 3）",
+          "cat /etc/hosts → free -m → rm -rf /tmp/*",
+          "直接把容器 CPU 核数翻倍掩盖问题"
+        ],
+        answer: 1,
+        explain: "top -Hp 锁定 OS 线程号，转 16 进制对应 JVM 线程栈里的 nid=0x...，jstack 直接精确打印正在疯狂消耗 CPU 的源码行号；装有 Arthas 时一条 `thread -n 3` 3 秒出结果。"
       }
     ]
   },
@@ -365,6 +420,17 @@ export const ZONES = {
         ],
         answer: 1,
         explain: "短回拨自旋等待成本极低；大幅回拨需报错摘流或使用百度 UidGenerator / 美团 Leaf 那样借助外部存储分配递增纪元/WorkerId，切忌用无序 UUID 当 InnoDB 聚簇主键以免频繁页分裂。"
+      },
+      {
+        q: "在设计千万级短链系统（如把长 URL 压成 7 位短码）时，62 进制（0-9a-zA-Z）7 位可表示多少条不重复短链，且为何常用发号器 + Base62 而非直接 MD5 截断？",
+        options: [
+          "仅约 62 万条；MD5 速度太慢",
+          "62^7 ≈ 3.52 万亿条；趋势递增分布式发号器转 Base62 天然零冲突无需查库判重，且按序写入 B+ 树几乎零页分裂",
+          "只有 1,000 万条；Base62 可以逆向还原原始长链",
+          "必须用 UUID 才能保证唯一"
+        ],
+        answer: 1,
+        explain: "62^7 = 3,521,614,606,208（3.5 万亿）。哈希截断存在碰撞风险必须每次查 DB 回表重试；号段发号器（如 Leaf-Segment）转 Base62 零碰撞、吞吐极高，配合 Redis 缓存热点短链即可扛十万级 QPS。"
       }
     ]
   }
@@ -488,6 +554,51 @@ export const WALKTHROUGHS = {
         target: [-28, 12, 62],
         desc: "根治方法极简：废除反模式“先 SELECT FOR UPDATE 再 INSERT”，直接依赖唯一索引原子执行 INSERT ... ON DUPLICATE KEY UPDATE，或业务允许时切 RC 隔离级别消除间隙锁。",
         code: `-- Atomic, Deadlock-Free Production Pattern:\nINSERT INTO orders(order_no, amount) VALUES ('ORD-15', 9900)\nON DUPLICATE KEY UPDATE amount = VALUES(amount);\n-- Single atomic round-trip · Zero Gap Lock contention`
+      }
+    ]
+  },
+
+  ops_flow: {
+    id: "ops_flow",
+    name: "线上 CPU 100% 排障实战",
+    colorHex: "#b8a6ff",
+    simKind: "nominal",
+    steps: [
+      {
+        zone: "infra",
+        badge: "STEP 01 / 04 · 容器现场锁定高耗线程",
+        title: "E 区管廊入口：top -Hp + Arthas 3 秒定位线程栈",
+        camPos: [10, 26, 102],
+        target: [-28, 12, 62],
+        desc: "线上告警显示 Java 服务 CPU 飙至 390%、接口大面积超时。第一时间进入容器用 top -Hp 与 Arthas 锁定最耗 CPU 的前 3 个线程，切忌直接重启毁尸灭迹。",
+        code: `$ docker exec -it agent-api bash\n$ top -Hp 1                     # Found TID=418 (98.4% CPU)\n$ printf "%x\\n" 418             # -> 0x1a2\n$ arthas> thread -n 3 -i 2000   # Instant hot stacktrace!`
+      },
+      {
+        zone: "juc",
+        badge: "STEP 02 / 04 · 定位 JUC 锁竞争 / 递归死循环",
+        title: "A 区主塔：发现 JDK 8 computeIfAbsent 同桶死锁",
+        camPos: [20, 29, 24],
+        target: [-28, 22, -24],
+        desc: "线程栈精确指向 ConcurrentHashMap.computeIfAbsent 内部桶锁阻塞（或递归计算落入同桶死等 ReservationNode），导致 Tomcat 200 个工作线程全数打满 BLOCKED。",
+        code: `"http-nio-8080-exec-42" #68 prio=5 BLOCKED\n  at java.util.concurrent.ConcurrentHashMap.computeIfAbsent(1660)\n  - waiting to lock <0x000000076b12a0> (ReservationNode)\n// Fix: Pre-compute value outside map or avoid nested map writes!`
+      },
+      {
+        zone: "innodb",
+        badge: "STEP 03 / 04 · 同步核查 MySQL 慢查询拖尾",
+        title: "B 区加氢塔：EXPLAIN 捕获漏索引全表扫描",
+        camPos: [14, 28, 56],
+        target: [-30, 16, 22],
+        desc: "排查数据库慢日志发现高频 SQL 命中 type=ALL + Using filesort，连接池被慢查占满引发级联雪崩。立刻补建联合覆盖索引，查询耗时从 1,840ms 降至 3.1ms。",
+        code: `EXPLAIN SELECT id, status FROM orders WHERE user_id=42 ORDER BY created_at DESC LIMIT 20;\n-- BEFORE: type=ALL, rows=2,410,000, Extra=Using where; Using filesort\nALTER TABLE orders ADD INDEX idx_uid_ctime_st (user_id, created_at, status);\n-- AFTER:  type=ref, rows=18, Extra=Backward index scan; Using index`
+      },
+      {
+        zone: "redis",
+        badge: "STEP 04 / 04 · 消除 Redis BigKey 尾延迟毛刺",
+        title: "C 区裂解炉：HSCAN 分批 + UNLINK 平滑摘除大 Key",
+        camPos: [74, 33, 22],
+        target: [30, 14, -22],
+        desc: "最后通过 redis-cli --bigkeys 发现历史会话缓存单 Hash 达 48MB。改用分桶存储 + UNLINK 后台异步释放，全厂 P99 彻底恢复至 14.2ms 稳态！",
+        code: `$ redis-cli --bigkeys -i 0.1\n# Found BIG Hash: session:archive (184,200 fields, 48.6MB)\n> UNLINK session:archive    # O(1) non-blocking async free\n# Result: CPU 12% · P99 14.2ms · Zero packet drops`
       }
     ]
   }

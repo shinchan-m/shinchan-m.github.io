@@ -189,6 +189,12 @@ export function createRefineryGroundTextures() {
     ctx.strokeStyle = "rgba(108, 224, 255, 0.14)";
     ctx.lineWidth = 1.5;
     ctx.strokeRect(px + 12, pz + 12, pw - 24, pd - 24);
+    // Crisp stenciled industrial zone paint marking on concrete apron corner!
+    ctx.save();
+    ctx.fillStyle = "rgba(242, 188, 56, 0.34)";
+    ctx.font = "600 16px monospace";
+    ctx.fillText(p.label, px + 16, pz + pd - 16);
+    ctx.restore();
     // Slightly wetter concrete sheen inside unit pads
     rtx.fillStyle = "rgba(52, 52, 52, 0.55)";
     rtx.fillRect(px, pz, pw, pd);
@@ -251,6 +257,42 @@ export function createRefineryGroundTextures() {
   roughnessMap.anisotropy = 8;
 
   return { map, roughnessMap };
+}
+
+/** 3 Hasselblad Nocturnal Sky Dome Gradients (Steel-Teal Night / Storm Rain / 5:30 AM Cobalt Blue-Hour) */
+export function createSkyTexture(mood = "night") {
+  const sc = document.createElement("canvas");
+  sc.width = 32; sc.height = 256;
+  const ctx = sc.getContext("2d");
+  const g = ctx.createLinearGradient(0, 0, 0, 256);
+  if (mood === "dawn") {
+    g.addColorStop(0.00, "#040a18");
+    g.addColorStop(0.26, "#0b1f3b");
+    g.addColorStop(0.41, "#183c63");
+    g.addColorStop(0.485, "#465162");
+    g.addColorStop(0.505, "#6b5046"); // Subtle Ningbo harbor 5:30 AM rose-amber pre-dawn horizon whisper!
+    g.addColorStop(0.535, "#102438");
+    g.addColorStop(1.00, "#0c1b2c");
+  } else if (mood === "rain") {
+    g.addColorStop(0.00, "#010306");
+    g.addColorStop(0.32, "#030a12");
+    g.addColorStop(0.45, "#061724");
+    g.addColorStop(0.50, "#0c2739");
+    g.addColorStop(0.535, "#05121d");
+    g.addColorStop(1.00, "#05121d");
+  } else {
+    g.addColorStop(0.00, "#010509");
+    g.addColorStop(0.32, "#030d18");
+    g.addColorStop(0.45, "#082032");
+    g.addColorStop(0.50, "#11364d");
+    g.addColorStop(0.535, "#071a27");
+    g.addColorStop(1.00, "#071a27");
+  }
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 32, 256);
+  const tex = new THREE.CanvasTexture(sc);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
 }
 
 /** Multi-lobe soft wispy refinery steam cloud texture (zero round bokeh dots!) */
