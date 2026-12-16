@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="foundry.css?v=20261217f">
+<link rel="stylesheet" href="foundry.css?v=20261217g">
 </head>
 <body>
 
@@ -41,6 +41,7 @@
   </nav>
 
   <div class="hud-actions">
+    <button type="button" class="hud-chip" id="btn-cinema" aria-pressed="false" title="纯净影院模式，隐藏所有面板 (快捷键 H)">纯净</button>
     <button type="button" class="hud-chip" id="btn-sound" aria-pressed="false" title="开关重工业夜景白噪专注声景">声景 OFF</button>
     <button type="button" class="hud-chip" id="btn-labels" aria-pressed="true" title="开关 3D 厂区悬浮标牌">标牌 ON</button>
     <button type="button" class="hud-chip" id="btn-orbit" aria-pressed="true" title="开关自动巡航">巡航 ON</button>
@@ -164,6 +165,7 @@
       </div>
       <button type="button" class="ws-close" id="radar-close" aria-label="关闭总览">×</button>
     </div>
+    <div class="radar-path" id="radar-path" aria-label="2027 后端学习演进路径"></div>
     <div class="radar-grid" id="radar-grid"></div>
     <div class="radar-rec" id="radar-rec"></div>
     <div class="radar-foot">
@@ -178,6 +180,9 @@
   </div>
 </div>
 
-<script type="module" src="foundry.js?v=20261217f"></script>
+<!-- Subtle Exit Pill Visible Only in Pure Cinema Mode (Shortcut H) -->
+<button type="button" class="cinema-exit-pill" id="btn-cinema-exit">退出纯净影院 (H / Esc)</button>
+
+<script type="module" src="foundry.js?v=20261217g"></script>
 </body>
 </html>

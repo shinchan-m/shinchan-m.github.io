@@ -504,6 +504,82 @@ html, body {
   justify-content: space-between;
   gap: 12px;
 }
+.radar-path {
+  margin-top: 14px;
+  padding: 9px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: rgba(2, 9, 16, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  overflow-x: auto;
+}
+.rp-node {
+  --rc-accent: var(--cyan);
+  border: 1px solid rgba(136, 208, 240, 0.18);
+  background: rgba(6, 18, 29, 0.82);
+  border-radius: 4px;
+  padding: 4px 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  color: var(--text-strong);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 150ms ease;
+}
+.rp-node:hover { border-color: var(--rc-accent); }
+.rp-node em { font-style: normal; color: var(--rc-accent); font-weight: 600; }
+.rp-arrow { font-family: var(--font-mono); font-size: 10px; color: var(--text-muted); }
+.rec-actions { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+.mini-btn.is-danger { border-color: rgba(255, 82, 102, 0.48); background: rgba(255, 82, 102, 0.16); color: #ff8f9d; }
+.mini-btn.is-danger:hover { background: rgba(255, 82, 102, 0.28); }
+
+/* Pure Cinema / 4K Wallpaper Immersion Mode */
+body.is-cinema .hud-top,
+body.is-cinema .hud-telemetry,
+body.is-cinema .hud-bottom,
+body.is-cinema .workstation,
+body.is-cinema .walkthrough-panel,
+body.is-cinema .zone-markers {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+.hud-top, .hud-telemetry, .hud-bottom {
+  transition: opacity 320ms var(--ease);
+}
+.cinema-exit-pill {
+  position: fixed;
+  right: 22px;
+  bottom: 20px;
+  z-index: 45;
+  padding: 6px 12px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  background: rgba(4, 14, 22, 0.72);
+  backdrop-filter: blur(12px);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 240ms ease, border-color 180ms ease;
+}
+body.is-cinema .cinema-exit-pill {
+  opacity: 0.32;
+  pointer-events: auto;
+}
+body.is-cinema .cinema-exit-pill:hover {
+  opacity: 1;
+  border-color: var(--line-strong);
+  color: var(--text-strong);
+}
 .radar-grid {
   margin-top: 16px;
   display: grid;

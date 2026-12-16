@@ -22,6 +22,11 @@ if (!canvas) throw new Error("Missing #refinery-canvas");
  * ========================================================== */
 const STORAGE_KEY = "mjc-knowledge-refinery-v2";
 
+function todayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+
 function loadStore() {
   const fallback = {
     checked: {
@@ -33,7 +38,9 @@ function loadStore() {
       "sys-1": true
     },
     drillsPassed: {},
+    drillsWrong: {},
     pomodoros: 0,
+    daily: {},
     notes: {
       juc: "重点复盘：sizeCtl 在扩容时的位运算含义，以及 JDK 8 computeIfAbsent 同桶死锁原因。",
       innodb: "记住 RR 下“快照读不加锁，当前读更新后改写 DB_TRX_ID 会突破旧 ReadView”。"
@@ -46,7 +53,9 @@ function loadStore() {
     return {
       checked: parsed.checked || fallback.checked,
       drillsPassed: parsed.drillsPassed || {},
+      drillsWrong: parsed.drillsWrong || {},
       pomodoros: Number(parsed.pomodoros || 0),
+      daily: parsed.daily || {},
       notes: parsed.notes || fallback.notes
     };
   } catch {
@@ -57,6 +66,14 @@ function loadStore() {
 let store = loadStore();
 function saveStore() {
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch {}
+}
+function bumpDaily(field) {
+  const k = todayKey();
+  if (!store.daily[k]) store.daily[k] = { checks: 0, drills: 0, pomodoros: 0 };
+  store.daily[k][field] = (store.daily[k][field] || 0) + 1;
+}
+function getTodayStats() {
+  return store.daily[todayKey()] || { checks: 0, drills: 0, pomodoros: 0 };
 }
 
 function getZoneMastery(zoneId) {
@@ -83,7 +100,8 @@ function getGlobalMastery() {
   return {
     done, total,
     pct: total ? Math.round((done / total) * 100) : 0,
-    drillsOk, drillsTotal
+    drillsOk, drillsTotal,
+    wrongCount: Object.keys(store.drillsWrong || {}).length
   };
 }
 
@@ -1177,8 +1195,85 @@ addCurvedTransferPipe([[16, 10.5, 56], [13, 11.8, 56], [10.5, 11.2, 58]], 0.28);
   }
 })();
 
+/* --- MJC CENTRAL OPERATIONS & TELEMETRY CONTROL HQ (-18, +94) --- */
+let radarDish = null;
+{
+  const hx = -18, hz = 94;
+  // Two-story dark architectural steel & glass industrial control center
+  B.dark.add(hx, 3.6, hz, 12.0, 7.2, 8.6);
+  B.blue.add(hx, 7.4, hz, 12.6, 0.45, 9.2);
+  B.yellow.add(hx, 8.2, hz - 4.4, 12.4, 0.08, 0.08);
+  B.yellow.add(hx, 8.2, hz + 4.4, 12.4, 0.08, 0.08);
+  // Warm/cyan illuminated panoramic control-room observation windows
+  B.hdrCyan.add(hx, 5.2, hz + 4.35, 9.8, 1.15, 0.10);
+  B.hdrAmber.add(hx, 2.2, hz + 4.35, 7.2, 0.90, 0.10);
+  B.hdrCyan.add(hx + 6.05, 5.2, hz, 0.10, 1.15, 6.4);
+  // Rotating rooftop telemetry radar scanner!
+  B.cDark.add(hx + 3.2, 8.8, hz - 1.2, 0.25, 2.4, 0.25);
+  radarDish = new THREE.Group();
+  radarDish.position.set(hx + 3.2, 10.2, hz - 1.2);
+  const bar = new THREE.Mesh(new THREE.BoxGeometry(2.8, 0.32, 0.22), matPipeSilver);
+  const tipL = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.24, 0.26), matHdrCyan);
+  tipL.position.x = 1.4;
+  radarDish.add(bar, tipL);
+  scene.add(radarDish);
+}
+
+/* --- 360° DISTANT PORT CRANE & REFINERY HORIZON SILHOUETTE RING (Softens Dawn Horizon Seam!) --- */
+(function buildHorizonSilhouetteBelt() {
+  let s = 883121;
+  const rnd = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+  for (let i = 0; i < 42; i++) {
+    const a = (i / 42) * Math.PI * 2 + 0.04;
+    const d = 235 + rnd() * 55;
+    const bx = Math.cos(a) * d;
+    const bz = Math.sin(a) * d;
+    if (Math.abs(bx) < 75 && bz > 110) continue;
+    const w = 16 + rnd() * 24, h = 8 + rnd() * 20, dep = 12 + rnd() * 14;
+    B.dark.add(bx, h / 2, bz, w, h, dep);
+    if (i % 4 === 0) {
+      // Distant harbor gantry crane / refinery flare silhouette
+      B.blue.add(bx, h + 12, bz, 1.4, 24, 1.4);
+      B.blue.add(bx + 8, h + 22, bz, 18, 1.1, 1.1);
+      B.hdrAmber.add(bx + 15, h + 22.8, bz, 0.6, 0.6, 0.6);
+    }
+  }
+})();
+
 // Flush all instanced structural meshes in ~15 blazing-fast GPU draw calls!
 Object.values(B).forEach((batch) => batch.flush(scene));
+
+/* --- LIVE PATROL SHUTTLE VEHICLES GLIDING ALONG WET CENTRAL BOULEVARD (Human Scale!) --- */
+const shuttles = [];
+function createShuttle(laneX, dirZ, startZ, speed) {
+  const g = new THREE.Group();
+  const body = new THREE.Mesh(new THREE.BoxGeometry(1.75, 1.05, 3.8), matDarkSteel);
+  body.position.y = 0.72;
+  const cab = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.65, 1.8), matWhiteTank);
+  cab.position.set(0, 1.45, dirZ * 0.25);
+  const hlMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(4.2, 4.4, 3.6), toneMapped: false });
+  const tlMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(5.2, 0.45, 0.55), toneMapped: false });
+  const hlL = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.16, 0.12), hlMat);
+  const hlR = hlL.clone();
+  hlL.position.set(-0.56, 0.72, dirZ * 1.94);
+  hlR.position.set( 0.56, 0.72, dirZ * 1.94);
+  const tlL = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.14, 0.12), tlMat);
+  const tlR = tlL.clone();
+  tlL.position.set(-0.56, 0.78, -dirZ * 1.94);
+  tlR.position.set( 0.56, 0.78, -dirZ * 1.94);
+  // Small amber industrial roof beacon
+  const roofLight = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.12, 0.22), matHdrAmber);
+  roofLight.position.set(0, 1.84, dirZ * 0.2);
+  // Subtle road-pool glow under headlights
+  const beam = new THREE.PointLight(0xeef6ff, 18, 22, 1.8);
+  beam.position.set(0, 1.2, dirZ * 3.2);
+  g.add(body, cab, hlL, hlR, tlL, tlR, roofLight, beam);
+  g.position.set(laneX, 0, startZ);
+  scene.add(g);
+  shuttles.push({ group: g, laneX, dirZ, z: startZ, speed });
+}
+createShuttle( 2.8, -1,  92, 11.5); // Northbound inspection shuttle on right lane
+createShuttle(-2.8,  1, -78, 10.2); // Southbound patrol shuttle on left lane
 
 /* ==========================================================
  * 9. Rising Vapor Plumes & Luminous HDR Pipeline Data Pulses
@@ -1230,7 +1325,7 @@ const rainGeo = new THREE.BufferGeometry();
 rainGeo.setAttribute("position", new THREE.BufferAttribute(rainPositions, 3));
 const rainLines = new THREE.LineSegments(
   rainGeo,
-  new THREE.LineBasicMaterial({ color: 0x8adcf5, transparent: true, opacity: 0.28, depthWrite: false })
+  new THREE.LineBasicMaterial({ color: 0x9ce2f8, transparent: true, opacity: 0.19, depthWrite: false })
 );
 rainLines.visible = false;
 scene.add(rainLines);
@@ -1611,6 +1706,7 @@ function renderWorkstationBody() {
         const id = cb.getAttribute("data-check-id");
         if (cb.checked) {
           store.checked[id] = true;
+          bumpDaily("checks");
           triggerZonePulse(selectedZoneId, "surge");
         } else {
           delete store.checked[id];
@@ -1660,7 +1756,10 @@ function renderWorkstationBody() {
         if (oIdx === drill.answer) {
           btn.classList.add("is-right");
           card.classList.add("is-passed");
-          store.drillsPassed[`${z.id}-${dIdx}`] = true;
+          const dk = `${z.id}-${dIdx}`;
+          if (!store.drillsPassed[dk]) bumpDaily("drills");
+          store.drillsPassed[dk] = true;
+          delete store.drillsWrong[dk];
           saveStore();
           syncMasteryUI();
           triggerZonePulse(selectedZoneId, "surge");
@@ -1668,9 +1767,11 @@ function renderWorkstationBody() {
           exp.innerHTML = `<strong>✓ 压力测试通过</strong> · ${drill.explain}`;
         } else {
           btn.classList.add("is-wrong");
+          store.drillsWrong[`${z.id}-${dIdx}`] = true;
+          saveStore();
           triggerZonePulse(selectedZoneId, "alarm");
           exp.className = "drill-explain is-show is-err";
-          exp.innerHTML = `<strong>⚠ 触发故障警报（正确答案 ${String.fromCharCode(65 + drill.answer)}）</strong> · ${drill.explain}`;
+          exp.innerHTML = `<strong>⚠ 触发故障警报（正确答案 ${String.fromCharCode(65 + drill.answer)} · 已记入错题本）</strong> · ${drill.explain}`;
         }
       });
     });
@@ -1921,7 +2022,8 @@ function updateProjectedMarkers() {
     const hitsTelemetry = sx < 316 && sy < 348;
     const hitsDrawer = drawerOpen && sx > w - 455;
     const hitsWalk = walkOpen && sx < 515 && sy > h - 385;
-    const inBounds = inFront && sx > 78 && sx < w - 78 && sy > 112 && sy < h - 94 && !hitsTelemetry && !hitsDrawer && !hitsWalk;
+    const cinemaOn = document.body.classList.contains("is-cinema");
+    const inBounds = !cinemaOn && inFront && sx > 78 && sx < w - 78 && sy > 112 && sy < h - 94 && !hitsTelemetry && !hitsDrawer && !hitsWalk;
     if (!inBounds) {
       mk.el.style.opacity = "0";
       mk.el.style.pointerEvents = "none";
@@ -1936,7 +2038,23 @@ function updateProjectedMarkers() {
   }
 }
 
-/* Aerospace Control-Room Keyboard Shortcuts (1-5 Cameras, Arrows Walkthrough, Space Orbit, Esc Close) */
+/* Pure Cinema / 4K Wallpaper Immersion Toggle (Shortcut: H) */
+const btnCinema = document.getElementById("btn-cinema");
+const btnCinemaExit = document.getElementById("btn-cinema-exit");
+function setCinemaMode(on) {
+  document.body.classList.toggle("is-cinema", !!on);
+  if (btnCinema) btnCinema.setAttribute("aria-pressed", on ? "true" : "false");
+  if (on) {
+    closeRadar();
+    closeWorkstation();
+    stopWalkthrough();
+    setAutoOrbit(true);
+  }
+}
+btnCinema?.addEventListener("click", () => setCinemaMode(!document.body.classList.contains("is-cinema")));
+btnCinemaExit?.addEventListener("click", () => setCinemaMode(false));
+
+/* Aerospace Control-Room Keyboard Shortcuts (1-5 Cameras, H Cinema, Arrows Walkthrough, Space Orbit, Esc Close) */
 window.addEventListener("keydown", (e) => {
   if (e.target && (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT")) return;
   const camKeys = { "1": "aerial", "2": "tower", "3": "furnace", "4": "boulevard", "5": "tanks" };
@@ -1945,7 +2063,10 @@ window.addEventListener("keydown", (e) => {
     flyTo(CAM_PRESETS[k].pos, CAM_PRESETS[k].target);
     document.querySelectorAll(".cam-btn").forEach((b) => b.classList.toggle("is-active", b.getAttribute("data-cam") === k));
     setAutoOrbit(k === "aerial");
+  } else if (e.key === "h" || e.key === "H") {
+    setCinemaMode(!document.body.classList.contains("is-cinema"));
   } else if (e.key === "Escape") {
+    setCinemaMode(false);
     closeRadar();
     closeWorkstation();
     stopWalkthrough();
@@ -1991,12 +2112,39 @@ function renderRadarModal() {
     });
   });
 
+  const today = getTodayStats();
+  const wrongKeys = Object.keys(store.drillsWrong || {});
+  const radarPathEl = document.getElementById("radar-path");
+  if (radarPathEl) {
+    const seq = ["juc", "innodb", "redis", "agent", "infra", "system"];
+    radarPathEl.innerHTML = seq.map((id, i) => {
+      const z = ZONES[id];
+      const m = getZoneMastery(id);
+      return `<button type="button" class="rp-node" data-radar-zone="${id}" style="--rc-accent:${z.accentHex}"><span>${id.toUpperCase()}</span><em>${m.pct}%</em></button>${i < seq.length - 1 ? '<span class="rp-arrow">→</span>' : ""}`;
+    }).join("");
+    radarPathEl.querySelectorAll("[data-radar-zone]").forEach((b) => {
+      b.addEventListener("click", () => {
+        closeRadar();
+        openWorkstation(b.getAttribute("data-radar-zone"), true);
+      });
+    });
+  }
+
   const weakest = entries.slice().sort((a, b) => a.m.pct - b.m.pct)[0];
   if (radarRec && weakest) {
-    radarRec.innerHTML = `累计专注：<strong>${store.pomodoros || 0} 个番茄</strong> · 薄弱厂区：<strong>${weakest.z.short}（${weakest.m.pct}%）</strong> <button type="button" class="mini-btn" id="radar-go-weak">直达攻克 →</button>`;
+    const wrongBtn = wrongKeys.length
+      ? `<button type="button" class="mini-btn is-danger" id="radar-go-wrong">复测错题 (${wrongKeys.length}) →</button>`
+      : "";
+    radarRec.innerHTML = `今日进度：<strong>+${today.checks} 考点 / +${today.drills} 压测 / ${store.pomodoros || 0} 番茄</strong> · 薄弱区：<strong>${weakest.z.short} (${weakest.m.pct}%)</strong> <span class="rec-actions">${wrongBtn}<button type="button" class="mini-btn" id="radar-go-weak">直达攻克 →</button></span>`;
     document.getElementById("radar-go-weak")?.addEventListener("click", () => {
       closeRadar();
       openWorkstation(weakest.z.id, true);
+    });
+    document.getElementById("radar-go-wrong")?.addEventListener("click", () => {
+      const firstZone = wrongKeys[0].split("-")[0];
+      closeRadar();
+      activeTab = "drill";
+      openWorkstation(firstZone, true);
     });
   }
 }
@@ -2139,6 +2287,7 @@ function toggleFocusTimer() {
         clearInterval(focusInterval);
         focusRunning = false;
         store.pomodoros = (store.pomodoros || 0) + 1;
+        bumpDaily("pomodoros");
         saveStore();
         if (focusBtn) focusBtn.textContent = "完成 ✓";
         Object.keys(ZONES).forEach((id) => triggerZonePulse(id, "surge"));
@@ -2244,9 +2393,19 @@ function animate(now) {
     f.cone.scale.set(0.92 + fl * 0.14, fl, 0.92 + fl * 0.14);
   }
 
-  // Spinning Fin-Fan Air-Cooler rotors in Zone B
+  // Spinning Fin-Fan Air-Cooler & Cooling Tower rotors + Ops HQ radar dish
   for (let i = 0; i < fanRotors.length; i++) {
     fanRotors[i].rotation.y += dt * (4.5 + i * 0.4);
+  }
+  if (radarDish) radarDish.rotation.y += dt * 1.15;
+
+  // Live Patrol Shuttles gliding smoothly down the wet central arterial boulevard!
+  for (let i = 0; i < shuttles.length; i++) {
+    const sh = shuttles[i];
+    sh.z += sh.dirZ * sh.speed * dt;
+    if (sh.dirZ < 0 && sh.z < -98) sh.z = 122;
+    if (sh.dirZ > 0 && sh.z > 122) sh.z = -98;
+    sh.group.position.z = sh.z;
   }
 
   // Soft rising steam plumes from cracking furnaces & chimneys
