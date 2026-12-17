@@ -5,7 +5,7 @@
  */
 import * as THREE from "./vendor/three.module.min.js";
 import { ZONES, WALKTHROUGHS } from "./learning-data.js";
-import { createCinemaSkyMaterial, createSteamTexture, createSparkTexture, CinemaRenderPipeline } from "./textures-bloom.js";
+import { createCinemaSkyMaterial, createSteamTexture, createSteamPlumeMaterial, createSparkTexture, CinemaRenderPipeline } from "./textures-bloom.js";
 import { buildRefineryPlant } from "./plant-builder.js";
 
 const canvas = document.getElementById("refinery-canvas");
@@ -95,12 +95,12 @@ function getGlobalMastery() {
  * 2. Camera Presets (6 Telephoto 28° Hasselblad Refinery Angles)
  * ========================================================== */
 const CAM_PRESETS = {
-  aerial:    { pos: [0, 64, 206],     target: [0, 24, -18] },
+  aerial:    { pos: [0, 58, 186],     target: [0, 22, -26] },
   tower:     { pos: [46, 36, 96],     target: [-28, 42, -24] },
   furnace:   { pos: [86, 36, 28],     target: [29, 15, -23] },
   boulevard: { pos: [0, 5.4, 76],     target: [0, 11.4, -24] },
   tanks:     { pos: [88, 38, 136],    target: [8, 12, 58] },
-  harbor:    { pos: [-118, 76, 174],  target: [0, 14, -64] }
+  harbor:    { pos: [-92, 84, 138],   target: [6, 10, -118] }
 };
 
 /* ==========================================================
@@ -238,17 +238,25 @@ const plant = buildRefineryPlant(scene, pipeline.rtReflect.texture, CLEAR_CAMS);
  * 6. Steam Plumes, GPU Rain Curtain & Luminous Pipeline Pulses
  * ========================================================== */
 const steamTex = createSteamTexture();
-const STEAM_COUNT = 380;
+const STEAM_COUNT = 540;
 const steamGeo = new THREE.BufferGeometry();
 const steamPos = new Float32Array(STEAM_COUNT * 3);
+const steamAges = new Float32Array(STEAM_COUNT);
+const steamSeeds = new Float32Array(STEAM_COUNT);
 const steamMeta = [];
 for (let i = 0; i < STEAM_COUNT; i++) {
   const anchor = plant.steamAnchors[i % plant.steamAnchors.length];
-  steamMeta.push({ anchor, age: Math.random(), speed: 0.055 + Math.random() * 0.075, driftX: 7.5 + Math.random() * 11.0, driftZ: -2.0 + Math.random() * 4.0 });
+  const age0 = Math.random();
+  steamMeta.push({ anchor, age: age0, speed: 0.048 + Math.random() * 0.064, driftX: 8.5 + Math.random() * 12.5, driftZ: -2.2 + Math.random() * 4.4 });
   steamPos[i * 3] = anchor.x; steamPos[i * 3 + 1] = anchor.y; steamPos[i * 3 + 2] = anchor.z;
+  steamAges[i] = age0;
+  steamSeeds[i] = Math.random();
 }
 steamGeo.setAttribute("position", new THREE.BufferAttribute(steamPos, 3));
-const steamPoints = new THREE.Points(steamGeo, new THREE.PointsMaterial({ map: steamTex, size: 13.8, transparent: true, opacity: 0.22, depthWrite: false }));
+steamGeo.setAttribute("aAge", new THREE.BufferAttribute(steamAges, 1));
+steamGeo.setAttribute("aSeed", new THREE.BufferAttribute(steamSeeds, 1));
+const steamMat = createSteamPlumeMaterial(steamTex);
+const steamPoints = new THREE.Points(steamGeo, steamMat);
 scene.add(steamPoints);
 
 /* Rising Glowing Golden Ember Sparks curling upward from Live Flare Tips into Midnight Sky! */
@@ -267,19 +275,19 @@ const sparkTex = createSparkTexture();
 const emberPoints = new THREE.Points(emberGeo, new THREE.PointsMaterial({ map: sparkTex, color: new THREE.Color(4.5, 2.2, 0.72), size: 1.45, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
 scene.add(emberPoints);
 
-const RAIN_COUNT = 1200;
+const RAIN_COUNT = 1500;
 const rainPositions = new Float32Array(RAIN_COUNT * 6);
 const rainSpeeds = new Float32Array(RAIN_COUNT);
 for (let i = 0; i < RAIN_COUNT; i++) {
   const rx = (Math.random() - 0.5) * 190, ry = Math.random() * 95, rz = (Math.random() - 0.5) * 210 + 18;
-  rainSpeeds[i] = 48 + Math.random() * 26;
+  rainSpeeds[i] = 52 + Math.random() * 28;
   const idx = i * 6;
   rainPositions[idx] = rx; rainPositions[idx + 1] = ry; rainPositions[idx + 2] = rz;
-  rainPositions[idx + 3] = rx - 0.5; rainPositions[idx + 4] = ry - 3.6; rainPositions[idx + 5] = rz - 0.2;
+  rainPositions[idx + 3] = rx - 0.34; rainPositions[idx + 4] = ry - 2.6; rainPositions[idx + 5] = rz - 0.14;
 }
 const rainGeo = new THREE.BufferGeometry();
 rainGeo.setAttribute("position", new THREE.BufferAttribute(rainPositions, 3));
-const rainLines = new THREE.LineSegments(rainGeo, new THREE.LineBasicMaterial({ color: 0x9ce2f8, transparent: true, opacity: 0.18, depthWrite: false }));
+const rainLines = new THREE.LineSegments(rainGeo, new THREE.LineBasicMaterial({ color: 0x9ad8ee, transparent: true, opacity: 0.135, depthWrite: false }));
 rainLines.visible = false;
 scene.add(rainLines);
 
@@ -341,6 +349,49 @@ HITBOXES.forEach((hb) => {
   scene.add(ring);
   zoneRings[hb.id] = { mesh: ring, mat: rMat, baseColor: new THREE.Color(z.accentInt) };
 });
+
+/* Dynamic Rising Holographic Architecture Beacon Ring + 3D Inter-Zone Data-Stream Arc for Code Walkthroughs! */
+const walkRingMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 5.2, 6.4), transparent: true, opacity: 0.0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+const walkRing = new THREE.Mesh(new THREE.TorusGeometry(13.5, 0.18, 8, 56), walkRingMat);
+walkRing.rotation.x = Math.PI / 2;
+walkRing.visible = false;
+scene.add(walkRing);
+
+const walkArcGroup = new THREE.Group();
+walkArcGroup.visible = false;
+scene.add(walkArcGroup);
+const walkArcMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.8, 4.4, 5.8), transparent: true, opacity: 0.82, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+const walkArcHaloMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.0, 2.8, 3.8), transparent: true, opacity: 0.24, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+let walkArcMesh = null;
+let walkArcHaloMesh = null;
+let walkArcCurve = null;
+const walkArcPacketMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(4.2, 7.2, 8.6), transparent: true, opacity: 0.96, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
+const walkArcPacketGeo = new THREE.SphereGeometry(0.68, 12, 10);
+const walkArcPackets = [];
+for (let k = 0; k < 6; k++) {
+  const pk = new THREE.Mesh(walkArcPacketGeo, walkArcPacketMat);
+  walkArcGroup.add(pk);
+  walkArcPackets.push(pk);
+}
+function rebuildWalkArc(fromZoneId, toZoneId, colorHex) {
+  if (walkArcMesh) { walkArcGroup.remove(walkArcMesh); walkArcMesh.geometry.dispose(); walkArcMesh = null; }
+  if (walkArcHaloMesh) { walkArcGroup.remove(walkArcHaloMesh); walkArcHaloMesh.geometry.dispose(); walkArcHaloMesh = null; }
+  walkArcCurve = null;
+  const zA = ZONES[fromZoneId], zB = ZONES[toZoneId];
+  if (!zA || !zB || fromZoneId === toZoneId) { walkArcGroup.visible = false; return; }
+  const p0 = new THREE.Vector3(zA.ringPos[0], 26, zA.ringPos[2]);
+  const p2 = new THREE.Vector3(zB.ringPos[0], 26, zB.ringPos[2]);
+  const mid = p0.clone().lerp(p2, 0.5);
+  mid.y = Math.min(66, 38 + p0.distanceTo(p2) * 0.26);
+  walkArcCurve = new THREE.QuadraticBezierCurve3(p0, mid, p2);
+  walkArcMesh = new THREE.Mesh(new THREE.TubeGeometry(walkArcCurve, 40, 0.24, 10, false), walkArcMat);
+  walkArcHaloMesh = new THREE.Mesh(new THREE.TubeGeometry(walkArcCurve, 40, 0.58, 10, false), walkArcHaloMat);
+  walkArcMat.color.set(colorHex).multiplyScalar(2.6);
+  walkArcHaloMat.color.set(colorHex).multiplyScalar(1.4);
+  walkArcPacketMat.color.set(colorHex).multiplyScalar(5.0);
+  walkArcGroup.add(walkArcMesh, walkArcHaloMesh);
+  walkArcGroup.visible = true;
+}
 
 /* ==========================================================
  * 8. Atmosphere Moods (Night / Rain / Dawn) & Fidelity Toggle
@@ -412,8 +463,8 @@ function setAtmosphereMood(mood) {
     skyMat.uniforms.uHorizonColor.value.setHex(0x22526e);
     skyMat.uniforms.uCloudGlow.value.setHex(0x367494);
     skyMat.uniforms.uWarmGlow.value.setHex(0x623e2e);
-    skyMat.uniforms.uCloudCover.value = 0.54;
-    skyMat.uniforms.uStarVis.value = 0.65;
+    skyMat.uniforms.uCloudCover.value = 0.56;
+    skyMat.uniforms.uStarVis.value = 0.24;
     scene.background.setHex(0x061522);
     scene.fog.color.setHex(0x061522);
     scene.fog.density = 0.0020;
@@ -761,6 +812,8 @@ function applyWalkStep() {
   if (teleHint) teleHint.textContent = st.title;
   setAutoOrbit(false); flyTo(st.camPos, st.target);
   triggerZonePulse(st.zone, wf.simKind === "mvcc" && walkStepIdx === 1 ? "alarm" : "surge");
+  const prevStep = walkStepIdx > 0 ? wf.steps[walkStepIdx - 1] : wf.steps[wf.steps.length - 1];
+  rebuildWalkArc(prevStep?.zone, st.zone, wf.colorHex);
 }
 function startWalkthrough(wfId) {
   if (!WALKTHROUGHS[wfId]) { stopWalkthrough(); return; }
@@ -771,6 +824,7 @@ function startWalkthrough(wfId) {
 }
 function stopWalkthrough() {
   activeWalkthrough = null; walkAutoPlay = false;
+  walkArcGroup.visible = false; walkArcCurve = null;
   if (wtAutoBtn) wtAutoBtn.textContent = "自动演练";
   walkPanel.classList.remove("is-open"); walkPanel.setAttribute("aria-hidden", "true");
   document.body.classList.remove("has-walkthrough");
@@ -789,6 +843,8 @@ document.querySelectorAll(".cam-btn[data-cam]").forEach((btn) => {
     if (!preset) return;
     document.querySelectorAll(".cam-btn").forEach((b) => b.classList.toggle("is-active", b === btn));
     flyTo(preset.pos, preset.target);
+    showreelIdx = Math.max(0, SHOWREEL_KEYS.indexOf(key));
+    updateCinemaCaption(key);
     setAutoOrbit(key === "aerial");
   });
 });
@@ -882,6 +938,28 @@ function setCinemaMode(on) {
 }
 btnCinema?.addEventListener("click", () => setCinemaMode(!document.body.classList.contains("is-cinema")));
 btnCinemaExit?.addEventListener("click", () => setCinemaMode(false));
+
+/* 1-Click Lossless Cinema Postcard Capture (Hotkey P or Cinema/Radar Capture Button) */
+function capturePostcard(opts = {}) {
+  const tNow = performance.now() * 0.001;
+  if (ultraFidelity) renderPlanarReflection();
+  pipeline.render(scene, camera, tNow);
+  const dataUrl = canvas.toDataURL("image/png");
+  if (!opts.dryRun) {
+    const activeBtn = document.querySelector(".cam-btn.is-active");
+    const camKey = activeBtn ? activeBtn.getAttribute("data-cam") : "freefly";
+    const a = document.createElement("a");
+    a.href = dataUrl;
+    a.download = `MJC-Refinery-${camKey}-${activeMood}.png`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    if (teleHint) teleHint.textContent = `📸 已导出无损影院壁纸：MJC-Refinery-${camKey}-${activeMood}.png`;
+  }
+  return dataUrl;
+}
+document.getElementById("btn-cinema-shot")?.addEventListener("click", () => capturePostcard());
+document.getElementById("radar-shot-btn")?.addEventListener("click", () => { closeRadar(); capturePostcard(); });
 
 let examState = null, examTick = null;
 function closeMockExam() {
@@ -1081,20 +1159,33 @@ function launchMockChallenge() {
 document.getElementById("btn-mock-drill")?.addEventListener("click", launchMockChallenge);
 document.getElementById("radar-mock-btn")?.addEventListener("click", launchMockChallenge);
 
-/* Keyboard Shortcuts */
+/* Keyboard Shortcuts + DJI-Style Smooth WASD / QE Free-Fly Cinema Drone Controls */
+const flyKeys = new Set();
+const _flyFwd = new THREE.Vector3(), _flyRight = new THREE.Vector3();
+window.addEventListener("keyup", (e) => flyKeys.delete(e.key.toLowerCase()));
+window.addEventListener("blur", () => flyKeys.clear());
 window.addEventListener("keydown", (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openRadar(true); return; }
   if (e.target && (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT")) {
     if (e.key === "Escape") { e.target.blur(); closeRadar(); }
     return;
   }
+  const lk = e.key.toLowerCase();
+  if ("wasdqe".includes(lk) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    flyKeys.add(lk);
+    setAutoOrbit(false);
+    return;
+  }
   const camKeys = { "1": "aerial", "2": "tower", "3": "furnace", "4": "boulevard", "5": "tanks", "6": "harbor" };
   if (camKeys[e.key]) {
     const k = camKeys[e.key];
     flyTo(CAM_PRESETS[k].pos, CAM_PRESETS[k].target);
+    showreelIdx = Math.max(0, SHOWREEL_KEYS.indexOf(k));
+    updateCinemaCaption(k);
     document.querySelectorAll(".cam-btn").forEach((b) => b.classList.toggle("is-active", b.getAttribute("data-cam") === k));
     setAutoOrbit(k === "aerial");
   } else if (e.key === "/") { e.preventDefault(); openRadar(true); }
+  else if (e.key === "p" || e.key === "P") { e.preventDefault(); capturePostcard(); }
   else if (e.key === "h" || e.key === "H") setCinemaMode(!document.body.classList.contains("is-cinema"));
   else if (e.key === "Escape") { setCinemaMode(false); closeRadar(); closeWorkstation(); stopWalkthrough(); closeMockExam(); }
   else if (e.key === " ") { e.preventDefault(); setAutoOrbit(!autoOrbit); }
@@ -1214,6 +1305,49 @@ function animate(now) {
   }
   if (autoOrbit && !isDown) desiredSph.theta += dt * (showreelActive ? 0.036 : 0.048);
 
+  // Smooth DJI-Style Free-Fly Drone Panning (WASD horizontal + Q/E vertical altitude!)
+  if (flyKeys.size > 0) {
+    camera.getWorldDirection(_flyFwd);
+    _flyFwd.y = 0;
+    if (_flyFwd.lengthSq() > 0.0001) _flyFwd.normalize();
+    _flyRight.crossVectors(_flyFwd, camera.up).normalize();
+    const step = 38 * dt;
+    if (flyKeys.has("w")) desiredTarget.addScaledVector(_flyFwd, step);
+    if (flyKeys.has("s")) desiredTarget.addScaledVector(_flyFwd, -step);
+    if (flyKeys.has("d")) desiredTarget.addScaledVector(_flyRight, step);
+    if (flyKeys.has("a")) desiredTarget.addScaledVector(_flyRight, -step);
+    if (flyKeys.has("e")) desiredTarget.y = Math.min(82, desiredTarget.y + step * 0.72);
+    if (flyKeys.has("q")) desiredTarget.y = Math.max(4, desiredTarget.y - step * 0.72);
+    desiredTarget.x = THREE.MathUtils.clamp(desiredTarget.x, -140, 140);
+    desiredTarget.z = THREE.MathUtils.clamp(desiredTarget.z, -160, 160);
+  }
+
+  // Animated Holographic 3D Pulse Ring + Inter-Zone Data-Stream Packets during Code Walkthroughs!
+  if (activeWalkthrough) {
+    const wf = WALKTHROUGHS[activeWalkthrough], st = wf?.steps[walkStepIdx], z = st ? ZONES[st.zone] : null;
+    if (z) {
+      walkRing.visible = true;
+      const phase = (t * 0.42) % 1;
+      walkRing.position.set(z.ringPos[0], 2.5 + phase * 28.0, z.ringPos[2]);
+      const sc = (z.ringRadius / 13.5) * (0.88 + phase * 0.22);
+      walkRing.scale.set(sc, sc, 1);
+      walkRingMat.color.set(wf.colorHex).multiplyScalar(2.6);
+      walkRingMat.opacity = Math.sin(phase * Math.PI) * 0.58;
+    } else walkRing.visible = false;
+    if (walkArcCurve && walkArcGroup.visible) {
+      for (let k = 0; k < walkArcPackets.length; k++) {
+        const u = (t * 0.36 + k / walkArcPackets.length) % 1;
+        walkArcCurve.getPointAt(u, _pVec);
+        walkArcPackets[k].position.copy(_pVec);
+        const s = 0.65 + 0.55 * Math.sin(u * Math.PI);
+        walkArcPackets[k].scale.setScalar(s);
+      }
+    }
+  } else {
+    walkRing.visible = false;
+    walkArcGroup.visible = false;
+  }
+
   const damp = 1 - Math.exp(-dt * 4.6);
   sph.theta += (desiredSph.theta - sph.theta) * damp;
   sph.phi   += (desiredSph.phi - sph.phi) * damp;
@@ -1234,8 +1368,9 @@ function animate(now) {
     b.mat.color.setRGB(7.2 * p, 0.48 * p, 0.65 * p);
   }
   for (const f of plant.flares) {
-    const fl = 0.86 + 0.28 * Math.sin(t * 11.0 + f.phase) + 0.14 * Math.cos(t * 19.3 + f.phase);
-    f.cone.scale.set(0.92 + fl * 0.14, fl, 0.92 + fl * 0.14);
+    f.mat.uniforms.uTime.value = t;
+    const fl = 0.88 + 0.22 * Math.sin(t * 11.0 + f.phase) + 0.12 * Math.cos(t * 19.3 + f.phase);
+    f.core.scale.setScalar(fl);
   }
   for (let i = 0; i < plant.fanRotors.length; i++) plant.fanRotors[i].rotation.y += dt * (4.5 + i * 0.4);
   if (plant.radarDish) plant.radarDish.rotation.y += dt * 1.15;
@@ -1272,15 +1407,18 @@ function animate(now) {
     skyMat.uniforms.uLightning.value = 0.0;
   }
 
-  // Rising steam plumes
+  // Rising gossamer age-fading steam plumes
   const activeSim = activeWalkthrough ? WALKTHROUGHS[activeWalkthrough].simKind : "nominal";
   const posAttr = steamGeo.attributes.position;
+  const ageAttr = steamGeo.attributes.aAge;
   for (let i = 0; i < STEAM_COUNT; i++) {
     const m = steamMeta[i];
     m.age = (m.age + dt * m.speed * (activeSim === "spike" ? 1.5 : 1.0)) % 1;
-    posAttr.setXYZ(i, m.anchor.x + m.age * m.driftX + Math.sin(t * 0.65 + i) * m.age * 2.1, m.anchor.y + m.age * 24, m.anchor.z + m.age * m.driftZ);
+    posAttr.setXYZ(i, m.anchor.x + m.age * m.driftX + Math.sin(t * 0.65 + i) * m.age * 2.4, m.anchor.y + m.age * 25, m.anchor.z + m.age * m.driftZ);
+    ageAttr.setX(i, m.age);
   }
   posAttr.needsUpdate = true;
+  ageAttr.needsUpdate = true;
 
   // Rain streaks
   if (rainLines.visible) {
@@ -1290,7 +1428,7 @@ function animate(now) {
       rp[idx] -= dy * 0.12; rp[idx + 1] -= dy; rp[idx + 3] -= dy * 0.12; rp[idx + 4] -= dy;
       if (rp[idx + 1] < 0) {
         const nx = (Math.random() - 0.5) * 190, ny = 75 + Math.random() * 25, nz = (Math.random() - 0.5) * 210 + 18;
-        rp[idx] = nx; rp[idx + 1] = ny; rp[idx + 2] = nz; rp[idx + 3] = nx - 0.5; rp[idx + 4] = ny - 3.6; rp[idx + 5] = nz - 0.2;
+        rp[idx] = nx; rp[idx + 1] = ny; rp[idx + 2] = nz; rp[idx + 3] = nx - 0.34; rp[idx + 4] = ny - 2.6; rp[idx + 5] = nz - 0.14;
       }
     }
     rainGeo.attributes.position.needsUpdate = true;
@@ -1366,6 +1504,7 @@ window.addEventListener("resize", () => {
   renderer.setSize(window.innerWidth, window.innerHeight);
   pipeline.resize(window.innerWidth, window.innerHeight);
   plant.groundMat.uniforms.tReflect.value = pipeline.rtReflect.texture;
+  steamMat.uniforms.uPixelRat.value = Math.min(window.devicePixelRatio || 1, 2);
 });
 
 window.__snapCam = (presetKey) => {
@@ -1375,6 +1514,8 @@ window.__snapCam = (presetKey) => {
   sph.theta = desiredSph.theta; sph.phi = desiredSph.phi; sph.r = desiredSph.r;
   camTarget.copy(desiredTarget);
   setAutoOrbit(false);
+  showreelIdx = Math.max(0, SHOWREEL_KEYS.indexOf(presetKey));
+  updateCinemaCaption(presetKey);
   document.querySelectorAll(".cam-btn").forEach((b) => b.classList.toggle("is-active", b.getAttribute("data-cam") === presetKey));
   return true;
 };
@@ -1387,8 +1528,11 @@ window.__setCustomCam = (pos, target) => {
   return true;
 };
 window.__setMood = (m) => { setAtmosphereMood(m); return activeMood; };
+window.__capturePostcard = (opts) => capturePostcard(opts);
 window.__foundryState = () => ({
   selectedZoneId, activeWalkthrough, walkStepIdx, activeMood, ultraFidelity, autoOrbit,
+  walkArcActive: walkArcGroup.visible,
+  walkRingActive: walkRing.visible,
   globalMastery: getGlobalMastery(),
   camPos: camera.position.toArray().map((n) => Number(n.toFixed(1)))
 });

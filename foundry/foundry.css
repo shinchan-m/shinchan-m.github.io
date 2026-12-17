@@ -699,13 +699,19 @@ body.is-cinema .zone-markers {
   pointer-events: none !important;
 }
 .hud-top, .hud-telemetry, .hud-bottom {
-  transition: opacity 320ms var(--ease);
+  transition: opacity 180ms var(--ease);
 }
-.cinema-exit-pill {
+.cinema-controls {
   position: fixed;
   right: 22px;
   bottom: 20px;
   z-index: 45;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+.cinema-exit-pill {
   padding: 6px 12px;
   border-radius: 4px;
   border: 1px solid var(--line);
@@ -718,10 +724,10 @@ body.is-cinema .zone-markers {
   cursor: pointer;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 240ms ease, border-color 180ms ease;
+  transition: opacity 200ms ease 140ms, border-color 180ms ease;
 }
 body.is-cinema .cinema-exit-pill {
-  opacity: 0.32;
+  opacity: 0.36;
   pointer-events: auto;
 }
 body.is-cinema .cinema-exit-pill:hover {
@@ -751,7 +757,7 @@ body.is-cinema .cinema-exit-pill:hover {
   opacity: 0;
   pointer-events: none;
   transform: translateY(8px);
-  transition: opacity 420ms var(--ease), transform 420ms var(--ease);
+  transition: opacity 260ms var(--ease) 140ms, transform 260ms var(--ease) 140ms;
 }
 .cinema-caption span { color: var(--cyan); font-weight: 600; }
 .cinema-caption em { font-style: normal; color: rgba(214, 232, 246, 0.78); }

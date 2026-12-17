@@ -613,15 +613,15 @@ export function createCinemaSkyMaterial() {
 
           col = mix(col, cloudCol, cloud * smoothstep(-0.01, 0.085, h) * 0.82);
 
-          // Delicate crisp stars peeking cleanly through cloud breaks in the upper midnight zenith!
-          if (uStarVis > 0.01 && hPos > 0.10) {
-            vec2 sGrid = floor(uv * 72.0);
+          // Ultra-sparse pinpoint stars peeking cleanly through cloud breaks in the upper midnight zenith!
+          if (uStarVis > 0.01 && hPos > 0.14) {
+            vec2 sGrid = floor(uv * 165.0);
             float rnd = hash21(sGrid);
-            if (rnd > 0.991) {
-              vec2 sOff = fract(uv * 72.0) - 0.5;
-              float star = smoothstep(0.18, 0.02, length(sOff));
-              float twk = 0.65 + 0.35 * sin(uTime * 2.4 + rnd * 90.0);
-              col += vec3(0.75, 0.88, 1.0) * star * twk * uStarVis * (1.0 - cloud * 0.90) * smoothstep(0.10, 0.32, hPos);
+            if (rnd > 0.9965) {
+              vec2 sOff = fract(uv * 165.0) - 0.5;
+              float star = smoothstep(0.085, 0.008, length(sOff));
+              float twk = 0.65 + 0.35 * sin(uTime * 2.2 + rnd * 90.0);
+              col += vec3(0.75, 0.88, 1.0) * star * twk * uStarVis * (1.0 - cloud * 0.92) * smoothstep(0.14, 0.38, hPos);
             }
           }
         }
@@ -701,15 +701,15 @@ export function createSparkTexture() {
   return t;
 }
 
-/** Multi-lobe silky backlit refinery steam cloud veil texture */
+/** Multi-lobe gossamer backlit refinery steam cloud veil texture */
 export function createSteamTexture() {
   const c = document.createElement("canvas"); c.width = 128; c.height = 128;
   const ctx = c.getContext("2d");
-  const puffs = [[64, 64, 56, 0.20], [44, 56, 40, 0.16], [84, 58, 38, 0.15], [56, 78, 36, 0.13], [74, 44, 32, 0.12]];
+  const puffs = [[64, 64, 60, 0.16], [42, 58, 44, 0.12], [86, 60, 42, 0.11], [58, 80, 40, 0.10], [74, 46, 36, 0.09]];
   for (const [x, y, r, a] of puffs) {
     const g = ctx.createRadialGradient(x, y, 2, x, y, r);
-    g.addColorStop(0.0, `rgba(208, 236, 252, ${a})`);
-    g.addColorStop(0.5, `rgba(138, 186, 214, ${a * 0.48})`);
+    g.addColorStop(0.0, `rgba(202, 232, 248, ${a})`);
+    g.addColorStop(0.45, `rgba(136, 184, 212, ${a * 0.42})`);
     g.addColorStop(1.0, "rgba(0, 0, 0, 0)");
     ctx.fillStyle = g;
     ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
@@ -717,6 +717,131 @@ export function createSteamTexture() {
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
+}
+
+/** Age-Driven Smooth Expanding Gossamer Steam Plume Shader (ZERO beaded grey dots!) */
+export function createSteamPlumeMaterial(steamTex) {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      tMap:      { value: steamTex },
+      uTint:     { value: new THREE.Color(0x9ec8df) },
+      uOpacity:  { value: 0.24 },
+      uPixelRat: { value: Math.min(window.devicePixelRatio || 1, 2) }
+    },
+    vertexShader: /* glsl */ `
+      attribute float aAge;
+      attribute float aSeed;
+      uniform float uPixelRat;
+      varying float vAge;
+      varying float vSeed;
+      void main() {
+        vAge = aAge;
+        vSeed = aSeed;
+        vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+        float baseSize = mix(11.0, 32.0, pow(aAge, 0.72)) * (0.82 + aSeed * 0.38);
+        gl_PointSize = clamp((baseSize * 540.0 * uPixelRat) / max(8.0, -mvPos.z), 4.0, 210.0);
+        gl_Position = projectionMatrix * mvPos;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform sampler2D tMap;
+      uniform vec3 uTint;
+      uniform float uOpacity;
+      varying float vAge;
+      varying float vSeed;
+      void main() {
+        vec2 uv = gl_PointCoord - 0.5;
+        float ang = vSeed * 6.28318 + vAge * 0.9;
+        float cs = cos(ang), sn = sin(ang);
+        uv = vec2(uv.x * cs - uv.y * sn, uv.x * sn + uv.y * cs) + 0.5;
+        vec4 s = texture2D(tMap, uv);
+        float env = smoothstep(0.0, 0.16, vAge) * smoothstep(1.0, 0.42, vAge);
+        float a = s.a * env * uOpacity;
+        if (a < 0.003) discard;
+        gl_FragColor = vec4(uTint * (0.75 + 0.25 * s.r), a);
+      }
+    `,
+    transparent: true,
+    depthWrite: false
+  });
+}
+
+/** Volumetric GLSL Turbulent Petrochemical Gas-Flare Flame Shader (ZERO geometric triangle cones!) */
+export function createFlareFlameMaterial(phase = 0) {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uTime:  { value: 0 },
+      uPhase: { value: phase }
+    },
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform float uTime;
+      uniform float uPhase;
+      varying vec2 vUv;
+
+      float hash21(vec2 p) {
+        p = fract(p * vec2(127.1, 311.7));
+        p += dot(p, p + 34.53);
+        return fract(p.x * p.y);
+      }
+      float vNoise(vec2 p) {
+        vec2 i = floor(p), f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        return mix(
+          mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),
+          mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x),
+          f.y
+        );
+      }
+      float fbm(vec2 p) {
+        float v = 0.0, a = 0.55;
+        for (int i = 0; i < 3; i++) { v += vNoise(p) * a; p = p * 2.08 + vec2(1.9, -2.3); a *= 0.48; }
+        return v;
+      }
+
+      void main() {
+        float y = vUv.y;
+        float t = uTime * 4.2 + uPhase * 7.1;
+        // Organic coastal wind lean (+X) & sinuous high-pressure flame flicker
+        float windLean = pow(y, 1.55) * 0.20 + sin(y * 5.0 - t * 1.35) * 0.055 * y;
+        float x = (vUv.x - 0.5) - windLean;
+
+        // Turbulent upward-advected hydrocarbon flame density field
+        float n1 = fbm(vec2(x * 4.2 + uPhase, y * 3.1 - t * 0.85));
+        float n2 = fbm(vec2(x * 8.5 - uPhase, y * 5.8 - t * 1.45));
+        float turb = n1 * 0.65 + n2 * 0.35;
+
+        // Teardrop burner envelope -> wide near nozzle, shredded wispy flame tongues at summit
+        float baseEnv = smoothstep(0.0, 0.14, y) * pow(max(0.0, 1.0 - y), 0.72);
+        float width = 0.12 + 0.16 * sin(min(1.0, y * 1.35) * 3.14159) * (1.0 - y * 0.45);
+        float radial = abs(x) / max(0.025, width);
+        float shape = (1.0 - radial) + (turb - 0.44) * (0.48 + y * 0.92);
+        float mask = smoothstep(0.08, 0.58, shape) * baseEnv * smoothstep(1.0, 0.72, y + (0.5 - turb) * 0.32);
+
+        if (mask < 0.01) discard;
+
+        // Blackbody gas-flare color temperature ramp: blazing white-gold core -> molten amber -> deep crimson tips!
+        float core = smoothstep(0.32, 0.88, mask) * smoothstep(0.58, 0.06, y);
+        vec3 colTip  = vec3(3.0, 0.52, 0.08);
+        vec3 colMid  = vec3(6.4, 2.35, 0.38);
+        vec3 colCore = vec3(9.2, 6.4,  2.65);
+        vec3 col = mix(colTip, colMid, smoothstep(0.15, 0.65, mask));
+        col = mix(col, colCore, core);
+
+        gl_FragColor = vec4(col * mask, mask * 0.95);
+      }
+    `,
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide
+  });
 }
 
 /* ==========================================================
@@ -783,45 +908,56 @@ export function createPlanarReflectiveGroundMaterial(map, wetMap, reflectTex) {
         return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
       }
 
-      // Animated concentric rain-drop ripple rings dancing on wet rain-slicked asphalt!
+      // Subtle concentric rain-drop ripple rings dancing on wet rain-slicked asphalt (zero aliasing/snowflake glare!)
       vec2 rainRippleNormal(vec2 p, float t) {
         vec2 cell = floor(p);
         vec2 f = fract(p) - 0.5;
         float rnd = hash21(cell);
-        float phase = fract(t * 0.85 + rnd * 6.2831);
+        float phase = fract(t * 0.72 + rnd * 6.2831);
         float r = length(f);
-        float ring = sin((r - phase * 0.48) * 38.0) * exp(-abs(r - phase * 0.48) * 16.0) * (1.0 - phase);
+        float ring = sin((r - phase * 0.46) * 20.0) * exp(-abs(r - phase * 0.46) * 14.0) * (1.0 - phase) * smoothstep(0.48, 0.20, r);
         return normalize(f + vec2(0.0001)) * ring;
       }
 
       void main() {
         vec3 albedo = texture2D(tMap, vUv).rgb;
         float wet = texture2D(tWet, vUv).r;
+        float dist = length(cameraPosition - vWorldPos);
 
-        // Micro asphalt grain + real expanding concentric rain-drop ripples in wet puddles!
+        // Micro asphalt grain + distance-faded concentric rain-drop ripples in wet puddles!
         vec2 pCoord = vWorldPos.xz * 0.48;
         float n1 = noise(pCoord * 2.4 + vec2(0.0, uTime * 0.45));
         float n2 = noise(pCoord * 5.2 - vec2(uTime * 0.35, 0.0));
-        vec2 rip = rainRippleNormal(vWorldPos.xz * 0.85, uTime) * smoothstep(0.0018, 0.0026, uRainAmp) * wet * 0.0042;
-        vec2 perturb = (vec2(n1, n2) - 0.5) * uRainAmp * (1.8 - wet * 0.9) + rip;
+        float ripFade = exp(-dist * 0.024) * smoothstep(0.0018, 0.0026, uRainAmp) * wet;
+        vec2 rip = (rainRippleNormal(vWorldPos.xz * 0.65, uTime) + rainRippleNormal(vWorldPos.xz * 1.05 + vec2(4.2, 1.7), uTime * 0.92) * 0.65) * ripFade * 0.00105;
+        vec2 perturb = (vec2(n1, n2) - 0.5) * uRainAmp * (1.6 - wet * 0.8) + rip;
 
         vec3 V = normalize(cameraPosition - vWorldPos);
         float NoV = clamp(V.y, 0.02, 1.0);
         // Physically-inspired Schlick Fresnel for wet asphalt & rain puddles
         float fresnel = 0.05 + 0.95 * pow(1.0 - NoV, 3.4);
 
-        // Project into exact mirrored planar reflection render target + 5-tap wet surface blur!
+        // Project into exact mirrored planar reflection render target + 9-tap anisotropic vertical wet-asphalt light-ribbon blur!
         vec2 rUv = (vReflectClip.xy / max(0.001, vReflectClip.w)) * 0.5 + 0.5;
-        vec2 blurRad = vec2(0.0022, 0.0046) * (1.35 - wet * 0.72);
+        float roughFactor = 1.25 - wet * 0.52;
+        float bX = 0.0018 * roughFactor;
+        // Grazing angles stretch specular reflections vertically along wet tarmac micro-facets (authentic cinema rain road!)
+        float bY = mix(0.0055, 0.024, pow(1.0 - NoV, 1.4)) * roughFactor;
         vec3 refl = vec3(0.0);
         if (rUv.x > 0.002 && rUv.x < 0.998 && rUv.y > 0.002 && rUv.y < 0.998) {
           vec2 uv0 = clamp(rUv + perturb, 0.002, 0.998);
-          refl += texture2D(tReflect, uv0).rgb * 0.40;
-          refl += texture2D(tReflect, clamp(uv0 + vec2(blurRad.x, 0.0), 0.002, 0.998)).rgb * 0.15;
-          refl += texture2D(tReflect, clamp(uv0 - vec2(blurRad.x, 0.0), 0.002, 0.998)).rgb * 0.15;
-          refl += texture2D(tReflect, clamp(uv0 + vec2(0.0, blurRad.y), 0.002, 0.998)).rgb * 0.15;
-          refl += texture2D(tReflect, clamp(uv0 - vec2(0.0, blurRad.y), 0.002, 0.998)).rgb * 0.15;
+          refl += texture2D(tReflect, uv0).rgb * 0.22;
+          refl += texture2D(tReflect, clamp(uv0 + vec2(0.0,  bY * 0.38), 0.002, 0.998)).rgb * 0.16;
+          refl += texture2D(tReflect, clamp(uv0 + vec2(0.0, -bY * 0.38), 0.002, 0.998)).rgb * 0.16;
+          refl += texture2D(tReflect, clamp(uv0 + vec2(0.0,  bY * 0.88), 0.002, 0.998)).rgb * 0.11;
+          refl += texture2D(tReflect, clamp(uv0 + vec2(0.0, -bY * 0.88), 0.002, 0.998)).rgb * 0.11;
+          refl += texture2D(tReflect, clamp(uv0 + vec2(0.0,  bY * 1.45), 0.002, 0.998)).rgb * 0.06;
+          refl += texture2D(tReflect, clamp(uv0 + vec2(0.0, -bY * 1.45), 0.002, 0.998)).rgb * 0.06;
+          refl += texture2D(tReflect, clamp(uv0 + vec2( bX,  0.0), 0.002, 0.998)).rgb * 0.06;
+          refl += texture2D(tReflect, clamp(uv0 + vec2(-bX,  0.0), 0.002, 0.998)).rgb * 0.06;
         }
+        // Softly compress extreme mirrored HDR spikes so wet tarmac reflections stay pure liquid obsidian silk!
+        refl = refl / (1.0 + refl * 0.62);
 
         // Convert sRGB ground paint albedo to linear light space for crisp floodlit nocturnal concrete
         vec3 linAlb = pow(max(albedo, vec3(0.0001)), vec3(2.2));
@@ -831,16 +967,14 @@ export function createPlanarReflectiveGroundMaterial(map, wetMap, reflectTex) {
         float reflWeight = clamp(wet * (0.42 + 0.88 * fresnel) * uReflectBoost, 0.0, 0.90);
         vec3 col = litBase * (1.0 - wet * 0.46) + refl * reflWeight;
 
-        // Smooth exponential coastal distance fog
-        float dist = length(cameraPosition - vWorldPos);
+        // Smooth exponential coastal distance fog (uFogColor is ALREADY linear in Three.js r170!)
         float fogF = 1.0 - exp(-(uFogDensity * dist) * (uFogDensity * dist));
-        vec3 linFog = pow(max(uFogColor, vec3(0.0001)), vec3(2.2));
-        col = mix(col, linFog, clamp(fogF, 0.0, 1.0));
+        col = mix(col, uFogColor, clamp(fogF, 0.0, 1.0));
 
         // Feather outer square ground plane edge smoothly into outerApron (radius 138..168m)
         float rad = length(vWorldPos.xz);
         float edgeFade = smoothstep(134.0, 168.0, rad);
-        col = mix(col, linFog, edgeFade);
+        col = mix(col, uFogColor, edgeFade);
 
         gl_FragColor = vec4(col, 1.0);
       }
@@ -904,10 +1038,10 @@ export function createHarborWaterMaterial() {
         float shoreGlow = exp(-max(0.0, -(vWorldPos.z + 195.0)) * 0.015);
         col += vec3(0.18, 0.42, 0.58) * shoreGlow * (0.14 + glitter * 0.9);
 
-        // Smooth coastal distance fog + fade edge
+        // Smooth coastal distance fog + fade edge (uFogColor is ALREADY linear!)
         float dist = length(cameraPosition - vWorldPos);
         float fogF = 1.0 - exp(-(uFogDensity * dist) * (uFogDensity * dist));
-        col = mix(col, pow(max(uFogColor, vec3(0.0001)), vec3(2.2)), clamp(fogF, 0.0, 1.0));
+        col = mix(col, uFogColor, clamp(fogF, 0.0, 1.0));
         float edgeA = smoothstep(-190.0, -218.0, vWorldPos.z) * smoothstep(-520.0, -430.0, vWorldPos.z);
         gl_FragColor = vec4(col, edgeA);
       }
