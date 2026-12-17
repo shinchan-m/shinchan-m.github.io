@@ -1901,23 +1901,50 @@
   })();
 
   /* ==========================================================
-   * 9. Live Sync Homepage Card with 3D Knowledge Refinery Store
+   * 9. Live Sync Homepage & All 9 Blog Monographs with 3D Refinery Store
    * ========================================================== */
   (function syncRefineryLiveProgress() {
-    var txtEl = document.getElementById("refinery-sync-text");
-    if (!txtEl) return;
+    var st = null;
     try {
       var raw = localStorage.getItem("mjc-knowledge-refinery-v2");
-      if (!raw) return;
-      var st = JSON.parse(raw);
-      if (!st || typeof st !== "object") return;
-      var done = Object.keys(st.checked || {}).filter(function (k) { return !!st.checked[k]; }).length;
-      var drills = Object.keys(st.drillsPassed || {}).filter(function (k) { return !!st.drillsPassed[k]; }).length;
-      var wrong = Object.keys(st.drillsWrong || {}).length;
+      if (raw) st = JSON.parse(raw);
+    } catch (e) {}
+    if (!st || typeof st !== "object") return;
+
+    var checked = st.checked || {};
+    var passed = st.drillsPassed || {};
+    var wrong = st.drillsWrong || {};
+
+    var txtEl = document.getElementById("refinery-sync-text");
+    if (txtEl) {
+      var done = Object.keys(checked).filter(function (k) { return !!checked[k]; }).length;
+      var drills = Object.keys(passed).filter(function (k) { return !!passed[k]; }).length;
+      var wrongN = Object.keys(wrong).length;
       var pct = Math.min(100, Math.round((done / 32) * 100));
       txtEl.textContent =
         "LIVE TWIN · " + pct + "% · " + done + "/32 考点 · " + drills + "/30 压测" +
-        (wrong ? " · " + wrong + " 错题" : "");
-    } catch (e) {}
+        (wrongN ? " · " + wrongN + " 错题" : "");
+    }
+
+    var bridge = document.querySelector(".refinery-bridge");
+    if (bridge) {
+      var btn = bridge.querySelector(".rb-btn");
+      var href = btn ? btn.getAttribute("href") || "" : "";
+      var m = href.match(/zone=(juc|innodb|redis|agent|infra|system)/);
+      if (m) {
+        var zid = m[1];
+        var prefixMap = { juc: ["juc-", 6], innodb: ["db-", 6], redis: ["rd-", 5], agent: ["ai-", 5], infra: ["inf-", 5], system: ["sys-", 5] };
+        var spec = prefixMap[zid];
+        if (spec) {
+          var zDone = Object.keys(checked).filter(function (k) { return k.indexOf(spec[0]) === 0 && checked[k]; }).length;
+          var zDrill = Object.keys(passed).filter(function (k) { return k.indexOf(zid + "-") === 0 && passed[k]; }).length;
+          var zPct = Math.round((zDone / spec[1]) * 100);
+          var kicker = bridge.querySelector(".rb-kicker");
+          if (kicker && kicker.textContent.indexOf("LIVE ") === -1) {
+            kicker.textContent += " · LIVE " + zPct + "% (" + zDone + "/" + spec[1] + " 考点 · " + zDrill + "/5 压测)";
+          }
+        }
+      }
+    }
   })();
 })();

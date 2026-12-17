@@ -890,13 +890,35 @@ document.querySelectorAll(".ws-tab[data-tab]").forEach((btn) => {
   btn.addEventListener("click", () => { activeTab = btn.getAttribute("data-tab"); renderWorkstationBody(); });
 });
 
+/* Zero-Dependency Single-Pass Industrial Code Syntax Highlighter for Walkthroughs */
+function highlightWalkCode(raw) {
+  const esc = (s) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const tok = /(\/\/[^\n]*|--[^\n]*|#[^\n]*)|("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')|\b(SELECT|FROM|WHERE|GROUP|BY|LIMIT|BEGIN|INSERT|INTO|VALUES|FOR|UPDATE|COMMIT|ROLLBACK|public|private|final|return|if|else|local|then|end|const|let|var|await|async|new|try|catch|redis|tonumber|ARGV|KEYS)\b|\b(\d+(?:\.\d+)?)\b/g;
+  let out = "", last = 0, m;
+  while ((m = tok.exec(raw)) !== null) {
+    if (m.index > last) out += esc(raw.slice(last, m.index));
+    if (m[1]) out += `<span class="hl-cmt">${esc(m[1])}</span>`;
+    else if (m[2]) out += `<span class="hl-str">${esc(m[2])}</span>`;
+    else if (m[3]) out += `<span class="hl-kw">${esc(m[3])}</span>`;
+    else if (m[4]) out += `<span class="hl-num">${esc(m[4])}</span>`;
+    last = tok.lastIndex;
+  }
+  if (last < raw.length) out += esc(raw.slice(last));
+  return out;
+}
+
 /* Step-by-Step Real-Code Walkthroughs */
+let lastWalkCodeRaw = "";
 function applyWalkStep() {
   if (!activeWalkthrough) return;
   const wf = WALKTHROUGHS[activeWalkthrough], st = wf.steps[walkStepIdx];
   if (!st) return;
   wtBadge.textContent = st.badge; wtBadge.style.color = wf.colorHex;
-  wtTitle.textContent = st.title; wtDesc.textContent = st.desc; wtCode.textContent = st.code;
+  wtTitle.textContent = st.title; wtDesc.textContent = st.desc;
+  lastWalkCodeRaw = st.code;
+  wtCode.innerHTML = highlightWalkCode(st.code);
+  const copyBtn = document.getElementById("wt-copy");
+  if (copyBtn) copyBtn.textContent = "复制";
   walkPanel.style.setProperty("--wt-accent", wf.colorHex);
   walkPanel.classList.add("is-open"); walkPanel.setAttribute("aria-hidden", "false");
   document.body.classList.add("has-walkthrough");
@@ -907,6 +929,14 @@ function applyWalkStep() {
   const prevStep = walkStepIdx > 0 ? wf.steps[walkStepIdx - 1] : wf.steps[wf.steps.length - 1];
   rebuildWalkArc(prevStep?.zone, st.zone, wf.colorHex);
 }
+document.getElementById("wt-copy")?.addEventListener("click", (e) => {
+  if (!lastWalkCodeRaw) return;
+  const btn = e.currentTarget;
+  navigator.clipboard?.writeText(lastWalkCodeRaw).then(() => {
+    btn.textContent = "已复制 ✓";
+    setTimeout(() => { btn.textContent = "复制"; }, 1400);
+  }).catch(() => {});
+});
 function startWalkthrough(wfId) {
   if (!WALKTHROUGHS[wfId]) { stopWalkthrough(); return; }
   closeMockExam();
@@ -1014,7 +1044,7 @@ let showreelActive = false, showreelIdx = 0, showreelTimer = 0;
 function updateCinemaCaption(key) {
   if (!cinemaCapEl || !SHOT_META[key]) return;
   const [tag, title] = SHOT_META[key];
-  cinemaCapEl.innerHTML = `<span>${tag}</span><em>${title}</em>`;
+  cinemaCapEl.innerHTML = `<span>${tag}</span><em>${title}</em><i class="cc-progress" id="cc-progress"></i>`;
 }
 updateCinemaCaption("aerial");
 
@@ -1414,6 +1444,8 @@ function animate(now) {
   }
   if (showreelActive && !isDown) {
     showreelTimer += dt;
+    const pBar = document.getElementById("cc-progress");
+    if (pBar) pBar.style.width = `${Math.min(100, (showreelTimer / 9.5) * 100).toFixed(1)}%`;
     if (showreelTimer > 9.5) { showreelTimer = 0; showreelIdx = (showreelIdx + 1) % SHOWREEL_KEYS.length; const k = SHOWREEL_KEYS[showreelIdx]; flyTo(CAM_PRESETS[k].pos, CAM_PRESETS[k].target); updateCinemaCaption(k); }
   }
   if (autoOrbit && !isDown) desiredSph.theta += dt * (showreelActive ? 0.036 : 0.048);

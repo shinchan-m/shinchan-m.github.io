@@ -761,7 +761,22 @@ body.is-cinema .cinema-exit-pill:hover {
 }
 .cinema-caption span { color: var(--cyan); font-weight: 600; }
 .cinema-caption em { font-style: normal; color: rgba(214, 232, 246, 0.78); }
+.cinema-caption .cc-progress {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 1.5px;
+  width: 0%;
+  background: linear-gradient(90deg, rgba(114, 224, 255, 0.85), rgba(218, 190, 126, 0.85));
+  pointer-events: none;
+}
 body.is-cinema .cinema-caption { opacity: 1; transform: translateY(0); }
+
+/* Industrial Syntax Highlight Palette for Walkthrough Code Blocks */
+.wt-code .hl-kw  { color: #7ce2ff; font-weight: 500; }
+.wt-code .hl-str { color: #e8c78a; }
+.wt-code .hl-cmt { color: rgba(168, 198, 220, 0.52); font-style: italic; }
+.wt-code .hl-num { color: #ff9d6c; }
 .radar-grid {
   margin-top: 16px;
   display: grid;

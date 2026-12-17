@@ -441,9 +441,10 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
     }
     // Perforated expanded-metal grating walkway floor
     addGratePanel(cx, y + 0.14, z, len, w - 0.16);
-    // Overhead cable tray / auxiliary silver process pipe slung under sky-bridge!
+    // Overhead cable tray / auxiliary silver process pipe + crisp recessed architectural underside soffit strip!
     B.cPipe.add(cx, y - 0.42, z - 0.55, 0.20, len, 0.20, 0, 0, Math.PI / 2);
     B.cInsul.add(cx, y - 0.42, z + 0.55, 0.16, len, 0.16, 0, 0, Math.PI / 2);
+    B.windowC.add(cx, y - 0.18, z, len * 0.48, 0.07, 0.12);
     // Warren diagonal web struts + top portal cross-braces + downward hooded walkway lamps
     const bays = Math.max(6, Math.round(len / 3.4));
     const step = len / bays;
@@ -915,8 +916,14 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
       if (!inMainRoad && !inCrossRoad) {
         for (const s of [-1, 1]) {
           const lx = px + nx * s * (width / 2), lz = pz + nz * s * (width / 2);
-          B.concrete.add(lx, 0.35, lz, 0.85, 0.70, 0.85);
+          // Stepped industrial concrete pedestal boot + heavy Prussian-blue portal column + 45° steel knee-brace gusset!
+          B.concrete.add(lx, 0.22, lz, 1.06, 0.44, 1.06);
+          B.concrete.add(lx, 0.72, lz, 0.76, 0.64, 0.76);
           B.blue.add(lx, topH / 2 + 0.3, lz, 0.38, topH, 0.38, 0, angle, 0);
+          if (i % 2 === 0) {
+            const ix = px + nx * s * (width / 2 - 1.45), iz = pz + nz * s * (width / 2 - 1.45);
+            addStrut(B.blue, lx, baseH - 1.55, lz, ix, baseH - 0.12, iz, 0.12);
+          }
         }
       }
       for (let lv = 0; lv < levels; lv++) {
@@ -1303,6 +1310,30 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
     fccMesh.position.set(rx, 0, rz);
     fccMesh.castShadow = true; fccMesh.receiveShadow = true;
     scene.add(fccMesh);
+
+    // Authentic FCC External Insulated Catalyst Return Standpipe + Hydraulic Slide-Valve Housing!
+    {
+      const stCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(rx - 2.4, 20.2, rz + 1.9),
+        new THREE.Vector3(rx - 4.4, 19.6, rz + 3.6),
+        new THREE.Vector3(rx - 5.4, 16.8, rz + 4.4),
+        new THREE.Vector3(rx - 5.4, 10.5, rz + 4.4),
+        new THREE.Vector3(rx - 3.8,  5.2, rz + 3.2),
+        new THREE.Vector3(rx - 2.0,  4.2, rz + 1.8)
+      ]);
+      const stTube = new THREE.Mesh(new THREE.TubeGeometry(stCurve, 24, 0.44, 12, false), matPipeInsul);
+      stTube.castShadow = true;
+      scene.add(stTube);
+      for (const u of [0.20, 0.48, 0.74]) {
+        const pt = stCurve.getPointAt(u), tan = stCurve.getTangentAt(u).normalize();
+        _qt.setFromUnitVectors(_up, tan);
+        _sc.set(0.62, 0.18, 0.62);
+        B.cDark.addMatrix(new THREE.Matrix4().compose(pt, _qt, _sc));
+      }
+      // Hydraulic slide-valve actuator housing + crimson handwheel!
+      B.dark.add(rx - 5.4, 12.2, rz + 4.4, 1.35, 1.05, 1.35);
+      B.cRed.add(rx - 6.18, 12.2, rz + 4.4, 0.38, 0.12, 0.38, 0, 0, Math.PI / 2);
+    }
 
     [14.5, 23.8, 31.0, 38.5, 43.6].forEach((py, idx) => {
       const rr = py < 25 ? 5.8 : 3.5;
