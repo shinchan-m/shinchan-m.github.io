@@ -96,12 +96,12 @@ function getGlobalMastery() {
  * 2. Camera Presets (6 Telephoto 28° Hasselblad Refinery Angles)
  * ========================================================== */
 const CAM_PRESETS = {
-  aerial:    { pos: [0, 58, 186],     target: [0, 22, -26] },
-  tower:     { pos: [46, 36, 96],     target: [-28, 42, -24] },
-  furnace:   { pos: [86, 36, 28],     target: [29, 15, -23] },
-  boulevard: { pos: [0, 5.4, 76],     target: [0, 11.4, -24] },
-  tanks:     { pos: [88, 38, 136],    target: [8, 12, 58] },
-  harbor:    { pos: [-92, 84, 138],   target: [6, 10, -118] }
+  aerial:    { pos: [0, 58, 186],     target: [0, 22, -26],  fov: 28 },
+  tower:     { pos: [46, 36, 96],     target: [-28, 42, -24], fov: 26 },
+  furnace:   { pos: [86, 36, 28],     target: [29, 15, -23],  fov: 25 },
+  boulevard: { pos: [0, 5.4, 76],     target: [0, 11.4, -24], fov: 34 },
+  tanks:     { pos: [88, 38, 136],    target: [8, 12, 58],    fov: 30 },
+  harbor:    { pos: [-92, 84, 138],   target: [6, 10, -118],  fov: 31 }
 };
 
 /* ==========================================================
@@ -291,6 +291,20 @@ rainGeo.setAttribute("position", new THREE.BufferAttribute(rainPositions, 3));
 const rainLines = new THREE.LineSegments(rainGeo, new THREE.LineBasicMaterial({ color: 0x9ad8ee, transparent: true, opacity: 0.135, depthWrite: false }));
 rainLines.visible = false;
 scene.add(rainLines);
+
+/* Subtle Light-Caught Nocturnal Coastal Mist Motes drifting gently high above the wet ground mirror (y = 8..42m) */
+const MOTE_COUNT = 160;
+const moteGeo = new THREE.BufferGeometry();
+const motePos = new Float32Array(MOTE_COUNT * 3);
+const moteMeta = [];
+for (let i = 0; i < MOTE_COUNT; i++) {
+  const mx = (Math.random() - 0.5) * 108, my = 8.5 + Math.random() * 34, mz = -58 + Math.random() * 142;
+  motePos[i * 3] = mx; motePos[i * 3 + 1] = my; motePos[i * 3 + 2] = mz;
+  moteMeta.push({ x0: mx, y0: my, z0: mz, vx: 0.45 + Math.random() * 0.65, ph: Math.random() * Math.PI * 2 });
+}
+moteGeo.setAttribute("position", new THREE.BufferAttribute(motePos, 3));
+const airMotes = new THREE.Points(moteGeo, new THREE.PointsMaterial({ map: steamTex, color: 0x8ec8e8, size: 2.2, transparent: true, opacity: 0.065, blending: THREE.AdditiveBlending, depthWrite: false }));
+scene.add(airMotes);
 
 /* Live HDR Telemetry Filaments Racing Strictly Along Orthogonal Steel Pipe Bridges (ZERO mid-air diagonals!) */
 const FLOW_PATHS = [
@@ -562,8 +576,9 @@ const initSph = vecToSpherical(new THREE.Vector3(...CAM_PRESETS.aerial.pos), cam
 const introSph = vecToSpherical(new THREE.Vector3(0, 74, 218), camTarget);
 const sph = { ...introSph };
 const desiredSph = { ...initSph };
+let desiredFov = 28;
 
-function flyTo(posArr, targetArr) {
+function flyTo(posArr, targetArr, fov = 28) {
   const t = new THREE.Vector3(...targetArr);
   const s = vecToSpherical(new THREE.Vector3(...posArr), t);
   desiredTarget.copy(t);
@@ -572,6 +587,7 @@ function flyTo(posArr, targetArr) {
   desiredSph.theta += dTheta;
   desiredSph.phi = THREE.MathUtils.clamp(s.phi, 0.20, 1.72);
   desiredSph.r = THREE.MathUtils.clamp(s.r, 18, 280);
+  desiredFov = THREE.MathUtils.clamp(Number(fov || 28), 22, 42);
 }
 
 const raycaster = new THREE.Raycaster();
@@ -834,7 +850,7 @@ function exportMarkdownReview(opts = {}) {
     });
     lines.push("");
   }
-  if (!pendingCount) lines.push("- 全部 32 项核心考点已打卡完成！", "");
+  if (!pendingCount) lines.push(`- 全部 ${g.total} 项核心考点已打卡完成！`, "");
 
   const wrongKeys = Object.keys(store.drillsWrong || {});
   if (wrongKeys.length) {
@@ -966,7 +982,7 @@ document.querySelectorAll(".cam-btn[data-cam]").forEach((btn) => {
     const key = btn.getAttribute("data-cam"), preset = CAM_PRESETS[key];
     if (!preset) return;
     document.querySelectorAll(".cam-btn").forEach((b) => b.classList.toggle("is-active", b === btn));
-    flyTo(preset.pos, preset.target);
+    flyTo(preset.pos, preset.target, preset.fov);
     showreelIdx = Math.max(0, SHOWREEL_KEYS.indexOf(key));
     updateCinemaCaption(key);
     setAutoOrbit(key === "aerial");
@@ -1034,12 +1050,12 @@ const btnCinemaExit = document.getElementById("btn-cinema-exit");
 const cinemaCapEl = document.getElementById("cinema-caption");
 const SHOWREEL_KEYS = ["aerial", "tower", "furnace", "boulevard", "tanks", "harbor"];
 const SHOT_META = {
-  aerial:    ["SHOT 01 / 06", "ZHENHAI ARTERIAL AXIS · 28MM TELEPHOTO"],
-  tower:     ["SHOT 02 / 06", "ZONE A · 62M JAVA & JUC FRACTIONATOR"],
-  furnace:   ["SHOT 03 / 06", "ZONE C · REDIS THERMAL CRACKING BAY"],
-  boulevard: ["SHOT 04 / 06", "OBSIDIAN RAIN MIRROR · ARTERIAL CANYON"],
-  tanks:     ["SHOT 05 / 06", "ZONES E & F · WELDED HORTONSPHERE FARM"],
-  harbor:    ["SHOT 06 / 06", "NINGBO BAY PENINSULA · 84M STAYED BRIDGE"]
+  aerial:    ["SHOT 01 / 06", "ZHENHAI ARTERIAL AXIS · 28MM TELE"],
+  tower:     ["SHOT 02 / 06", "ZONE A · 62M JAVA & JUC · 26MM TELE"],
+  furnace:   ["SHOT 03 / 06", "ZONE C · REDIS CRACKING · 25MM TELE"],
+  boulevard: ["SHOT 04 / 06", "RAIN MIRROR CANYON · 34MM WIDE"],
+  tanks:     ["SHOT 05 / 06", "ZONES E & F · TANK FARM · 30MM ARCH"],
+  harbor:    ["SHOT 06 / 06", "NINGBO BAY BRIDGE · 31MM PANO"]
 };
 let showreelActive = false, showreelIdx = 0, showreelTimer = 0;
 
@@ -1292,6 +1308,28 @@ radarModal?.addEventListener("click", (e) => { if (e.target === radarModal) clos
 document.getElementById("radar-export")?.addEventListener("click", exportArchive);
 document.getElementById("radar-md-export")?.addEventListener("click", () => exportMarkdownReview());
 
+/* 1-Click STAR-Format 2027 Internship Resume Highlights Generator */
+function buildResumeBullets() {
+  const g = getGlobalMastery();
+  const zPct = (id) => getZoneMastery(id).pct;
+  const bullets = [
+    `• 【Java 高并发与 JVM 调优 (${zPct("juc")}%)】深研 JDK 8 ConcurrentHashMap 桶锁/多线程协同扩容（stride >= 16）与 AQS CLH 队列机制，实战排查线上 computeIfAbsent 同桶死锁与线程栈飙高故障，结合线程池隔离将高并发接口 P99 稳定在 40ms 内。`,
+    `• 【MySQL InnoDB 索引与事务治理 (${zPct("innodb")}%)】精通聚簇索引覆盖扫描、MVCC ReadView 快照读与 WAL+Binlog 两阶段提交；重构高频慢查询并根治 RR 隔离级别下“先查后插”间隙锁死锁（Error 1213），将大表核心 SQL 延迟从 1.8s 降至 3.1ms。`,
+    `• 【Redis 缓存架构与双写一致性 (${zPct("redis")}%)】基于单段 Lua 滑动窗口脚本构建 12K QPS 入口限流防线，落地 Cache-Aside + Canal 订阅 Binlog 异步删缓存与逻辑过期热 Key 保护方案，缓存命中率达 99.3% 且零长时脏数据。`,
+    `• 【Spring Boot + MCP AI Agent 工程化 (${zPct("agent")}%)】设计标准 JSON-RPC 2.0 MCP Tool-Calling 调度链路，落地静态 System Prompt Cache（Token 成本 -68%）、JSqlParser 只读 SQL 沙箱与 Hybrid RAG（BM25 + 向量 RRF 重排），打通 36 项后端硬核考点与 ${g.drillsOk}/${g.drillsTotal} 场生产级面试压测。`
+  ];
+  return bullets.join("\n");
+}
+document.getElementById("radar-resume-copy")?.addEventListener("click", (e) => {
+  const btn = e.currentTarget;
+  const txt = buildResumeBullets();
+  navigator.clipboard?.writeText(txt).then(() => {
+    btn.textContent = "已复制 4 条 STAR 亮点 ✓";
+    if (teleHint) teleHint.textContent = "📄 已复制 4 条 2027 后端/AI 实习 STAR 简历亮点到剪贴板！";
+    setTimeout(() => { btn.textContent = "📄 复制简历亮点"; }, 1800);
+  }).catch(() => {});
+});
+
 const importInput = document.getElementById("radar-import-input");
 document.getElementById("radar-import-btn")?.addEventListener("click", () => importInput?.click());
 importInput?.addEventListener("change", () => {
@@ -1337,7 +1375,7 @@ window.addEventListener("keydown", (e) => {
   const camKeys = { "1": "aerial", "2": "tower", "3": "furnace", "4": "boulevard", "5": "tanks", "6": "harbor" };
   if (camKeys[e.key]) {
     const k = camKeys[e.key];
-    flyTo(CAM_PRESETS[k].pos, CAM_PRESETS[k].target);
+    flyTo(CAM_PRESETS[k].pos, CAM_PRESETS[k].target, CAM_PRESETS[k].fov);
     showreelIdx = Math.max(0, SHOWREEL_KEYS.indexOf(k));
     updateCinemaCaption(k);
     document.querySelectorAll(".cam-btn").forEach((b) => b.classList.toggle("is-active", b.getAttribute("data-cam") === k));
@@ -1462,7 +1500,7 @@ function animate(now) {
     showreelTimer += dt;
     const pBar = document.getElementById("cc-progress");
     if (pBar) pBar.style.width = `${Math.min(100, (showreelTimer / 9.5) * 100).toFixed(1)}%`;
-    if (showreelTimer > 9.5) { showreelTimer = 0; showreelIdx = (showreelIdx + 1) % SHOWREEL_KEYS.length; const k = SHOWREEL_KEYS[showreelIdx]; flyTo(CAM_PRESETS[k].pos, CAM_PRESETS[k].target); updateCinemaCaption(k); }
+    if (showreelTimer > 9.5) { showreelTimer = 0; showreelIdx = (showreelIdx + 1) % SHOWREEL_KEYS.length; const k = SHOWREEL_KEYS[showreelIdx]; flyTo(CAM_PRESETS[k].pos, CAM_PRESETS[k].target, CAM_PRESETS[k].fov); updateCinemaCaption(k); }
   }
   if (document.body.classList.contains("is-cinema")) {
     const osd = document.getElementById("cc-osd");
@@ -1522,6 +1560,10 @@ function animate(now) {
   sph.phi   += (desiredSph.phi - sph.phi) * damp;
   sph.r     += (desiredSph.r - sph.r) * damp;
   camTarget.lerp(desiredTarget, damp);
+  if (Math.abs(desiredFov - camera.fov) > 0.015) {
+    camera.fov += (desiredFov - camera.fov) * damp;
+    camera.updateProjectionMatrix();
+  }
 
   camera.position.set(
     camTarget.x + sph.r * Math.sin(sph.phi) * Math.sin(sph.theta),
@@ -1611,6 +1653,16 @@ function animate(now) {
     }
     rainGeo.attributes.position.needsUpdate = true;
   }
+
+  // Gentle coastal breeze drift for elevated light-caught atmospheric motes
+  const mAttr = moteGeo.attributes.position;
+  for (let i = 0; i < MOTE_COUNT; i++) {
+    const mm = moteMeta[i];
+    const nx = ((mm.x0 + t * mm.vx + 54) % 108) - 54;
+    const ny = mm.y0 + Math.sin(t * 0.55 + mm.ph) * 0.85;
+    mAttr.setXYZ(i, nx, ny, mm.z0 + Math.cos(t * 0.40 + mm.ph) * 0.65);
+  }
+  mAttr.needsUpdate = true;
 
   // Overhead pipe pulses (whisper-subtle in nominal free-roam; vivid HDR surges during active walkthroughs!)
   const speedMult = activeSim === "spike" ? 2.3 : activeSim === "mcp" ? 1.55 : 1.0;
@@ -1714,29 +1766,33 @@ window.addEventListener("resize", () => {
 window.__snapCam = (presetKey) => {
   const p = CAM_PRESETS[presetKey];
   if (!p) return false;
-  flyTo(p.pos, p.target);
+  flyTo(p.pos, p.target, p.fov);
   sph.theta = desiredSph.theta; sph.phi = desiredSph.phi; sph.r = desiredSph.r;
   camTarget.copy(desiredTarget);
+  camera.fov = desiredFov; camera.updateProjectionMatrix();
   setAutoOrbit(false);
   showreelIdx = Math.max(0, SHOWREEL_KEYS.indexOf(presetKey));
   updateCinemaCaption(presetKey);
   document.querySelectorAll(".cam-btn").forEach((b) => b.classList.toggle("is-active", b.getAttribute("data-cam") === presetKey));
   return true;
 };
-window.__snapNow = () => { sph.theta = desiredSph.theta; sph.phi = desiredSph.phi; sph.r = desiredSph.r; camTarget.copy(desiredTarget); return true; };
-window.__setCustomCam = (pos, target) => {
-  flyTo(pos, target);
+window.__snapNow = () => { sph.theta = desiredSph.theta; sph.phi = desiredSph.phi; sph.r = desiredSph.r; camTarget.copy(desiredTarget); camera.fov = desiredFov; camera.updateProjectionMatrix(); return true; };
+window.__setCustomCam = (pos, target, fov = 28) => {
+  flyTo(pos, target, fov);
   sph.theta = desiredSph.theta; sph.phi = desiredSph.phi; sph.r = desiredSph.r;
   camTarget.copy(desiredTarget);
+  camera.fov = desiredFov; camera.updateProjectionMatrix();
   setAutoOrbit(false);
   return true;
 };
 window.__setMood = (m) => { setAtmosphereMood(m); return activeMood; };
 window.__capturePostcard = (opts) => capturePostcard(opts);
 window.__exportMarkdown = (opts) => exportMarkdownReview(opts);
+window.__buildResumeBullets = () => buildResumeBullets();
 window.__toggleHeatmap = (on) => { setHeatmapMode(on !== undefined ? on : !heatmapMode); return heatmapMode; };
 window.__foundryState = () => ({
   selectedZoneId, activeWalkthrough, walkStepIdx, activeMood, ultraFidelity, autoOrbit, heatmapMode,
+  fov: Number(camera.fov.toFixed(1)),
   walkArcActive: walkArcGroup.visible,
   walkRingActive: walkRing.visible,
   globalMastery: getGlobalMastery(),

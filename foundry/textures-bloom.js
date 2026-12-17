@@ -418,6 +418,61 @@ export function createScadaFacadeTexture() {
   return t;
 }
 
+/** 1024x160 Illuminated Arterial Boulevard Overhead Gantry Directional Signboard */
+export function createGantrySignTexture() {
+  const W = 1024, H = 160;
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d");
+  g.fillStyle = "#071521"; g.fillRect(0, 0, W, H);
+  for (let y = 0; y < H; y += 3) {
+    g.fillStyle = y % 6 === 0 ? "rgba(255,255,255,0.025)" : "rgba(0,0,0,0.08)";
+    g.fillRect(0, y, W, 1);
+  }
+  // Brushed titanium bezel & subtle top/bottom industrial accent rails
+  g.strokeStyle = "rgba(154, 212, 240, 0.42)";
+  g.lineWidth = 4;
+  g.strokeRect(4, 4, W - 8, H - 8);
+  g.fillStyle = "#6ce6ff"; g.fillRect(6, 6, 420, 6);
+  g.fillStyle = "#f5b841"; g.fillRect(598, 6, 420, 6);
+  g.fillStyle = "rgba(140, 204, 232, 0.22)";
+  g.fillRect(436, 18, 2, H - 36);
+  g.fillRect(586, 18, 2, H - 36);
+
+  // Left sector directions (West Plants A & B)
+  g.fillStyle = "#6ce6ff";
+  g.font = "700 32px monospace";
+  g.fillText("← WEST", 24, 56);
+  g.fillStyle = "#eaf6ff";
+  g.font = "700 30px monospace";
+  g.fillText("A·JAVA/JUC   B·INNODB", 24, 114);
+
+  // Center artery milestone medallion
+  g.textAlign = "center";
+  g.fillStyle = "#f5b841";
+  g.font = "700 22px monospace";
+  g.fillText("ARTERIAL", 512, 54);
+  g.fillStyle = "#f2faff";
+  g.font = "700 34px monospace";
+  g.fillText("KM 0.2", 512, 108);
+  g.fillStyle = "rgba(160, 214, 238, 0.72)";
+  g.font = "600 15px monospace";
+  g.fillText("2027 CORE", 512, 136);
+
+  // Right sector directions (East Plants C & D)
+  g.textAlign = "right";
+  g.fillStyle = "#f5b841";
+  g.font = "700 32px monospace";
+  g.fillText("EAST →", W - 24, 56);
+  g.fillStyle = "#eaf6ff";
+  g.font = "700 30px monospace";
+  g.fillText("C·REDIS   D·AI AGENT", W - 24, 114);
+
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 8;
+  return t;
+}
+
 /** 2048x2048 Floodlit Zhenhai Concrete Aprons, Luminous Light Pools & Mirror-Wet Asphalt Avenue */
 export function createRefineryGroundTextures() {
   const S = 2048;

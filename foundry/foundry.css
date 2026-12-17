@@ -250,8 +250,8 @@ html, body {
   gap: 8px;
   font-family: var(--font-mono);
 }
-.tele-label { font-size: 9px; letter-spacing: 0.15em; color: var(--text-muted); }
-.tele-val { font-size: 11px; font-weight: 500; color: var(--text-strong); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tele-label { font-size: 9px; letter-spacing: 0.15em; color: var(--text-muted); white-space: nowrap; flex-shrink: 0; }
+.tele-val { font-size: 11px; font-weight: 500; color: var(--text-strong); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 162px; text-align: right; }
 .tele-val.is-cyan  { color: var(--cyan); }
 .tele-val.is-amber { color: var(--amber); }
 

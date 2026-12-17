@@ -639,8 +639,9 @@
       var frontContent = sleeveHtml;
       var reflContent = sleeveHtml;
       if (item.cover) {
+        var prio = idx === 4 ? ' fetchpriority="high"' : '';
         frontContent =
-          '<img class="cf-cover-img" src="' + escapeHtml(item.cover) + '" alt="' + escapeHtml(item.title) + '" loading="eager" decoding="async">' +
+          '<img class="cf-cover-img" src="' + escapeHtml(item.cover) + '" alt="' + escapeHtml(item.title) + '" loading="eager" decoding="sync"' + prio + '>' +
           '<div class="cf-fallback-wrap" style="display:none;width:100%;height:100%">' + sleeveHtml + '</div>' +
           '<div class="cf-cover-caption" aria-hidden="true">' +
             '<div class="cf-cap-row">' +
@@ -649,7 +650,7 @@
             '</div>' +
           '</div>';
         reflContent =
-          '<img class="cf-cover-img" src="' + escapeHtml(item.cover) + '" alt="" loading="eager" decoding="async">';
+          '<img class="cf-cover-img" src="' + escapeHtml(item.cover) + '" alt="" loading="eager" decoding="sync">';
       }
 
       var spineMarkup =

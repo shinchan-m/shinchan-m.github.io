@@ -16,6 +16,7 @@ import {
   createTankShellTextures,
   createUnitSignTexture,
   createScadaFacadeTexture,
+  createGantrySignTexture,
   createRefineryGroundTextures,
   createRadialFadeAlpha,
   createPlanarReflectiveGroundMaterial,
@@ -1604,7 +1605,7 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
     B.cRed.add(bx, 3.85, bz, 0.24, 0.09, 0.24);
   }
 
-  // 4 Pairs of Graceful Overhead Vertical Thermal Expansion Pipe Loops along Arterial Racks!
+  // 4 Pairs of Graceful Overhead Vertical Thermal Expansion Pipe Loops + Elevated Valve-Station Platforms!
   [-34, 12, 58].forEach((lz) => {
     for (const sx of [-10.5, 10.5]) {
       for (const off of [-1.2, 1.2]) {
@@ -1619,8 +1620,36 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
         m.castShadow = true;
         scene.add(m);
       }
+      // Elevated valve-manifold inspection platform perched beside the thermal expansion loop!
+      const px = sx + (sx < 0 ? -2.45 : 2.45);
+      B.blue.add(px, 12.85, lz, 2.2, 0.22, 4.4);
+      B.yellow.add(px + (sx < 0 ? -1.05 : 1.05), 13.85, lz, 0.05, 0.05, 4.4);
+      B.yellow.add(px + (sx < 0 ? -1.05 : 1.05), 13.42, lz, 0.04, 0.04, 4.4);
+      for (const dz of [-2.0, 0, 2.0]) B.yellow.add(px + (sx < 0 ? -1.05 : 1.05), 13.4, lz + dz, 0.045, 0.95, 0.045);
+      B.cRed.add(px + (sx < 0 ? 0.55 : -0.55), 13.6, lz - 0.9, 0.26, 0.09, 0.26);
+      B.cRed.add(px + (sx < 0 ? 0.55 : -0.55), 13.6, lz + 0.9, 0.26, 0.09, 0.26);
+      addFixture(px, 14.3, lz, "white", 0.09);
     }
   });
+
+  // Authentic Crimson-Red Petrochemical Fire-Hydrant Deluge Water Monitor Cannons guarding Tank Farms & Intersections!
+  function addFireMonitor(x, z, yaw = 0) {
+    B.concrete.add(x, 0.22, z, 1.05, 0.44, 1.05);
+    B.cRed.add(x, 1.28, z, 0.16, 1.72, 0.16);
+    B.cDark.add(x, 0.54, z, 0.26, 0.12, 0.26);
+    B.cRed.add(x, 2.15, z, 0.22, 0.26, 0.22);
+    // Angled deluge water cannon turret nozzle + elevation handwheel!
+    const dx = Math.sin(yaw), dz = Math.cos(yaw);
+    addStrut(B.cPipe, x, 2.18, z, x + dx * 0.95, 2.68, z + dz * 0.95, 0.09);
+    B.cRed.add(x - dz * 0.28, 1.75, z + dx * 0.28, 0.24, 0.07, 0.24, Math.PI / 2, yaw, 0);
+    B.pinAmber.add(x, 2.55, z, 0.06, 0.06, 0.06);
+  }
+  [
+    [-16.2, 46.5,  0.7], [-16.2, 78.5,  2.3],
+    [ 16.2, 46.5, -0.7], [ 16.2, 78.5, -2.3],
+    [-46.5, 45.5,  0.4], [ 46.5, 45.5, -0.4],
+    [ -8.6, 86.5,  0.0], [  8.6, 86.5,  0.0]
+  ].forEach(([fx, fz, fy]) => addFireMonitor(fx, fz, fy));
 
   /* --- CENTRAL BOULEVARD GANTRY, STREETLAMPS, W-BEAM GUARDRAILS & FRESNEL MIST CONES --- */
   {
@@ -1630,10 +1659,21 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
     B.blue.add(0, 11.4, gz, 17.2, 0.42, 0.45);
     B.blue.add(0, 12.6, gz, 17.2, 0.34, 0.45);
     for (let i = -3; i <= 3; i++) addStrut(B.blue, i * 2.4 - 1.2, 11.4, gz, i * 2.4 + 1.2, 12.6, gz, 0.11);
-    B.dark.add(0, 11.95, gz + 0.32, 9.6, 1.35, 0.14);
-    addFixture(-3.2, 11.95, gz + 0.45, "cyan", 0.13);
-    addFixture( 0.0, 11.95, gz + 0.45, "white", 0.14);
-    addFixture( 3.2, 11.95, gz + 0.45, "amber", 0.13);
+    // Suspended Dual-Sided Overhead Arterial Directional Gantry Signboard (framed cleanly below z=45 arch!)
+    const signY = 8.05;
+    B.blue.add(-3.8, 9.95, gz + 0.24, 0.14, 2.7, 0.14);
+    B.blue.add( 3.8, 9.95, gz + 0.24, 0.14, 2.7, 0.14);
+    B.dark.add(0, signY, gz + 0.24, 9.8, 1.48, 0.20);
+    const gantryMat = new THREE.MeshBasicMaterial({ map: createGantrySignTexture(), toneMapped: true });
+    const gFront = new THREE.Mesh(new THREE.PlaneGeometry(9.5, 1.38), gantryMat);
+    gFront.position.set(0, signY, gz + 0.36);
+    const gBack = new THREE.Mesh(new THREE.PlaneGeometry(9.5, 1.38), gantryMat);
+    gBack.rotation.y = Math.PI;
+    gBack.position.set(0, signY, gz + 0.12);
+    scene.add(gFront, gBack);
+    addFixture(-3.6, signY + 0.86, gz + 0.48, "cyan", 0.11);
+    addFixture( 0.0, signY + 0.86, gz + 0.48, "white", 0.12);
+    addFixture( 3.6, signY + 0.86, gz + 0.48, "amber", 0.11);
   }
 
   const matMistCone = new THREE.ShaderMaterial({
