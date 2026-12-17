@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="foundry.css?v=20261218v10">
+<link rel="stylesheet" href="foundry.css?v=20261218v11">
 </head>
 <body>
 
@@ -63,7 +63,7 @@
 <aside class="hud-telemetry" aria-live="polite">
   <div class="tele-row">
     <span class="tele-label">KNOWLEDGE LOAD</span>
-    <span class="tele-val is-cyan" id="tele-mastery">36% (12/33)</span>
+    <span class="tele-val is-cyan" id="tele-mastery">38% (12/32)</span>
   </div>
   <div class="tele-row">
     <span class="tele-label">INTERVIEW DRILLS</span>
@@ -199,9 +199,10 @@
     <div class="radar-grid" id="radar-grid"></div>
     <div class="radar-rec" id="radar-rec"></div>
     <div class="radar-foot">
-      <span class="notes-status">快捷键：1–6 机位 · WASD/QE 飞行 · P 截图 · H 影院 · / 秒搜 · Space 巡航 · Esc 退出</span>
+      <span class="notes-status">快捷键：1–6 机位 · WASD/QE 飞行 · M 热力图 · P 截图 · H 影院 · / 秒搜 · Esc 退出</span>
       <div class="notes-btns">
         <button type="button" class="mini-btn is-accent" id="radar-exam-btn">🎯 5 题全栈模拟面</button>
+        <button type="button" class="mini-btn" id="radar-heatmap-btn">🔥 3D 薄弱热力图 (M)</button>
         <button type="button" class="mini-btn" id="radar-mock-btn">⚡ 随机抽查</button>
         <button type="button" class="mini-btn" id="radar-shot-btn">📸 导出壁纸</button>
         <input type="file" id="radar-import-input" accept="application/json" hidden>
@@ -219,6 +220,6 @@
   <button type="button" class="cinema-exit-pill" id="btn-cinema-exit">退出纯净影院 (H / Esc)</button>
 </div>
 
-<script type="module" src="foundry.js?v=20261218v10"></script>
+<script type="module" src="foundry.js?v=20261218v11"></script>
 </body>
 </html>

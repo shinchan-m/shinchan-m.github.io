@@ -20,7 +20,8 @@ import {
   createPlanarReflectiveGroundMaterial,
   createHarborWaterMaterial,
   createVolumetricBeamMaterial,
-  createFlareFlameMaterial
+  createFlareFlameMaterial,
+  createFlueGlowMaterial
 } from "./textures-bloom.js";
 
 /* ==========================================================
@@ -277,6 +278,7 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
 
   const beacons = [];
   const flares = [];
+  const fluePlumes = [];
   const steamAnchors = [];
   const fanRotors = [];
   const siloHighlights = [];
@@ -1002,9 +1004,22 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
       hoop.rotation.x = Math.PI / 2; hoop.position.set(fx + 1.75, cy, fz);
       scene.add(hoop);
     }
-    // Warm sodium-amber stack uplight sconces at base of stack (Photo-4 warm orange bounce lighting!)
+    // Warm sodium-amber stack uplight sconces + subtle Photo-4 backlit flue-exhaust vapor plume rising above rim!
     addFixture(fx, 13.4, fz + 2.15, "amber", 0.14);
     addFixture(fx, 17.6, fz + 1.68, "amber", 0.115);
+    {
+      const fMat = createFlueGlowMaterial(fx * 0.21 + fz * 0.13);
+      const fGeo = new THREE.PlaneGeometry(3.8, 6.2);
+      const fg = new THREE.Group();
+      fg.position.set(fx, 32.1, fz);
+      for (let k = 0; k < 2; k++) {
+        const p = new THREE.Mesh(fGeo, fMat);
+        p.rotation.y = k * (Math.PI / 2) + 0.4;
+        fg.add(p);
+      }
+      scene.add(fg);
+      fluePlumes.push(fMat);
+    }
     steamAnchors.push(new THREE.Vector3(fx, 29.8, fz));
   }
 
@@ -1927,6 +1942,7 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
     matMistCone,
     beacons,
     flares,
+    fluePlumes,
     steamAnchors,
     fanRotors,
     siloHighlights,

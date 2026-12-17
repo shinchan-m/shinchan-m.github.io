@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../style.css?v=20261217a">
+<link rel="stylesheet" href="../style.css?v=20261218v11">
 </head>
 <body class="post-page">
 
@@ -215,6 +215,17 @@
       <li><strong>互联网高并发业务评估切换到 RC 隔离级别</strong>：在不需要 RR 强一致快照的场景下，将隔离级别设为 <code>READ COMMITTED</code> + <code>binlog_format = ROW</code>，InnoDB 会禁用大部分 Gap Lock，死锁率通常能直接下降一个数量级。</li>
       <li><strong>保持固定加锁顺序、缩短事务体积</strong>：禁止在数据库事务内部做 RPC / 大模型 HTTP 调用，把外部网络耗时全部移出 <code>@Transactional</code> 边界之外。</li>
       </ol>
+            <section class="refinery-bridge" aria-label="联动 3D 知识炼厂">
+        <div>
+          <div class="rb-kicker">3D KNOWLEDGE REFINERY · ZONE B // R-201</div>
+          <div class="rb-title">在 3D 知识炼厂启动 B 区 InnoDB / MVCC 间隙锁全链路演练</div>
+          <div class="rb-desc">实时观测 B+ 树、Undo Log 版本链与 Next-Key Lock 死锁告警脉冲，完成 6 项存储引擎考点打卡与压测。</div>
+        </div>
+        <div class="rb-actions">
+          <a class="rb-btn" href="../foundry/index.html#zone=innodb">定位 B 区工位 →</a>
+          <a class="rb-btn is-ghost" href="../foundry/index.html#walk=mvcc_flow">MVCC 间隙锁 3D 演练 ↗</a>
+        </div>
+      </section>
       <div style="text-align:center">
         <a href="../index.html#home" class="back-link">← 返回作品画廊</a>
       </div>

@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../style.css?v=20261217a">
+<link rel="stylesheet" href="../style.css?v=20261218v11">
 </head>
 <body class="post-page">
 
@@ -124,6 +124,17 @@ else
 <blockquote>顺带一提：HashMap 本身不是线程安全的。上面第 3 条讲的死循环只是 1.7 的表现，1.8 改成尾插后不会再成环，但并发下依然会丢数据——要并发就用 <code>ConcurrentHashMap</code>。</blockquote>
 
 <p><strong>能把「结构 → put → resize」这三层串起来讲清楚，HashMap 这道题就稳了。</strong></p>
+            <section class="refinery-bridge" aria-label="联动 3D 知识炼厂">
+        <div>
+          <div class="rb-kicker">3D KNOWLEDGE REFINERY · ZONE A // T-101</div>
+          <div class="rb-title">在 3D 知识炼厂定位 A 区 Java 内核主分馏塔</div>
+          <div class="rb-desc">联动 HashMap 扰动函数、泊松树化阈值与 1.8 免 rehash 扩容清单，与 ConcurrentHashMap 形成对照知识图谱。</div>
+        </div>
+        <div class="rb-actions">
+          <a class="rb-btn" href="../foundry/index.html#zone=juc">定位 A 区工位 →</a>
+          <a class="rb-btn is-ghost" href="../foundry/index.html#walk=ops_flow">CPU 100% 排障演练 ↗</a>
+        </div>
+      </section>
       <div style="text-align:center">
         <a href="../index.html#home" class="back-link">← 返回作品画廊</a>
       </div>

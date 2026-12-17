@@ -22,7 +22,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../style.css?v=20261217a">
+<link rel="stylesheet" href="../style.css?v=20261218v11">
 </head>
 <body class="post-page">
 
@@ -239,6 +239,17 @@
       <li><strong>预估初始容量避免多次扩容</strong>：虽然传入 <code>new ConcurrentHashMap(1000)</code>，底层会按 <code>tableSizeFor(cap + (cap &gt;&gt;&gt; 1) + 1)</code> 计算成 <code>2048</code>（比 <code>HashMap</code> 更保守，直接留足 0.75 负载余量），提前预估数据量可以省掉大量多线程 <code>transfer()</code> 开销。</li>
       <li><strong>不要在高频路径依赖 <code>size()</code> 做精确门控</strong>：<code>size()</code> 是并发近似快照，且上限受限于 <code>Integer.MAX_VALUE</code>；限流与配额统计应使用独立原子计数器或 Redis Lua。</li>
       </ol>
+            <section class="refinery-bridge" aria-label="联动 3D 知识炼厂">
+        <div>
+          <div class="rb-kicker">3D KNOWLEDGE REFINERY · ZONE A // T-101</div>
+          <div class="rb-title">在 3D 知识炼厂直达 A 区 62m Java & JUC 主分馏塔</div>
+          <div class="rb-desc">同步打卡 ConcurrentHashMap sizeCtl / ForwardingNode / CounterCell 6 项核心考点，并挑战 4 道高并发面试压测题。</div>
+        </div>
+        <div class="rb-actions">
+          <a class="rb-btn" href="../foundry/index.html#zone=juc">定位 A 区工位 →</a>
+          <a class="rb-btn is-ghost" href="../foundry/index.html#zone=juc&tab=drill">直达 JUC 压测 ↗</a>
+        </div>
+      </section>
       <div style="text-align:center">
         <a href="../index.html#home" class="back-link">← 返回作品画廊</a>
       </div>

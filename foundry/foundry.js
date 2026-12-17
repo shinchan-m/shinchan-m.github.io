@@ -5,7 +5,7 @@
  */
 import * as THREE from "./vendor/three.module.min.js";
 import { ZONES, WALKTHROUGHS } from "./learning-data.js";
-import { createCinemaSkyMaterial, createSteamTexture, createSteamPlumeMaterial, createSparkTexture, CinemaRenderPipeline } from "./textures-bloom.js";
+import { createCinemaSkyMaterial, createSteamTexture, createSteamPlumeMaterial, createSparkTexture, createHeatmapPillarMaterial, CinemaRenderPipeline } from "./textures-bloom.js";
 import { buildRefineryPlant } from "./plant-builder.js";
 
 const canvas = document.getElementById("refinery-canvas");
@@ -347,8 +347,30 @@ HITBOXES.forEach((hb) => {
   ring.rotation.x = -Math.PI / 2;
   ring.position.set(...z.ringPos);
   scene.add(ring);
-  zoneRings[hb.id] = { mesh: ring, mat: rMat, baseColor: new THREE.Color(z.accentInt) };
+  // Delicate Fresnel + scanline holographic architectural heatmap aura (visible when Mastery Heatmap Mode 'M' is active!)
+  const pMat = createHeatmapPillarMaterial();
+  const pillar = new THREE.Mesh(new THREE.CylinderGeometry(z.ringRadius * 0.88, z.ringRadius * 0.96, 52, 40, 1, true), pMat);
+  pillar.position.set(z.ringPos[0], 26, z.ringPos[2]);
+  pillar.visible = false;
+  scene.add(pillar);
+  zoneRings[hb.id] = { mesh: ring, mat: rMat, pillar, pMat, baseColor: new THREE.Color(z.accentInt) };
 });
+
+let heatmapMode = false;
+function setHeatmapMode(on) {
+  heatmapMode = !!on;
+  const hbBtn = document.getElementById("radar-heatmap-btn");
+  if (hbBtn) hbBtn.textContent = heatmapMode ? "🔥 热力图: ON (M)" : "🔥 3D 薄弱热力图 (M)";
+  if (teleMode && !activeWalkthrough) {
+    teleMode.textContent = heatmapMode ? "HEATMAP · 薄弱考点热力分布" : "NOMINAL · 稳态运行";
+    teleMode.style.color = heatmapMode ? "#ff9b54" : "";
+  }
+  if (teleHint && !activeWalkthrough) {
+    teleHint.textContent = heatmapMode
+      ? "🔥 3D 知识热力图已开启：红橙脉冲=薄弱/错题厂区，青蓝=进阶中，翠绿=已攻克（按 M 关闭）"
+      : "点击任意 3D 厂区开启考点打卡、面试压测，或启动下方全链路代码教学。";
+  }
+}
 
 /* Dynamic Rising Holographic Architecture Beacon Ring + 3D Inter-Zone Data-Stream Arc for Code Walkthroughs! */
 const walkRingMat = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.4, 5.2, 6.4), transparent: true, opacity: 0.0, side: THREE.DoubleSide, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false });
@@ -962,6 +984,7 @@ function capturePostcard(opts = {}) {
 }
 document.getElementById("btn-cinema-shot")?.addEventListener("click", () => capturePostcard());
 document.getElementById("radar-shot-btn")?.addEventListener("click", () => { closeRadar(); capturePostcard(); });
+document.getElementById("radar-heatmap-btn")?.addEventListener("click", () => { setHeatmapMode(!heatmapMode); closeRadar(); flyTo(CAM_PRESETS.aerial.pos, CAM_PRESETS.aerial.target); });
 
 let examState = null, examTick = null;
 function closeMockExam() {
@@ -1188,6 +1211,7 @@ window.addEventListener("keydown", (e) => {
     setAutoOrbit(k === "aerial");
   } else if (e.key === "/") { e.preventDefault(); openRadar(true); }
   else if (e.key === "p" || e.key === "P") { e.preventDefault(); capturePostcard(); }
+  else if (e.key === "m" || e.key === "M") { setHeatmapMode(!heatmapMode); }
   else if (e.key === "h" || e.key === "H") setCinemaMode(!document.body.classList.contains("is-cinema"));
   else if (e.key === "Escape") { setCinemaMode(false); closeRadar(); closeWorkstation(); stopWalkthrough(); closeMockExam(); }
   else if (e.key === " ") { e.preventDefault(); setAutoOrbit(!autoOrbit); }
@@ -1374,6 +1398,7 @@ function animate(now) {
     const fl = 0.88 + 0.22 * Math.sin(t * 11.0 + f.phase) + 0.12 * Math.cos(t * 19.3 + f.phase);
     f.core.scale.setScalar(fl);
   }
+  for (const fp of plant.fluePlumes) fp.uniforms.uTime.value = t;
   for (let i = 0; i < plant.fanRotors.length; i++) plant.fanRotors[i].rotation.y += dt * (4.5 + i * 0.4);
   if (plant.radarDish) plant.radarDish.rotation.y += dt * 1.15;
   plant.craneTrolley.position.x = -30 + Math.sin(t * 0.28) * 9.5;
@@ -1466,9 +1491,10 @@ function animate(now) {
     }
   }
 
-  // Knowledge Twin Zone Lighting & Silos
+  // Knowledge Twin Zone Lighting, 3D Mastery Heatmap Pillars & Silos
   for (const [id, zl] of Object.entries(zoneLights)) {
     const m = getZoneMastery(id), zr = zoneRings[id], isSel = selectedZoneId === id;
+    if (zr?.pillar) zr.pillar.visible = heatmapMode;
     if (t < zl.alarmUntil) {
       const fl = 0.5 + 0.5 * Math.sin(t * 16.0);
       zl.light.color.setHex(0xff384c); zl.light.intensity = zl.base * (1.25 + fl * 1.15);
@@ -1476,6 +1502,30 @@ function animate(now) {
     } else if (t < zl.surgeUntil) {
       zl.light.color.copy(zl.baseColor); zl.light.intensity = zl.base * 1.8;
       if (zr) { zr.mat.color.copy(zr.baseColor).multiplyScalar(3.4); zr.mat.opacity = 0.85; }
+    } else if (heatmapMode) {
+      const isWeak = m.pct < 40 || m.wrong > 0;
+      const isMaster = m.pct >= 80 && m.wrong === 0;
+      const pulse = 0.5 + 0.5 * Math.sin(t * (isWeak ? 4.2 : 1.8) + id.length);
+      if (zr?.pMat) zr.pMat.uniforms.uTime.value = t;
+      if (isWeak) {
+        zl.light.color.setHex(0xff6a46); zl.light.intensity = zl.base * (1.10 + pulse * 0.45);
+        if (zr) {
+          zr.mat.color.setRGB(4.4, 1.25, 0.55); zr.mat.opacity = 0.65 + pulse * 0.30;
+          zr.pMat.uniforms.uColor.value.setHex(0xff6e42); zr.pMat.uniforms.uOpacity.value = 0.24 + pulse * 0.14;
+        }
+      } else if (isMaster) {
+        zl.light.color.setHex(0x4ae0b0); zl.light.intensity = zl.base * 1.05;
+        if (zr) {
+          zr.mat.color.setRGB(1.1, 3.6, 2.6); zr.mat.opacity = 0.48;
+          zr.pMat.uniforms.uColor.value.setHex(0x4ae0b0); zr.pMat.uniforms.uOpacity.value = 0.18;
+        }
+      } else {
+        zl.light.color.setHex(0x58c8f4); zl.light.intensity = zl.base * 1.05;
+        if (zr) {
+          zr.mat.color.setRGB(1.2, 3.0, 4.0); zr.mat.opacity = 0.52;
+          zr.pMat.uniforms.uColor.value.setHex(0x58c8f4); zr.pMat.uniforms.uOpacity.value = 0.20;
+        }
+      }
     } else {
       zl.light.color.copy(zl.baseColor); zl.light.intensity = zl.base * (0.58 + (m.pct / 100) * 0.68) + Math.sin(t * 2.4 + id.length) * 6;
       const isHi = isSel || hoveredZoneId === id;
@@ -1539,12 +1589,37 @@ window.__setCustomCam = (pos, target) => {
 };
 window.__setMood = (m) => { setAtmosphereMood(m); return activeMood; };
 window.__capturePostcard = (opts) => capturePostcard(opts);
+window.__toggleHeatmap = (on) => { setHeatmapMode(on !== undefined ? on : !heatmapMode); return heatmapMode; };
 window.__foundryState = () => ({
-  selectedZoneId, activeWalkthrough, walkStepIdx, activeMood, ultraFidelity, autoOrbit,
+  selectedZoneId, activeWalkthrough, walkStepIdx, activeMood, ultraFidelity, autoOrbit, heatmapMode,
   walkArcActive: walkArcGroup.visible,
   walkRingActive: walkRing.visible,
   globalMastery: getGlobalMastery(),
   camPos: camera.position.toArray().map((n) => Number(n.toFixed(1)))
 });
+
+/* Deep-Link URL Router (#zone=juc&walk=mcp_flow&cam=boulevard&mood=rain&tab=drill) for Bidirectional Blog Monograph Navigation! */
+function applyUrlDeepLink() {
+  const raw = (window.location.hash || "").replace(/^#/, "") || (window.location.search || "").replace(/^\?/, "");
+  if (!raw) return;
+  const params = new URLSearchParams(raw);
+  const moodP = params.get("mood");
+  if (moodP && ["night", "rain", "dawn"].includes(moodP)) setAtmosphereMood(moodP);
+  const camP = params.get("cam");
+  if (camP && CAM_PRESETS[camP]) window.__snapCam(camP);
+  const walkP = params.get("walk");
+  const zoneP = params.get("zone");
+  const tabP = params.get("tab");
+  if (walkP && WALKTHROUGHS[walkP]) {
+    startWalkthrough(walkP);
+  } else if (zoneP && ZONES[zoneP]) {
+    if (tabP && ["checklist", "drill", "notes"].includes(tabP)) activeTab = tabP;
+    openWorkstation(zoneP, true);
+    triggerZonePulse(zoneP, "surge");
+  }
+  if (params.get("heatmap") === "1") setHeatmapMode(true);
+}
+applyUrlDeepLink();
+window.addEventListener("hashchange", applyUrlDeepLink);
 
 requestAnimationFrame(animate);

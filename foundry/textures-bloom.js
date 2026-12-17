@@ -844,6 +844,110 @@ export function createFlareFlameMaterial(phase = 0) {
   });
 }
 
+/** Photo-4 Authentic Warm-Uplit Cracking Furnace Flue Vapor Plume Shader (subtle molten-amber haze rising off stacks!) */
+export function createFlueGlowMaterial(phase = 0) {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uTime:  { value: 0 },
+      uPhase: { value: phase }
+    },
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform float uTime;
+      uniform float uPhase;
+      varying vec2 vUv;
+
+      float hash21(vec2 p) {
+        p = fract(p * vec2(127.1, 311.7));
+        p += dot(p, p + 34.53);
+        return fract(p.x * p.y);
+      }
+      float vNoise(vec2 p) {
+        vec2 i = floor(p), f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        return mix(
+          mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),
+          mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x),
+          f.y
+        );
+      }
+
+      void main() {
+        float y = vUv.y;
+        float lean = pow(y, 1.4) * 0.22;
+        float x = (vUv.x - 0.5) - lean;
+        float t = uTime * 1.4 + uPhase * 5.0;
+        float n = vNoise(vec2(x * 3.8 + uPhase, y * 2.8 - t)) * 0.65
+                + vNoise(vec2(x * 7.2 - uPhase, y * 5.4 - t * 1.5)) * 0.35;
+        float width = 0.24 + y * 0.22;
+        float rad = smoothstep(width, 0.0, abs(x));
+        float env = smoothstep(0.0, 0.16, y) * pow(max(0.0, 1.0 - y), 1.45);
+        float a = rad * env * (0.45 + 0.55 * n) * 0.30;
+        if (a < 0.004) discard;
+        vec3 col = mix(vec3(1.85, 0.88, 0.36), vec3(0.42, 0.56, 0.72), smoothstep(0.05, 0.82, y));
+        gl_FragColor = vec4(col * a, a);
+      }
+    `,
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide
+  });
+}
+
+/** Ultra-Refined Architectural Fresnel & Scan-Ring Holographic Heatmap Beacon Shader (ZERO hard cylinder edges!) */
+export function createHeatmapPillarMaterial() {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uColor:   { value: new THREE.Color(0x58c8f4) },
+      uOpacity: { value: 0.28 },
+      uTime:    { value: 0 }
+    },
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      varying vec3 vNormalV;
+      varying vec3 vViewDir;
+      void main() {
+        vUv = uv;
+        vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+        vNormalV = normalize(normalMatrix * normal);
+        vViewDir = normalize(-mvPos.xyz);
+        gl_Position = projectionMatrix * mvPos;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform vec3 uColor;
+      uniform float uOpacity;
+      uniform float uTime;
+      varying vec2 vUv;
+      varying vec3 vNormalV;
+      varying vec3 vViewDir;
+      void main() {
+        // Feather seamlessly at both base and summit -> ZERO flat horizontal cutoff line!
+        float vertFade = smoothstep(0.0, 0.08, vUv.y) * pow(max(0.0, 1.0 - vUv.y), 2.5);
+        // Hollow glass-like Fresnel silhouette -> towers & pipes stay 100% sharp right through the center!
+        float ndv = abs(dot(normalize(vNormalV), normalize(vViewDir)));
+        float fresnel = pow(max(0.0, 1.0 - ndv), 2.1) * 0.85 + 0.10;
+        // Delicate rising architectural telemetry scan-ring
+        float scan = smoothstep(0.955, 1.0, sin((vUv.y * 3.5 - uTime * 0.45) * 6.28318));
+        float a = vertFade * (fresnel * 0.65 + scan * 0.55) * uOpacity;
+        if (a < 0.003) discard;
+        gl_FragColor = vec4(uColor * (1.25 + scan * 1.4), a);
+      }
+    `,
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide
+  });
+}
+
 /* ==========================================================
  * 2. Real-Time Planar Mirror Reflection Wet-Asphalt Ground Shader
  * ========================================================== */
