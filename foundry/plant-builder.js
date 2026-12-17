@@ -735,12 +735,29 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
         addFixture(lx, py + 0.90, lz, i % 3 === 0 && k % 3 === 0 ? "amber" : "white", 0.115);
       }
 
-      // Bolted side inspection manway nozzle every 2nd tier!
+      // Bolted side inspection manway nozzle every 2nd tier + horizontal side-draw pipe spur on hero towers!
       if (i % 2 === 1) {
         const ma = angleOffset + 0.5 + i * 0.4;
         const nx = x + Math.cos(ma) * (r + 0.42), nz = z + Math.sin(ma) * (r + 0.42);
         B.cDark.add(nx, py + 1.25, nz, 0.46, 0.85, 0.46, Math.PI / 2, Math.atan2(Math.cos(ma), Math.sin(ma)), 0);
         B.cPipe.add(x + Math.cos(ma) * (r + 0.86), py + 1.25, z + Math.sin(ma) * (r + 0.86), 0.56, 0.14, 0.56, Math.PI / 2, Math.atan2(Math.cos(ma), Math.sin(ma)), 0);
+        if (height >= 38 && i % 4 === 1) {
+          const sa2 = ma + Math.PI * 0.65;
+          const sx1 = x + Math.cos(sa2) * (r + 0.15), sz1 = z + Math.sin(sa2) * (r + 0.15);
+          const sx2 = x + Math.cos(sa2) * (r + 1.95), sz2 = z + Math.sin(sa2) * (r + 1.95);
+          addStrut(B.cPipe, sx1, py + 1.1, sz1, sx2, py + 1.1, sz2, 0.16);
+          B.cDark.add(sx2, py + 1.1, sz2, 0.24, 0.24, 0.24);
+          B.cPipe.add(sx2, py - 0.6, sz2, 0.14, 3.4, 0.14);
+        }
+      }
+    }
+
+    // Upper Crown Floodlight Halo Ring for Hero Fractionators (Photo-2 luminous silver dome rim!)
+    if (height >= 38) {
+      for (let k = 0; k < 8; k++) {
+        const a = (k / 8) * Math.PI * 2;
+        const cx = x + Math.cos(a) * (rTop + 1.32), cz = z + Math.sin(a) * (rTop + 1.32);
+        addFixture(cx, height - 0.4, cz, k % 2 === 0 ? "white" : "cyan", 0.095);
       }
     }
 
@@ -960,13 +977,24 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
     );
     flueCore.rotation.x = -Math.PI / 2; flueCore.position.set(fx, 29.15, fz);
     scene.add(flueCore);
-    // Mid-stack emissions sampling balcony ring + yellow guardrail!
+    // Mid-stack emissions sampling balcony ring + yellow guardrail + stanchions + twin acoustic damper vent risers!
     const sRing = new THREE.Mesh(new THREE.RingGeometry(1.32, 2.08, 22), matGrating);
     sRing.rotation.x = -Math.PI / 2; sRing.position.set(fx, 22.8, fz);
     scene.add(sRing);
     const sRail = new THREE.Mesh(new THREE.TorusGeometry(2.04, 0.045, 5, 22), matYellow);
     sRail.rotation.x = Math.PI / 2; sRail.position.set(fx, 23.65, fz);
     scene.add(sRail);
+    for (let k = 0; k < 8; k++) {
+      const a = (k / 8) * Math.PI * 2;
+      B.yellow.add(fx + Math.cos(a) * 2.04, 23.22, fz + Math.sin(a) * 2.04, 0.036, 0.86, 0.036);
+    }
+    // Twin vertical thermal sampling/relief pipes hugging the stack + acoustic upper silencer band!
+    B.cPipe.add(fx - 1.48, 20.8, fz + 0.45, 0.11, 14.8, 0.11);
+    B.cPipe.add(fx - 1.48, 20.8, fz - 0.45, 0.09, 13.6, 0.09);
+    B.cDark.add(fx, 26.5, fz, 1.42, 0.34, 1.42);
+    // Diagonal X-brace structural tie on front bay face (Photo-4 heavy steel frame!)
+    addStrut(B.blue, fx - 1.6, 1.2, fz + 3.24, fx + 1.6, 8.8, fz + 3.24, 0.09);
+    addStrut(B.blue, fx + 1.6, 1.2, fz + 3.24, fx - 1.6, 8.8, fz + 3.24, 0.09);
     // Vertical stack access cage ladder!
     B.yellow.add(fx + 1.48, 20.5, fz, 0.07, 16.5, 0.42);
     for (let cy = 14; cy <= 28; cy += 2.4) {
@@ -1027,9 +1055,17 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
       B.dark.add(x + Math.cos(a) * rad, sy, z + Math.sin(a) * rad, 0.78, 0.08, 0.36, 0, -a, 0);
       if (s % 2 === 0) B.yellow.add(x + Math.cos(a) * (rad + 0.4), sy + 0.45, z + Math.sin(a) * (rad + 0.4), 0.05, 0.86, 0.05);
     }
-    // Top relief manifold + central bottom standpipe + crisp pinpoint lamps
+    // Top relief manifold + equatorial stanchion posts + triple bottom withdrawal cluster + crisp pinpoint lamps
+    for (let k = 0; k < 16; k++) {
+      const a = (k / 16) * Math.PI * 2;
+      B.yellow.add(x + Math.cos(a) * (r + 1.02), cy + 0.36, z + Math.sin(a) * (r + 1.02), 0.04, 0.92, 0.04);
+    }
     B.cDark.add(x, cy + r + 0.95, z, 0.36, 1.9, 0.36);
     B.cPipe.add(x, cy * 0.48, z, 0.34, cy * 0.92, 0.34);
+    for (const off of [-0.75, 0.75]) {
+      B.cPipe.add(x + off, 1.8, z + 0.35, 0.16, 3.4, 0.16);
+      B.cRed.add(x + off, 1.65, z + 0.62, 0.24, 0.09, 0.24, Math.PI / 2, 0, 0);
+    }
     B.cRed.add(x, 1.6, z + 0.55, 0.36, 0.14, 0.36);
     addFixture(x, cy + r + 2.0, z, "white", 0.13);
     addFixture(x + r * 0.75, cy + 0.9, z + r * 0.75, "cyan", 0.11);
@@ -1057,13 +1093,15 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
       const a = (k / 12) * Math.PI * 2;
       addStrut(B.dark, x + Math.cos(a) * 0.55, h + 1.58, z + Math.sin(a) * 0.55, x + Math.cos(a) * (r * 0.99), h + 0.18, z + Math.sin(a) * (r * 0.99), 0.08);
     }
-    // Twin vertical fire-suppression foam chamber pipes with gooseneck top nozzles!
+    // Twin vertical fire-suppression foam chamber pipes + rooftop P/V red breather vent manifold!
     for (const fa of [Math.PI * 0.25, Math.PI * 1.25]) {
       const fx = x + Math.cos(fa) * (r + 0.26), fz = z + Math.sin(fa) * (r + 0.26);
       B.cRed.add(fx, h * 0.52, fz, 0.12, h * 0.96, 0.12);
       B.cDark.add(x + Math.cos(fa) * (r - 0.1), h + 0.42, z + Math.sin(fa) * (r - 0.1), 0.38, 0.52, 0.38);
     }
     B.cDark.add(x, h + 1.72, z, 0.56, 0.82, 0.56);
+    B.cRed.add(x + 1.25, h + 1.48, z, 0.24, 0.52, 0.24);
+    B.cPipe.add(x - 1.25, h + 1.56, z, 0.18, 0.72, 0.18);
     B.cDark.add(x, h + 2.52, z, 0.08, 1.4, 0.08);
     addFixture(x, h + 3.25, z, "white", 0.11);
 
@@ -1141,9 +1179,13 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
     scene.add(mesh);
     B.cDark.add(ux - 2.1, 14.5, -14.5, 0.50, 0.16, 0.50);
     B.cDark.add(ux + 2.1, 14.5, -14.5, 0.50, 0.16, 0.50);
+    // Vertical PSV pressure-safety-valve relief standpipes & bolted bonnets atop Zone C steam drum!
+    B.cPipe.add(ux, 21.8, -19.5, 0.14, 2.8, 0.14);
+    B.cDark.add(ux, 20.9, -19.5, 0.26, 0.24, 0.26);
+    B.cRed.add(ux, 21.3, -19.15, 0.20, 0.07, 0.20, Math.PI / 2, 0, 0);
   }
-  addBeacon(16.5, 32.2, -27.5, 0.8, 0.25);
-  addBeacon(43.5, 32.2, -27.5, 2.5, 0.25);
+  addBeacon(16.5, 32.2, -27.5, 0.8, 0.17);
+  addBeacon(43.5, 32.2, -27.5, 2.5, 0.17);
 
   /* --- ZONE B (-30, +22): MySQL InnoDB & MVCC Hydrocracking Reactors + Gantry Crane + Air-Coolers --- */
   addMasterColumn(-36, 18, 2.9, 39, 8, { hasBeacon: true, hasGooseneck: true, hasStairTower: true, angleOffset: 0.9 });
@@ -1153,16 +1195,24 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
   addHorizontalDrum(-31.0, 13.4, 24.5, 0.90, 8.6, true);
   addPumpSkidRow(-31.5, 12.6, 4, true);
   addHeatExchangerTrain(-20.5, 15.2, 4, 3, false); // 3-tier B+ Tree stratified horizontal exchanger stack!
-  // 4-Bay Industrial Fin-Fan Air-Cooler Bank with animated rotors
+  // 4-Bay Industrial Fin-Fan Air-Cooler Bank with open cowlings & visible animated brushed-silver rotors!
+  const zoneBShroudGeo = new THREE.CylinderGeometry(1.58, 1.66, 0.64, 22, 1, true);
+  const zoneBRimGeo = new THREE.TorusGeometry(1.58, 0.06, 8, 22);
   for (let b = 0; b < 4; b++) {
     const fx = -39.5 + b * 4.8, fz = 30.2;
     B.blue.add(fx, 8.6, fz, 4.4, 0.7, 5.2);
-    B.cDark.add(fx, 9.25, fz, 1.65, 0.65, 1.65);
+    B.dark.add(fx, 9.0, fz, 4.1, 0.14, 4.9);
+    const sh = new THREE.Mesh(zoneBShroudGeo, matTealMotor);
+    sh.position.set(fx, 9.34, fz);
+    const rm = new THREE.Mesh(zoneBRimGeo, matDarkSteel);
+    rm.rotation.x = Math.PI / 2; rm.position.set(fx, 9.66, fz);
+    scene.add(sh, rm);
+    B.cDark.add(fx, 9.34, fz, 0.36, 0.62, 0.36);
     const rotor = new THREE.Group();
-    rotor.position.set(fx, 9.45, fz);
-    const bladeGeo = new THREE.BoxGeometry(2.8, 0.08, 0.28);
+    rotor.position.set(fx, 9.54, fz);
+    const bladeGeo = new THREE.BoxGeometry(2.85, 0.06, 0.28);
     const b1 = new THREE.Mesh(bladeGeo, matPipeSilver), b2 = new THREE.Mesh(bladeGeo, matPipeSilver);
-    b2.rotation.y = Math.PI / 2;
+    b1.rotation.x = 0.22; b2.rotation.y = Math.PI / 2; b2.rotation.z = 0.22;
     rotor.add(b1, b2);
     scene.add(rotor);
     fanRotors.push(rotor);
@@ -1832,6 +1882,42 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
   createLngShip(-95, -282,  1, 4.2);
   createLngShip(110, -326, -1, 3.6);
 
+  /* --- LIVE MOVING HIGHWAY TRAFFIC LIGHTS GLIDING ACROSS NINGBO BAY CABLE-STAYED BRIDGE (z = -248) --- */
+  const bridgeCars = [];
+  const carHeadGeo = new THREE.SphereGeometry(0.28, 6, 6);
+  for (let i = 0; i < 10; i++) {
+    const dirX = i % 2 === 0 ? 1 : -1;
+    const x0 = -195 + (i / 10) * 390;
+    const g = new THREE.Group();
+    const head = new THREE.Mesh(carHeadGeo, dirX > 0 ? matPinWhite : matPinAmber);
+    const tail = new THREE.Mesh(carHeadGeo, matPinRed);
+    tail.position.x = -dirX * 1.4;
+    g.add(head, tail);
+    g.position.set(x0, 16.55, -248 + (dirX > 0 ? 1.1 : -1.1));
+    scene.add(g);
+    bridgeCars.push({ group: g, x: x0, dirX, speed: 12.5 + (i % 3) * 3.8 });
+  }
+
+  /* --- DISTANT NINGBO HARBOR HEADLAND LIGHTHOUSE WITH SWEEPING VOLUMETRIC BEACON BEAM --- */
+  const lighthousePivot = new THREE.Group();
+  {
+    const lx = -196, lz = -292;
+    const tower = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 2.2, 22, 12), matWhiteTank);
+    tower.position.set(lx, 11, lz);
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.3, 2.4, 12), matDarkSteel);
+    cap.position.set(lx, 22.8, lz);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.58, 10, 8), matPinWhite);
+    bulb.position.set(lx, 23.2, lz);
+    scene.add(tower, cap, bulb);
+
+    lighthousePivot.position.set(lx, 23.2, lz);
+    const beamCone = new THREE.Mesh(new THREE.ConeGeometry(16, 115, 20, 1, true), matVolBeam);
+    beamCone.rotation.z = -Math.PI / 2;
+    beamCone.position.x = 57.5;
+    lighthousePivot.add(beamCone);
+    scene.add(lighthousePivot);
+  }
+
   return {
     ground,
     groundMat,
@@ -1846,6 +1932,8 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
     siloHighlights,
     shuttles,
     bayShips,
+    bridgeCars,
+    lighthousePivot,
     radarDish,
     craneTrolley
   };

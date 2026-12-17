@@ -1271,6 +1271,8 @@ const TONEMAP_FRAG = /* glsl */ `
   uniform float uExposure;
   uniform float uUseAO;
   uniform float uHasDepth;
+  uniform float uFocusDist;
+  uniform vec2 uTexel;
   uniform float uTime;
   varying vec2 vUv;
 
@@ -1309,7 +1311,7 @@ const TONEMAP_FRAG = /* glsl */ `
 
     vec3 hdr = base * ao;
 
-    // TRUE WORLD-SPACE HEIGHT-EXPONENTIAL VOLUMETRIC COASTAL SEA-MIST & LUMINOUS BASIN SCATTER!
+    // TRUE WORLD-SPACE HEIGHT-EXPONENTIAL VOLUMETRIC COASTAL SEA-MIST, SUBTLE TELEPHOTO FAR-BOKEH & BASIN SCATTER!
     if (uHasDepth > 0.5) {
       float z = texture2D(tDepth, vUv).r;
       if (z < 0.9996) {
@@ -1318,6 +1320,20 @@ const TONEMAP_FRAG = /* glsl */ `
         vec4 wp = uViewInv * vec4(vp.xyz / vp.w, 1.0);
         vec3 W = wp.xyz;
         float dist = length(W - uCamPos);
+        // Subtle 200mm f/2.8 Hasselblad telephoto background depth separation (ONLY far background > 1.55x focal dist!)
+        if (uUseAO > 0.5) {
+          float farCoc = smoothstep(uFocusDist * 1.55, uFocusDist * 3.25, dist) * 0.55;
+          if (farCoc > 0.02) {
+            vec2 r = uTexel * (1.1 + farCoc * 2.2);
+            vec3 softB = (
+              texture2D(tScene, vUv + vec2( r.x,  0.0)).rgb +
+              texture2D(tScene, vUv + vec2(-r.x,  0.0)).rgb +
+              texture2D(tScene, vUv + vec2( 0.0,  r.y)).rgb +
+              texture2D(tScene, vUv + vec2( 0.0, -r.y)).rgb
+            ) * 0.25 * ao;
+            hdr = mix(hdr, softB, farCoc);
+          }
+        }
         // Animated drifting coastal sea-mist ribbons catching refinery glow!
         float fbm = coastalMistFbm(W.xz * 0.011 + vec2(uTime * 0.016, uTime * 0.005));
         float hFactor = exp(-max(0.0, W.y) * (0.030 + fbm * 0.014));
@@ -1493,6 +1509,8 @@ export class CinemaRenderPipeline {
         uExposure:     { value: 1.32 },
         uUseAO:        { value: 0.78 },
         uHasDepth:     { value: isWebGL2 ? 1.0 : 0.0 },
+        uFocusDist:    { value: 185.0 },
+        uTexel:        { value: new THREE.Vector2(0.001, 0.001) },
         uTime:         { value: 0 }
       },
       depthTest: false, depthWrite: false
@@ -1566,7 +1584,7 @@ export class CinemaRenderPipeline {
     this.renderer.render(this.quadScene, this.orthoCam);
   }
 
-  render(scene, camera, timeSec) {
+  render(scene, camera, timeSec, focusDist = 185.0) {
     // 1. Render crisp linear HDR scene + real 24-bit depth texture
     this.renderer.setRenderTarget(this.rtScene);
     this.renderer.render(scene, camera);
@@ -1638,6 +1656,8 @@ export class CinemaRenderPipeline {
     this.matTonemap.uniforms.uCamPos.value.copy(camera.position);
     this.matTonemap.uniforms.uHasDepth.value = (this.isWebGL2 && !!this.rtScene.depthTexture) ? 1.0 : 0.0;
     this.matTonemap.uniforms.uUseAO.value = useAO ? 0.76 : 0.0;
+    this.matTonemap.uniforms.uFocusDist.value = Math.max(24.0, focusDist);
+    this.matTonemap.uniforms.uTexel.value.set(1.0 / this.w, 1.0 / this.h);
     this.matTonemap.uniforms.uTime.value = timeSec;
     this._runPass(this.matTonemap, this.rtTonemap);
 

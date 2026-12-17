@@ -586,7 +586,9 @@ window.addEventListener("pointermove", (e) => {
 
   if (hitId && ZONES[hitId]) {
     const m = getZoneMastery(hitId);
-    tooltip.innerHTML = `<em>${ZONES[hitId].short}</em><span>掌握 ${m.pct}% (${m.done}/${m.total})</span>`;
+    const nextCp = ZONES[hitId].checkpoints.find((_, idx) => !store.checked[`${hitId}-${idx}`]);
+    const subTxt = nextCp ? ` · 下一步: ${nextCp.title.slice(0, 14)}` : " · 已全部攻克";
+    tooltip.innerHTML = `<em>${ZONES[hitId].short}</em><span>掌握 ${m.pct}% (${m.done}/${m.total})${m.wrong ? ` · ${m.wrong} 错题` : subTxt}</span>`;
     tooltip.style.left = `${e.clientX}px`; tooltip.style.top = `${e.clientY}px`;
     tooltip.classList.add("is-show");
   } else {
@@ -943,7 +945,7 @@ btnCinemaExit?.addEventListener("click", () => setCinemaMode(false));
 function capturePostcard(opts = {}) {
   const tNow = performance.now() * 0.001;
   if (ultraFidelity) renderPlanarReflection();
-  pipeline.render(scene, camera, tNow);
+  pipeline.render(scene, camera, tNow, camera.position.distanceTo(camTarget));
   const dataUrl = canvas.toDataURL("image/png");
   if (!opts.dryRun) {
     const activeBtn = document.querySelector(".cam-btn.is-active");
@@ -1387,6 +1389,13 @@ function animate(now) {
     if (ship.dirX < 0 && ship.x < -260) ship.x = 260;
     ship.group.position.x = ship.x;
   }
+  for (const car of plant.bridgeCars) {
+    car.x += car.dirX * car.speed * dt;
+    if (car.dirX > 0 && car.x > 212) car.x = -212;
+    if (car.dirX < 0 && car.x < -212) car.x = 212;
+    car.group.position.x = car.x;
+  }
+  if (plant.lighthousePivot) plant.lighthousePivot.rotation.y = t * 0.28;
   // Rising glowing flare ember sparks
   const eAttr = emberGeo.attributes.position;
   for (let i = 0; i < EMBER_COUNT; i++) {
@@ -1469,7 +1478,8 @@ function animate(now) {
       if (zr) { zr.mat.color.copy(zr.baseColor).multiplyScalar(3.4); zr.mat.opacity = 0.85; }
     } else {
       zl.light.color.copy(zl.baseColor); zl.light.intensity = zl.base * (0.58 + (m.pct / 100) * 0.68) + Math.sin(t * 2.4 + id.length) * 6;
-      if (zr) { zr.mat.color.copy(zr.baseColor).multiplyScalar(isSel ? 2.6 : 1.0 + (m.pct / 100) * 1.1); zr.mat.opacity = isSel ? 0.70 + 0.15 * Math.sin(t * 3.2) : 0.14 + (m.pct / 100) * 0.22; }
+      const isHi = isSel || hoveredZoneId === id;
+      if (zr) { zr.mat.color.copy(zr.baseColor).multiplyScalar(isHi ? 2.6 : 1.0 + (m.pct / 100) * 1.1); zr.mat.opacity = isHi ? 0.72 + 0.14 * Math.sin(t * 3.2) : 0.14 + (m.pct / 100) * 0.22; }
     }
   }
   for (const sh of plant.siloHighlights) {
@@ -1489,8 +1499,8 @@ function animate(now) {
   // PASS A: Real-Time Planar Wet-Asphalt Mirror Reflection Pass!
   if (ultraFidelity) renderPlanarReflection();
 
-  // PASS B: Full WebGL2 Depth-SSAO + Dual-Scale HDR Bloom + 6-Point DSLR Star-Glare + ACES + FXAA!
-  pipeline.render(scene, camera, t);
+  // PASS B: Full WebGL2 Depth-SSAO + Telephoto Optical Far-Bokeh + Dual-Scale HDR Bloom + 6-Point DSLR Star-Glare + ACES + FXAA!
+  pipeline.render(scene, camera, t, camera.position.distanceTo(camTarget));
 
   if (!bootDismissed) {
     bootDismissed = true;
