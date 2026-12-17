@@ -117,19 +117,19 @@ renderer.localClippingEnabled = true;
 const pipeline = new CinemaRenderPipeline(renderer, window.innerWidth, window.innerHeight);
 
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x061724);
-scene.fog = new THREE.FogExp2(0x061724, 0.0038);
+scene.background = new THREE.Color(0x0a1f30);
+scene.fog = new THREE.FogExp2(0x0a1f30, 0.0028);
 
 const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.6, 1400);
 const reflectCam = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.6, 1400);
 const reflectClipPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0.02);
 const _reflVP = new THREE.Matrix4();
 
-/* Rich Architectural Nocturnal PMREM Studio Environment Map */
+/* Balanced Leica-Grade Platinum-Sapphire Architectural PMREM Studio Dome (crisp sheen, zero blown-out white!) */
 (function buildPMREM() {
   const pmrem = new THREE.PMREMGenerator(renderer);
   const env = new THREE.Scene();
-  env.background = new THREE.Color(0x040d16);
+  env.background = new THREE.Color(0x061420);
   const strip = (hex, mult, x, y, z, sx, sy, sz) => {
     const m = new THREE.Mesh(
       new THREE.BoxGeometry(sx, sy, sz),
@@ -138,13 +138,19 @@ const _reflVP = new THREE.Matrix4();
     m.position.set(x, y, z);
     env.add(m);
   };
-  strip(0xc8f6ff, 1.9, -22, 28, -14, 28, 1.4, 8);
-  strip(0x74dfff, 1.7,  24, 28,  18, 32, 1.4, 8);
-  strip(0x286488, 1.1,   0, 14, -42, 84, 10, 1);
-  strip(0x1f5270, 0.9,   0, 12,  44, 84, 8, 1);
-  strip(0xff9c34, 2.2,  36,  6, -18, 22, 4.5, 18);
-  strip(0xff7e24, 1.5, -34,  5,  22, 18, 3.5, 18);
-  const rt = pmrem.fromScene(env, 0.03);
+  // Controlled platinum overhead softbox sky canopy
+  strip(0xdaf4ff, 2.0, -22, 30, -14, 30, 1.4, 10);
+  strip(0xaeeaff, 1.9,  24, 30,  18, 32, 1.4, 10);
+  strip(0xc8ecff, 1.6,   0, 34,   0, 22, 1.2, 22);
+  // Crisp 360° industrial horizon light-ring reflections
+  strip(0x3a82b0, 1.4,   0, 14, -42, 88, 10, 1);
+  strip(0x34749c, 1.2,   0, 12,  44, 88, 8, 1);
+  strip(0x3478a2, 1.15, -44, 14,  0, 1, 10, 88);
+  strip(0x3a7ea8, 1.15,  44, 14,  0, 1, 10, 88);
+  // Warm golden-amber sodium industrial bounce bands (warm/cool luxury metallic split!)
+  strip(0xffa846, 2.3,  36,  7, -18, 22, 4.6, 18);
+  strip(0xff8c30, 1.7, -34,  6,  22, 18, 3.8, 18);
+  const rt = pmrem.fromScene(env, 0.028);
   pmrem.dispose();
   scene.environment = rt.texture;
 })();
@@ -160,12 +166,12 @@ const skyDome = new THREE.Mesh(new THREE.SphereGeometry(540, 40, 24), skyMat);
 scene.add(skyDome);
 
 /* ==========================================================
- * 4. Shadow-Casting Studio Rig + Elevated Non-Blobby Zone Lights
+ * 4. 16-Light Chiaroscuro Architectural Studio Rig (Noble Zhenhai Luminance!)
  * ========================================================== */
-const hemiLight = new THREE.HemisphereLight(0x4c8eb8, 0x07121c, 0.78);
+const hemiLight = new THREE.HemisphereLight(0x74bce6, 0x0d1f2e, 0.95);
 scene.add(hemiLight);
 
-const keyLight = new THREE.DirectionalLight(0xc2ebff, 1.55);
+const keyLight = new THREE.DirectionalLight(0xdcf2ff, 1.78);
 keyLight.position.set(68, 108, 62);
 keyLight.castShadow = true;
 keyLight.shadow.mapSize.set(2048, 2048);
@@ -179,26 +185,46 @@ keyLight.shadow.bias = -0.00045;
 keyLight.shadow.normalBias = 0.06;
 scene.add(keyLight);
 
-const rimLight = new THREE.DirectionalLight(0x2d76aa, 0.85);
+const rimLight = new THREE.DirectionalLight(0x4c98c8, 0.88);
 rimLight.position.set(-78, 56, -70);
 scene.add(rimLight);
 
-// Elevated well-spaced zone floodlights (positioned cleanly away from vessel walls -> ZERO cheap bright blobs!)
+const warmRimLight = new THREE.DirectionalLight(0xffb46c, 0.48);
+warmRimLight.position.set(82, 32, -55);
+scene.add(warmRimLight);
+
+// 6 Hero Zone Floodlights + 8 Architectural Corridor/Apron Pools -> Crisp Luxury Contrast!
 const zoneLights = {};
 const zoneLightSpecs = {
-  juc:    { color: 0x86e6ff, pos: [-16, 40, -12], base: 96,  dist: 90 },
-  innodb: { color: 0xffa654, pos: [-18, 30,  28], base: 86,  dist: 82 },
-  redis:  { color: 0xff8420, pos: [ 30, 17, -21], base: 185, dist: 88 },
-  agent:  { color: 0x70ebd0, pos: [ 42, 36,  32], base: 84,  dist: 84 },
-  infra:  { color: 0x7ac4ff, pos: [-26, 28,  66], base: 76,  dist: 80 },
-  system: { color: 0xb2b8ff, pos: [ 30, 28,  66], base: 84,  dist: 82 }
+  juc:    { color: 0x9ce8ff, pos: [-16, 42, -12], base: 138, dist: 102 },
+  innodb: { color: 0xffb264, pos: [-18, 32,  28], base: 128, dist: 96 },
+  redis:  { color: 0xff8a28, pos: [ 30, 18, -20], base: 215, dist: 98 },
+  agent:  { color: 0x82f0da, pos: [ 42, 38,  32], base: 132, dist: 98 },
+  infra:  { color: 0x88ccff, pos: [-28, 30,  64], base: 122, dist: 94 },
+  system: { color: 0xb6c6ff, pos: [ 32, 30,  64], base: 132, dist: 96 }
 };
 for (const [id, spec] of Object.entries(zoneLightSpecs)) {
-  const pl = new THREE.PointLight(spec.color, spec.base, spec.dist, 1.45);
+  const pl = new THREE.PointLight(spec.color, spec.base, spec.dist, 1.42);
   pl.position.set(...spec.pos);
   scene.add(pl);
   zoneLights[id] = { light: pl, baseColor: new THREE.Color(spec.color), base: spec.base, alarmUntil: 0, surgeUntil: 0 };
 }
+
+// 8 Dedicated High-Mast Boulevard, Apron & Upper-Tower Platinum Floodlights (luminous pools, ZERO flat washout!)
+[
+  [0xd2f0ff, [  0, 24,  58],  88, 86],
+  [0xd2f0ff, [  0, 24,  10],  84, 86],
+  [0xd2f0ff, [  0, 24, -36],  88, 86],
+  [0xb8e6ff, [-28, 52, -24],  86, 82],
+  [0xc8f0ff, [ 28, 46,  20],  82, 82],
+  [0xc2e6ff, [-32, 22,  58],  80, 80],
+  [0xc8deff, [ 36, 22,  62],  84, 80],
+  [0xffb868, [ 30, 28, -28], 105, 78]
+].forEach(([hex, pos, intensity, dist]) => {
+  const fl = new THREE.PointLight(hex, intensity, dist, 1.46);
+  fl.position.set(...pos);
+  scene.add(fl);
+});
 
 /* ==========================================================
  * 5. Build High-Detail 360m Mechanical Plant
@@ -313,50 +339,50 @@ function setAtmosphereMood(mood) {
   skyMat.needsUpdate = true;
 
   if (mood === "dawn") {
-    scene.background.setHex(0x162436);
-    scene.fog.color.setHex(0x182639);
-    scene.fog.density = 0.0031;
-    plant.outerApron.material.color.setHex(0x162436);
-    plant.groundMat.uniforms.uFogColor.value.setHex(0x182639);
-    plant.groundMat.uniforms.uFogDensity.value = 0.0031;
-    plant.groundMat.uniforms.uReflectBoost.value = 0.74;
+    scene.background.setHex(0x17273b);
+    scene.fog.color.setHex(0x18293e);
+    scene.fog.density = 0.0026;
+    plant.outerApron.material.color.setHex(0x17273b);
+    plant.groundMat.uniforms.uFogColor.value.setHex(0x18293e);
+    plant.groundMat.uniforms.uFogDensity.value = 0.0026;
+    plant.groundMat.uniforms.uReflectBoost.value = 0.78;
     plant.groundMat.uniforms.uRainAmp.value = 0.0014;
-    plant.groundMat.uniforms.uAmbientTint.value.setHex(0x2f4e6b);
-    hemiLight.color.setHex(0x7ab0dc); hemiLight.groundColor.setHex(0x142230); hemiLight.intensity = 1.15;
-    keyLight.color.setHex(0xffd2a8); keyLight.intensity = 1.65;
+    plant.groundMat.uniforms.uAmbientTint.value.setHex(0x385b78);
+    hemiLight.color.setHex(0x88c0e6); hemiLight.groundColor.setHex(0x152838); hemiLight.intensity = 1.24;
+    keyLight.color.setHex(0xffd8b4); keyLight.intensity = 1.88;
     rainLines.visible = false;
-    plant.matMistCone.uniforms.uOpacity.value = 0.04;
-    pipeline.matTonemap.uniforms.uExposure.value = 1.16;
+    plant.matMistCone.uniforms.uOpacity.value = 0.036;
+    pipeline.matTonemap.uniforms.uExposure.value = 1.26;
   } else if (mood === "rain") {
-    scene.background.setHex(0x05111b);
-    scene.fog.color.setHex(0x05111b);
-    scene.fog.density = 0.0044;
-    plant.outerApron.material.color.setHex(0x05111b);
-    plant.groundMat.uniforms.uFogColor.value.setHex(0x05111b);
-    plant.groundMat.uniforms.uFogDensity.value = 0.0044;
-    plant.groundMat.uniforms.uReflectBoost.value = 1.14; // Mirror-wet rain-slicked asphalt!
-    plant.groundMat.uniforms.uRainAmp.value = 0.0028;
-    plant.groundMat.uniforms.uAmbientTint.value.setHex(0x142d40);
-    hemiLight.color.setHex(0x4482a8); hemiLight.groundColor.setHex(0x06101a); hemiLight.intensity = 0.74;
-    keyLight.color.setHex(0xb2e6ff); keyLight.intensity = 1.42;
+    scene.background.setHex(0x061420);
+    scene.fog.color.setHex(0x061420);
+    scene.fog.density = 0.0036;
+    plant.outerApron.material.color.setHex(0x061420);
+    plant.groundMat.uniforms.uFogColor.value.setHex(0x061420);
+    plant.groundMat.uniforms.uFogDensity.value = 0.0036;
+    plant.groundMat.uniforms.uReflectBoost.value = 1.04; // Liquid obsidian wet rain asphalt mirror!
+    plant.groundMat.uniforms.uRainAmp.value = 0.0026;
+    plant.groundMat.uniforms.uAmbientTint.value.setHex(0x1c3a50);
+    hemiLight.color.setHex(0x64a8d2); hemiLight.groundColor.setHex(0x0a1926); hemiLight.intensity = 0.88;
+    keyLight.color.setHex(0xc4eaff); keyLight.intensity = 1.62;
     rainLines.visible = true;
-    plant.matMistCone.uniforms.uOpacity.value = 0.115;
-    pipeline.matTonemap.uniforms.uExposure.value = 1.18;
+    plant.matMistCone.uniforms.uOpacity.value = 0.10;
+    pipeline.matTonemap.uniforms.uExposure.value = 1.32;
   } else {
-    scene.background.setHex(0x061724);
-    scene.fog.color.setHex(0x061724);
-    scene.fog.density = 0.0038;
-    plant.outerApron.material.color.setHex(0x061724);
-    plant.groundMat.uniforms.uFogColor.value.setHex(0x061724);
-    plant.groundMat.uniforms.uFogDensity.value = 0.0038;
-    plant.groundMat.uniforms.uReflectBoost.value = 0.86;
+    scene.background.setHex(0x071826);
+    scene.fog.color.setHex(0x071826);
+    scene.fog.density = 0.0030;
+    plant.outerApron.material.color.setHex(0x071826);
+    plant.groundMat.uniforms.uFogColor.value.setHex(0x071826);
+    plant.groundMat.uniforms.uFogDensity.value = 0.0030;
+    plant.groundMat.uniforms.uReflectBoost.value = 0.88;
     plant.groundMat.uniforms.uRainAmp.value = 0.0016;
-    plant.groundMat.uniforms.uAmbientTint.value.setHex(0x18364c);
-    hemiLight.color.setHex(0x4c8eb8); hemiLight.groundColor.setHex(0x07121c); hemiLight.intensity = 0.78;
-    keyLight.color.setHex(0xc2ebff); keyLight.intensity = 1.55;
+    plant.groundMat.uniforms.uAmbientTint.value.setHex(0x23455e);
+    hemiLight.color.setHex(0x74bce6); hemiLight.groundColor.setHex(0x0d1f2e); hemiLight.intensity = 0.95;
+    keyLight.color.setHex(0xdcf2ff); keyLight.intensity = 1.78;
     rainLines.visible = false;
-    plant.matMistCone.uniforms.uOpacity.value = 0.075;
-    pipeline.matTonemap.uniforms.uExposure.value = 1.14;
+    plant.matMistCone.uniforms.uOpacity.value = 0.065;
+    pipeline.matTonemap.uniforms.uExposure.value = 1.28;
   }
   document.querySelectorAll(".mood-btn[data-mood]").forEach((b) => {
     b.classList.toggle("is-active", b.getAttribute("data-mood") === mood);
@@ -365,6 +391,7 @@ function setAtmosphereMood(mood) {
 document.querySelectorAll(".mood-btn[data-mood]").forEach((btn) => {
   btn.addEventListener("click", () => setAtmosphereMood(btn.getAttribute("data-mood")));
 });
+setAtmosphereMood("night");
 
 let ultraFidelity = true;
 const btnQuality = document.getElementById("btn-quality");
@@ -1243,6 +1270,7 @@ window.addEventListener("resize", () => {
   camera.updateProjectionMatrix();
   renderer.setSize(window.innerWidth, window.innerHeight);
   pipeline.resize(window.innerWidth, window.innerHeight);
+  plant.groundMat.uniforms.tReflect.value = pipeline.rtReflect.texture;
 });
 
 window.__snapCam = (presetKey) => {

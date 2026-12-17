@@ -14,6 +14,7 @@ import {
   createBlueSteelTextures,
   createSpherePanelTextures,
   createTankShellTextures,
+  createUnitSignTexture,
   createRefineryGroundTextures,
   createRadialFadeAlpha,
   createPlanarReflectiveGroundMaterial
@@ -95,20 +96,20 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
   const matCladding = new THREE.MeshStandardMaterial({
     map: cladTex.map,
     bumpMap: cladTex.bumpMap,
-    bumpScale: 0.28,
+    bumpScale: 0.32,
     roughnessMap: cladTex.roughnessMap,
-    roughness: 0.94,
-    metalness: 0.90
+    roughness: 0.90,
+    metalness: 0.88
   });
 
   const matPipeSilver = new THREE.MeshStandardMaterial({
-    color: 0xc2d7e5,
-    metalness: 0.95,
-    roughness: 0.20
+    color: 0xb4cadb,
+    metalness: 0.90,
+    roughness: 0.24
   });
 
   const matPipeInsul = new THREE.MeshStandardMaterial({
-    color: 0x90a9bc,
+    color: 0x7b93a6,
     metalness: 0.72,
     roughness: 0.36
   });
@@ -116,20 +117,20 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
   const matBlueSteel = new THREE.MeshStandardMaterial({
     map: blueTex.map,
     roughnessMap: blueTex.roughnessMap,
-    roughness: 0.90,
-    metalness: 0.56
+    roughness: 0.86,
+    metalness: 0.58
   });
 
   const matDarkSteel = new THREE.MeshStandardMaterial({
-    color: 0x16232f,
-    metalness: 0.76,
-    roughness: 0.44
+    color: 0x192836,
+    metalness: 0.80,
+    roughness: 0.38
   });
 
   const matConcrete = new THREE.MeshStandardMaterial({
-    color: 0x26323d,
+    color: 0x334452,
     metalness: 0.08,
-    roughness: 0.88
+    roughness: 0.86
   });
 
   const matGrating = new THREE.MeshStandardMaterial({
@@ -137,65 +138,71 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
     alphaMap: grateTex.alphaMap,
     alphaTest: 0.42,
     side: THREE.DoubleSide,
-    metalness: 0.78,
-    roughness: 0.42
+    metalness: 0.80,
+    roughness: 0.38
   });
 
   const matYellow = new THREE.MeshStandardMaterial({
-    color: 0xf2bc32,
-    metalness: 0.20,
-    roughness: 0.44
+    color: 0xe6b532,
+    metalness: 0.26,
+    roughness: 0.42
+  });
+
+  const matTealMotor = new THREE.MeshStandardMaterial({
+    color: 0x1d5258,
+    metalness: 0.60,
+    roughness: 0.38
   });
 
   const matCopperBand = new THREE.MeshStandardMaterial({
-    color: 0xa47150,
+    color: 0xaa7652,
     metalness: 0.86,
     roughness: 0.28
   });
 
   const matWhiteTank = new THREE.MeshStandardMaterial({
-    color: 0xcbdbe6,
+    color: 0xc8d8e4,
     bumpMap: cladTex.bumpMap,
-    bumpScale: 0.12,
+    bumpScale: 0.14,
     metalness: 0.36,
-    roughness: 0.50
+    roughness: 0.48
   });
 
   const matSphereWelded = new THREE.MeshStandardMaterial({
     map: sphereTex.map,
     bumpMap: sphereTex.bumpMap,
-    bumpScale: 0.24,
+    bumpScale: 0.28,
     roughnessMap: sphereTex.roughnessMap,
-    roughness: 0.92,
+    roughness: 0.88,
     metalness: 0.38
   });
 
   const matTankShell = new THREE.MeshStandardMaterial({
     map: tankTex.map,
     bumpMap: tankTex.bumpMap,
-    bumpScale: 0.22,
+    bumpScale: 0.24,
     roughnessMap: tankTex.roughnessMap,
-    roughness: 0.94,
-    metalness: 0.32
+    roughness: 0.90,
+    metalness: 0.34
   });
 
   const matTankRoof = new THREE.MeshStandardMaterial({
-    color: 0x5d7487,
-    metalness: 0.38,
-    roughness: 0.58
+    color: 0x627a8e,
+    metalness: 0.40,
+    roughness: 0.56
   });
 
   const matRedPaint = new THREE.MeshStandardMaterial({
-    color: 0xc4323b,
-    metalness: 0.26,
-    roughness: 0.42
+    color: 0xc8353f,
+    metalness: 0.28,
+    roughness: 0.40
   });
 
-  // Razor-sharp pinpoint HDR Lamp Core Materials (triggers refined 6-point DSLR Star-Glare!)
-  const matPinWhite = new THREE.MeshBasicMaterial({ color: new THREE.Color(4.0, 4.8, 5.5), toneMapped: false });
-  const matPinCyan  = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.0, 4.6, 5.9), toneMapped: false });
-  const matPinAmber = new THREE.MeshBasicMaterial({ color: new THREE.Color(6.2, 2.7, 0.52), toneMapped: false });
-  const matPinRed   = new THREE.MeshBasicMaterial({ color: new THREE.Color(6.8, 0.48, 0.62), toneMapped: false });
+  // Razor-sharp pinpoint HDR Lamp Core Materials (cleanly crosses 2.55 bloom gate -> jewel-like lights, ZERO milky metal!)
+  const matPinWhite = new THREE.MeshBasicMaterial({ color: new THREE.Color(5.4, 6.4, 7.4), toneMapped: false });
+  const matPinCyan  = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 5.8, 7.6), toneMapped: false });
+  const matPinAmber = new THREE.MeshBasicMaterial({ color: new THREE.Color(7.4, 3.4, 0.62), toneMapped: false });
+  const matPinRed   = new THREE.MeshBasicMaterial({ color: new THREE.Color(7.8, 0.54, 0.70), toneMapped: false });
 
   /* ---- 2. Reflective Rain-Wet Petrochemical Ground & Feathered Horizon ---- */
   const groundMat = createPlanarReflectiveGroundMaterial(groundTex.map, groundTex.wetMap, reflectTex);
@@ -240,6 +247,7 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
     cWarm:     new Batcher(uCyl,   matCopperBand, { castShadow: true, receiveShadow: true }),
     cWhite:    new Batcher(uCylHi, matWhiteTank,  { castShadow: true, receiveShadow: true }),
     cRed:      new Batcher(uCyl,   matRedPaint,   { castShadow: false, receiveShadow: true }),
+    cTeal:     new Batcher(uCyl,   matTealMotor,  { castShadow: false, receiveShadow: true }),
     // Tiny pinpoint optical bulbs + recessed firebox embers (ZERO oversized glowstone bricks!)
     pinWhite:  new Batcher(uSph,   matPinWhite),
     pinCyan:   new Batcher(uSph,   matPinCyan),
@@ -482,34 +490,132 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
       addGratePanel(x0 + walk / 2, y + 0.16, z, walk, d - walk * 2);
       addGratePanel(x0 + w - walk / 2, y + 0.16, z, walk, d - walk * 2);
 
-      // Safety-yellow top rail + mid rail + toe-board + stanchions
-      B.yellow.add(x, y + 1.02, z0, w, 0.07, 0.07);
-      B.yellow.add(x, y + 0.56, z0, w, 0.045, 0.045);
-      B.yellow.add(x, y + 0.22, z0, w, 0.12, 0.04);
-      B.yellow.add(x, y + 1.02, z0 + d, w, 0.07, 0.07);
-      B.yellow.add(x, y + 0.56, z0 + d, w, 0.045, 0.045);
-      B.yellow.add(x, y + 0.22, z0 + d, w, 0.12, 0.04);
-      B.yellow.add(x0, y + 1.02, z, 0.07, 0.07, d);
-      B.yellow.add(x0, y + 0.56, z, 0.045, 0.045, d);
-      B.yellow.add(x0 + w, y + 1.02, z, 0.07, 0.07, d);
-      B.yellow.add(x0 + w, y + 0.56, z, 0.045, 0.045, d);
+      // Ultra-fine safety-yellow top rail + mid rail + toe-board + dense architectural picket stanchions!
+      B.yellow.add(x, y + 1.00, z0, w, 0.052, 0.052);
+      B.yellow.add(x, y + 0.54, z0, w, 0.034, 0.034);
+      B.yellow.add(x, y + 0.20, z0, w, 0.11, 0.032);
+      B.yellow.add(x, y + 1.00, z0 + d, w, 0.052, 0.052);
+      B.yellow.add(x, y + 0.54, z0 + d, w, 0.034, 0.034);
+      B.yellow.add(x, y + 0.20, z0 + d, w, 0.11, 0.032);
+      B.yellow.add(x0, y + 1.00, z, 0.052, 0.052, d);
+      B.yellow.add(x0, y + 0.54, z, 0.034, 0.034, d);
+      B.yellow.add(x0 + w, y + 1.00, z, 0.052, 0.052, d);
+      B.yellow.add(x0 + w, y + 0.54, z, 0.034, 0.034, d);
+
+      // Dense fine vertical handrail pickets every ~1.8m around ALL 4 sides (Photo-2 architectural delicacy!)
+      const pX = Math.max(4, Math.round(w / 1.8));
+      for (let i = 0; i <= pX; i++) {
+        const px = x0 + (i / pX) * w;
+        B.yellow.add(px, y + 0.54, z0, 0.038, 0.94, 0.038);
+        B.yellow.add(px, y + 0.54, z0 + d, 0.038, 0.94, 0.038);
+      }
+      const pZ = Math.max(4, Math.round(d / 1.8));
+      for (let i = 1; i < pZ; i++) {
+        const pz = z0 + (i / pZ) * d;
+        B.yellow.add(x0, y + 0.54, pz, 0.038, 0.94, 0.038);
+        B.yellow.add(x0 + w, y + 0.54, pz, 0.038, 0.94, 0.038);
+      }
 
       for (let ix = 0; ix < colsX; ix++) {
         const cx = x0 + (ix / (colsX - 1)) * w;
-        B.yellow.add(cx, y + 0.56, z0, 0.06, 0.96, 0.06);
-        B.yellow.add(cx, y + 0.56, z0 + d, 0.06, 0.96, 0.06);
+        // Bolted structural gusset cap plates at column-girder joints
+        B.dark.add(cx, y + 0.17, z0, 0.52, 0.06, 0.52);
+        B.dark.add(cx, y + 0.17, z0 + d, 0.52, 0.06, 0.52);
         if ((ix + lv) % 2 === 0) {
-          addFixture(cx, y - 0.24, z0 + d + 0.22, withAmber && lv <= 2 ? "amber" : "white", 0.13);
+          addFixture(cx, y - 0.22, z0 + d + 0.22, withAmber && lv <= 2 ? "amber" : "white", 0.11);
         } else {
-          addFixture(cx, y - 0.24, z0 - 0.22, "cyan", 0.11);
+          addFixture(cx, y - 0.22, z0 - 0.22, "cyan", 0.10);
         }
       }
-      for (let iz = 0; iz < colsZ; iz += 2) {
+      for (let iz = 0; iz < colsZ; iz++) {
         const cz = z0 + (iz / (colsZ - 1)) * d;
-        addFixture(x0 - 0.22, y - 0.24, cz, "white", 0.11);
-        addFixture(x0 + w + 0.22, y - 0.24, cz, "white", 0.11);
+        if ((iz + lv) % 2 === 0) {
+          addFixture(x0 - 0.22, y - 0.22, cz, "white", 0.105);
+          addFixture(x0 + w + 0.22, y - 0.22, cz, "white", 0.105);
+        }
       }
     }
+  }
+
+  /** Photo-2 Signature Rooftop Fin-Fan Air-Cooler Bank (Perched on Pipe Racks & Cathedral Decks!) */
+  function addAirCoolerDeck(x, y, z, bays = 5, alignZ = true) {
+    const step = 3.6;
+    for (let i = 0; i < bays; i++) {
+      const bx = alignZ ? x : x + (i - (bays - 1) / 2) * step;
+      const bz = alignZ ? z + (i - (bays - 1) / 2) * step : z;
+      // Galvanized radiator fin plenum + louvered side headers
+      B.blue.add(bx, y + 0.52, bz, alignZ ? 4.4 : 3.2, 0.72, alignZ ? 3.2 : 4.4);
+      B.dark.add(bx, y + 0.96, bz, alignZ ? 4.1 : 2.9, 0.18, alignZ ? 2.9 : 4.1);
+      // Emerald-teal cylindrical fan shroud + central electric drive hub + spinning 4-blade impeller!
+      B.cTeal.add(bx, y + 1.32, bz, 1.24, 0.62, 1.24);
+      B.cDark.add(bx, y + 1.56, bz, 0.34, 0.32, 0.34);
+      const rotor = new THREE.Group();
+      rotor.position.set(bx, y + 1.52, bz);
+      const bGeo = new THREE.BoxGeometry(2.15, 0.05, 0.22);
+      const m1 = new THREE.Mesh(bGeo, matPipeSilver), m2 = new THREE.Mesh(bGeo, matPipeSilver);
+      m2.rotation.y = Math.PI / 2;
+      rotor.add(m1, m2);
+      scene.add(rotor);
+      fanRotors.push(rotor);
+      // Side maintenance walkway grate + fine yellow handrail along cooler bank
+      B.yellow.add(alignZ ? bx + 2.35 : bx, y + 1.48, alignZ ? bz : bz + 2.35, alignZ ? 0.045 : 3.5, 0.045, alignZ ? 3.5 : 0.045);
+      B.yellow.add(alignZ ? bx + 2.35 : bx, y + 1.05, alignZ ? bz : bz + 2.35, 0.038, 0.88, 0.038);
+      if (i % 2 === 0) addFixture(alignZ ? bx + 2.35 : bx, y + 1.62, alignZ ? bz : bz + 2.35, "white", 0.10);
+    }
+  }
+
+  /** Photo-2 Signature 90° Vertical Pipe Waterfall Cascade Dropping Off Elevated Pipe Rack to Floor! */
+  function addPipeDropManifold(x, z, dropDirX = 1, count = 5, topY = 10.6) {
+    for (let i = 0; i < count; i++) {
+      const pz = z + (i - (count - 1) / 2) * 0.68;
+      const r = i % 2 === 0 ? 0.17 : 0.13;
+      const yStart = topY + (i % 2) * 2.55;
+      const dropX = x + dropDirX * (2.6 + (i % 3) * 0.34);
+      const curve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(x, yStart, pz),
+        new THREE.Vector3(dropX - dropDirX * 0.4, yStart, pz),
+        new THREE.Vector3(dropX, yStart - 0.9, pz),
+        new THREE.Vector3(dropX, 1.5, pz),
+        new THREE.Vector3(dropX + dropDirX * 0.7, 0.95, pz),
+        new THREE.Vector3(dropX + dropDirX * 3.8, 0.95, pz)
+      ]);
+      scene.add(new THREE.Mesh(new THREE.TubeGeometry(curve, 22, r, 10, false), i % 3 === 0 ? matPipeInsul : matPipeSilver));
+      // Bolted flange collars & crimson gate-valve handwheel at human chest height (y = 1.8m)!
+      for (let fy = 2.6; fy < yStart - 1.2; fy += 2.6) {
+        B.cDark.add(dropX, fy, pz, r * 1.62, 0.13, r * 1.62);
+      }
+      B.cRed.add(dropX + dropDirX * 0.28, 2.0, pz, 0.24, 0.08, 0.24, 0, 0, Math.PI / 2);
+    }
+    // Concrete pipe-sleeper beam & steel pipe-support bracket framing the vertical waterfall
+    B.concrete.add(x + dropDirX * 4.4, 0.28, z, 3.2, 0.56, count * 0.78 + 0.6);
+    B.blue.add(x + dropDirX * 2.6, topY * 0.5, z - count * 0.38, 0.18, topY, 0.18);
+    B.blue.add(x + dropDirX * 2.6, topY * 0.5, z + count * 0.38, 0.18, topY, 0.18);
+  }
+
+  /** High-Mast Multi-Head Industrial Floodlight Tower (Casts Zhenhai Luminous Pools Across Aprons!) */
+  function addFloodlightMast(x, z, h = 28) {
+    B.concrete.add(x, 0.45, z, 1.4, 0.9, 1.4);
+    B.cDark.add(x, h / 2, z, 0.26, h, 0.26);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.07, 6, 20), matBlueSteel);
+    ring.rotation.x = Math.PI / 2; ring.position.set(x, h, z);
+    scene.add(ring);
+    for (let k = 0; k < 6; k++) {
+      const a = (k / 6) * Math.PI * 2;
+      addFixture(x + Math.cos(a) * 0.95, h - 0.15, z + Math.sin(a) * 0.95, "white", 0.14);
+    }
+    addBeacon(x, h + 1.1, z, x * 0.17, 0.18);
+  }
+
+  /** Crisp Brushed-Aluminum Architectural Unit Identification Signage Panel */
+  function addUnitSign(x, y, z, w, h, rotY, code, subtitle, accentHex) {
+    const tex = createUnitSignTexture(code, subtitle, accentHex);
+    const mat = new THREE.MeshBasicMaterial({ map: tex, toneMapped: true });
+    const plate = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.14), [
+      matDarkSteel, matDarkSteel, matDarkSteel, matDarkSteel, mat, mat
+    ]);
+    plate.position.set(x, y, z);
+    plate.rotation.y = rotY;
+    scene.add(plate);
   }
 
   /** LatheGeometry Stepped Welded Master Distillation Column with Flanged Piping, Grated Decks & Davit Crane */
@@ -562,22 +668,30 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
       railMid.rotation.x = Math.PI / 2; railMid.position.set(x, py + 0.46, z);
       scene.add(railMid);
 
-      // 8 knee-brace struts + 12 vertical stanchion posts
+      // 8 knee-brace struts + 20 fine vertical yellow guardrail pickets!
       for (let k = 0; k < 8; k++) {
         const a = (k / 8) * Math.PI * 2 + angleOffset;
-        addStrut(B.blue, x + Math.cos(a) * r, py - 1.4, z + Math.sin(a) * r, x + Math.cos(a) * (r + 1.58), py - 0.18, z + Math.sin(a) * (r + 1.58), 0.09);
+        addStrut(B.blue, x + Math.cos(a) * r, py - 1.4, z + Math.sin(a) * r, x + Math.cos(a) * (r + 1.58), py - 0.18, z + Math.sin(a) * (r + 1.58), 0.085);
       }
-      for (let k = 0; k < 12; k++) {
-        const a = (k / 12) * Math.PI * 2;
-        B.yellow.add(x + Math.cos(a) * (r + 1.58), py + 0.36, z + Math.sin(a) * (r + 1.58), 0.05, 1.0, 0.05);
+      for (let k = 0; k < 20; k++) {
+        const a = (k / 20) * Math.PI * 2;
+        B.yellow.add(x + Math.cos(a) * (r + 1.58), py + 0.36, z + Math.sin(a) * (r + 1.58), 0.038, 0.96, 0.038);
+      }
+      // Inter-deck angled steel stair flight connecting consecutive circular tiers!
+      if (i < tiers) {
+        const pyNext = skirtH + 1.8 + ((height - skirtH - 4.2) * (i + 1)) / tiers;
+        const rN = pyNext < transY ? rBase : rTop;
+        const a1 = angleOffset + i * 0.78, a2 = a1 + 0.62;
+        addStrut(B.dark, x + Math.cos(a1) * (r + 1.25), py - 0.1, z + Math.sin(a1) * (r + 1.25), x + Math.cos(a2) * (rN + 1.25), pyNext - 0.1, z + Math.sin(a2) * (rN + 1.25), 0.16);
+        addStrut(B.yellow, x + Math.cos(a1) * (r + 1.54), py + 0.85, z + Math.sin(a1) * (r + 1.54), x + Math.cos(a2) * (rN + 1.54), pyNext + 0.85, z + Math.sin(a2) * (rN + 1.54), 0.045);
       }
 
-      // 4 Tiny hooded pinpoint sconces (crisp DSLR stars, NEVER washed-out giant white squares!)
-      for (let k = 0; k < 4; k++) {
-        const a = (k / 4) * Math.PI * 2 + i * 0.65;
+      // 6 Crisp hooded architectural worklights washing the platinum vessel shell!
+      for (let k = 0; k < 6; k++) {
+        const a = (k / 6) * Math.PI * 2 + i * 0.52;
         const lx = x + Math.cos(a) * (r + 1.52);
         const lz = z + Math.sin(a) * (r + 1.52);
-        addFixture(lx, py + 0.92, lz, i % 3 === 0 && k % 2 === 0 ? "amber" : "white", 0.125);
+        addFixture(lx, py + 0.90, lz, i % 3 === 0 && k % 3 === 0 ? "amber" : "white", 0.115);
       }
 
       // Bolted side inspection manway nozzle every 2nd tier!
@@ -621,10 +735,30 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
       }
     }
 
-    // Attached Full-Height External Zigzag Switchback Steel Stair Tower!
+    // Attached Full-Height External Zigzag Switchback Steel Stair Tower + Caged Service Ladder + Thermosyphon Reboiler!
     if (hasStairTower) {
       const sa = angleOffset + 0.15;
       addSwitchbackStairTower(x + Math.cos(sa) * (rBase + 3.1), z + Math.sin(sa) * (rBase + 3.1), Math.max(4, Math.floor((height - 6) / 4.2)), 4.2);
+      // Side thermosyphon reboiler vessel plumbed directly into the lower tower skirt!
+      const ra = angleOffset + 2.45;
+      const rbx = x + Math.cos(ra) * (rBase + 2.4), rbz = z + Math.sin(ra) * (rBase + 2.4);
+      B.cClad.add(rbx, 5.2, rbz, 0.88, 7.6, 0.88);
+      B.cDark.add(rbx, 9.1, rbz, 1.02, 0.22, 1.02);
+      B.cDark.add(rbx, 1.4, rbz, 1.02, 0.22, 1.02);
+      addStrut(B.cPipe, rbx, 8.6, rbz, x + Math.cos(ra) * rBase, 9.4, z + Math.sin(ra) * rBase, 0.24);
+      addStrut(B.cPipe, rbx, 2.2, rbz, x + Math.cos(ra) * rBase, 2.6, z + Math.sin(ra) * rBase, 0.24);
+    }
+    // Full-height caged vertical inspection ladder hugging opposite side of tower shaft!
+    {
+      const la = angleOffset - 1.15;
+      const lx = x + Math.cos(la) * (rBase + 0.42), lz = z + Math.sin(la) * (rBase + 0.42);
+      B.yellow.add(lx, height * 0.48 + 1.5, lz, 0.055, height * 0.88, 0.34, 0, -la, 0);
+      for (let cy = 6; cy < height - 3; cy += 2.2) {
+        const hoop = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.025, 5, 10), matYellow);
+        hoop.rotation.x = Math.PI / 2;
+        hoop.position.set(x + Math.cos(la) * (rBase + 0.68), cy, z + Math.sin(la) * (rBase + 0.68));
+        scene.add(hoop);
+      }
     }
 
     if (hasBeacon) {
@@ -718,16 +852,24 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
       const y = baseH + lv * 2.55;
       B.blue.add(cx - nx * (width / 2), y, cz - nz * (width / 2), 0.24, 0.32, len, 0, angle, 0);
       B.blue.add(cx + nx * (width / 2), y, cz + nz * (width / 2), 0.24, 0.32, len, 0, angle, 0);
-      // Safety-yellow double handrails on both edges
-      B.yellow.add(cx - nx * (width / 2), y + 0.96, cz - nz * (width / 2), 0.07, 0.07, len, 0, angle, 0);
-      B.yellow.add(cx - nx * (width / 2), y + 0.52, cz - nz * (width / 2), 0.045, 0.045, len, 0, angle, 0);
-      B.yellow.add(cx + nx * (width / 2), y + 0.96, cz + nz * (width / 2), 0.07, 0.07, len, 0, angle, 0);
-      B.yellow.add(cx + nx * (width / 2), y + 0.52, cz + nz * (width / 2), 0.045, 0.045, len, 0, angle, 0);
+      // Ultra-fine safety-yellow double handrails + dense vertical guardrail pickets every ~2.2m!
+      B.yellow.add(cx - nx * (width / 2), y + 0.94, cz - nz * (width / 2), 0.048, 0.048, len, 0, angle, 0);
+      B.yellow.add(cx - nx * (width / 2), y + 0.50, cz - nz * (width / 2), 0.032, 0.032, len, 0, angle, 0);
+      B.yellow.add(cx + nx * (width / 2), y + 0.94, cz + nz * (width / 2), 0.048, 0.048, len, 0, angle, 0);
+      B.yellow.add(cx + nx * (width / 2), y + 0.50, cz + nz * (width / 2), 0.032, 0.032, len, 0, angle, 0);
+      const pickets = Math.max(4, Math.round(len / 2.4));
+      for (let pk = 0; pk <= pickets; pk++) {
+        const t = pk / pickets;
+        const px = x1 + dx * t, pz = z1 + dz * t;
+        B.yellow.add(px - nx * (width / 2), y + 0.49, pz - nz * (width / 2), 0.035, 0.90, 0.035);
+        B.yellow.add(px + nx * (width / 2), y + 0.49, pz + nz * (width / 2), 0.035, 0.90, 0.035);
+      }
 
       for (let p = 0; p < pipesPerTier; p++) {
         const off = -width * 0.42 + (p / Math.max(1, pipesPerTier - 1)) * (width * 0.84);
-        const rPipe = p % 4 === 0 ? 0.31 : p % 3 === 0 ? 0.23 : p % 2 === 0 ? 0.17 : 0.13;
-        const batch = p % 5 === 0 ? B.cInsul : p % 7 === 0 ? B.cWarm : B.cPipe;
+        const rPipe = p % 4 === 0 ? 0.30 : p % 3 === 0 ? 0.22 : p % 2 === 0 ? 0.16 : 0.125;
+        // Rich alternating titanium-slate / brushed-silver / bronze-insulated conduits so every single pipe reads crisply!
+        const batch = p % 3 === 1 ? B.cInsul : p % 5 === 0 ? B.cDark : p % 7 === 0 ? B.cWarm : B.cPipe;
         batch.add(cx + nx * off, y + 0.28 + rPipe, cz + nz * off, rPipe, len, rPipe, Math.PI / 2, angle, 0);
       }
     }
@@ -1136,6 +1278,35 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
   addSkyBridge(-22, 18.8, -16.5, 14.5);
   addSkyBridge( 22, 18.8, -17.0, 16.0);
 
+  // Photo-2 Signature Rooftop Fin-Fan Air-Cooler Banks perched atop Arterial Pipe Corridors & Zone Racks!
+  addAirCoolerDeck(-10.5, 13.6, -24, 5, true);
+  addAirCoolerDeck( 10.5, 13.6,  22, 5, true);
+  addAirCoolerDeck(-30.0, 13.6,  -2, 5, false);
+  addAirCoolerDeck( 30.0, 13.6,  42, 5, false);
+
+  // Photo-2 Signature 90° Vertical Pipe Waterfall Cascades & Crimson Valve Trees dropping down to Floodlit Aprons!
+  addPipeDropManifold(-10.5, -18, -1, 5, 10.6);
+  addPipeDropManifold(-10.5,  18, -1, 5, 10.6);
+  addPipeDropManifold( 10.5, -18,  1, 5, 10.6);
+  addPipeDropManifold( 10.5,  18,  1, 5, 10.6);
+  addPipeDropManifold(-10.5,  56, -1, 4, 10.6);
+  addPipeDropManifold( 10.5,  56,  1, 4, 10.6);
+
+  // 6 High-Mast Multi-Head Industrial Floodlight Towers bathing aprons & tank farms in platinum light!
+  addFloodlightMast(-15.5, -40, 28);
+  addFloodlightMast( 15.5, -40, 28);
+  addFloodlightMast(-15.5,  48, 28);
+  addFloodlightMast( 15.5,  48, 28);
+  addFloodlightMast(-48.0,  62, 26);
+  addFloodlightMast( 48.0,  62, 26);
+
+  // Illuminated Brushed-Aluminum Architectural Unit Identification Signage Panels (100% unobstructed sightlines!)
+  addUnitSign(0, 9.15, 44.98, 9.0, 1.28, 0, "MJC // REFINERY", "ZHENHAI-CLASS BACKEND PLANT", "#6ce6ff");
+  addUnitSign(-16.5, 18.0, -17.1, 4.6, 1.35, 0, "T-101", "JAVA & JUC CORE", "#6ce6ff");
+  addUnitSign( 14.5, 17.6, -10.1, 4.8, 1.35, 0, "F-301", "REDIS CRACKING", "#f8b848");
+  addUnitSign(-16.8, 17.2,  32.4, 4.6, 1.35, 0, "R-201", "INNODB MVCC", "#ff8a54");
+  addUnitSign( 16.0, 17.4,  33.4, 4.6, 1.35, 0, "C-401", "MCP AI AGENT", "#64e8b8");
+
   // 4 Pairs of Graceful Overhead Vertical Thermal Expansion Pipe Loops along Arterial Racks!
   [-34, 12, 58].forEach((lz) => {
     for (const sx of [-10.5, 10.5]) {
@@ -1318,66 +1489,67 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
       addBeacon(fx, h + 1.4, fz, idx * 0.9, 0.32);
     });
 
-    // 104 Surrounding Distant Distillation Columns & Open Blue Lattice Frames with Crisp Pinpoint Star-Lights!
-    for (let i = 0; i < 104; i++) {
-      const ang = (i / 104) * Math.PI * 2 + (rand() - 0.5) * 0.07;
-      const ring = i % 3 === 0 ? 82 + rand() * 38 : i % 3 === 1 ? 120 + rand() * 52 : 168 + rand() * 54;
+    // 148 Surrounding Distant Illuminated Distillation Columns & Open Blue Lattice Frames (Photo-1 Sparkling City!)
+    for (let i = 0; i < 148; i++) {
+      const ang = (i / 148) * Math.PI * 2 + (rand() - 0.5) * 0.06;
+      const ring = i % 3 === 0 ? 78 + rand() * 38 : i % 3 === 1 ? 116 + rand() * 54 : 164 + rand() * 58;
       const tx = Math.cos(ang) * ring, tz = Math.sin(ang) * ring;
       if ((Math.abs(tx) < 68 && tz > 66) || isNearCam(tx, tz, 30)) continue;
 
-      const h = 15 + rand() * 42, r = 1.15 + rand() * 1.85;
+      const h = 16 + rand() * 44, r = 1.15 + rand() * 1.9;
       B.cClad.add(tx, h / 2, tz, r, h, r);
-      const decks = 3 + Math.floor(rand() * 4);
+      const decks = 4 + Math.floor(rand() * 4);
       for (let d = 1; d <= decks; d++) {
-        const dy = 3.5 + (d / decks) * (h - 4.5);
-        B.cDark.add(tx, dy, tz, r + 0.78, 0.18, r + 0.78);
-        const lb = rand() < 0.30 ? B.pinAmber : B.pinWhite;
-        lb.add(tx + r + 0.65, dy + 0.22, tz, 0.14, 0.14, 0.14);
-        lb.add(tx - r - 0.65, dy + 0.22, tz, 0.14, 0.14, 0.14);
+        const dy = 3.2 + (d / decks) * (h - 4.2);
+        B.cDark.add(tx, dy, tz, r + 0.78, 0.16, r + 0.78);
+        const lb = rand() < 0.28 ? B.pinAmber : rand() < 0.80 ? B.pinWhite : B.pinCyan;
+        lb.add(tx + r + 0.65, dy + 0.22, tz, 0.13, 0.13, 0.13);
+        lb.add(tx - r - 0.65, dy + 0.22, tz, 0.13, 0.13, 0.13);
       }
-      if (h > 40) addBeacon(tx, h + 1.2, tz, rand() * 6.28, 0.26);
+      if (h > 38) addBeacon(tx, h + 1.2, tz, rand() * 6.28, 0.25);
 
       const sx = tx + r + 3.6, sw = 4.6 + rand() * 5.6, sh = h * (0.50 + rand() * 0.30);
-      for (const ox of [-sw / 2, sw / 2]) for (const oz of [-sw / 2, sw / 2]) B.blue.add(sx + ox, sh / 2, tz + oz, 0.28, sh, 0.28);
-      const floors = 3 + Math.floor(rand() * 4);
+      for (const ox of [-sw / 2, sw / 2]) for (const oz of [-sw / 2, sw / 2]) B.blue.add(sx + ox, sh / 2, tz + oz, 0.24, sh, 0.24);
+      const floors = 4 + Math.floor(rand() * 4);
       for (let f = 1; f <= floors; f++) {
         const fy = (f / floors) * sh;
-        B.blue.add(sx, fy, tz - sw / 2, sw, 0.22, 0.22);
-        B.blue.add(sx, fy, tz + sw / 2, sw, 0.22, 0.22);
-        (rand() < 0.28 ? B.pinAmber : B.pinWhite).add(sx, fy - 0.16, tz + sw / 2 + 0.14, 0.15, 0.15, 0.15);
-        if (f % 2 === 0) B.yellow.add(sx, fy + 0.75, tz + sw / 2, sw, 0.08, 0.08);
+        B.blue.add(sx, fy, tz - sw / 2, sw, 0.20, 0.20);
+        B.blue.add(sx, fy, tz + sw / 2, sw, 0.20, 0.20);
+        (rand() < 0.26 ? B.pinAmber : B.pinWhite).add(sx, fy - 0.16, tz + sw / 2 + 0.14, 0.13, 0.13, 0.13);
+        if (f % 2 === 0) B.yellow.add(sx, fy + 0.72, tz + sw / 2, sw, 0.06, 0.06);
       }
     }
 
-    // 36 Distant Compressor Halls + 28 Distant Storage Tanks
-    for (let i = 0; i < 36; i++) {
-      const ang = (i / 36) * Math.PI * 2 + 0.14, dist = 94 + rand() * 78;
+    // 48 Distant Floodlit Compressor Halls + 32 Distant Storage Tanks
+    for (let i = 0; i < 48; i++) {
+      const ang = (i / 48) * Math.PI * 2 + 0.14, dist = 90 + rand() * 82;
       const bx = Math.cos(ang) * dist, bz = Math.sin(ang) * dist;
       if ((Math.abs(bx) < 68 && bz > 64) || isNearCam(bx, bz, 30)) continue;
-      const bw = 10 + rand() * 14, bh = 5.5 + rand() * 6.5, bd = 8 + rand() * 10;
+      const bw = 10 + rand() * 14, bh = 5.5 + rand() * 7.0, bd = 8 + rand() * 10;
       B.dark.add(bx, bh / 2, bz, bw, bh, bd);
-      B.windowC.add(bx, bh * 0.68, bz + bd / 2 + 0.1, bw * 0.72, 0.24, 0.10);
+      B.windowC.add(bx, bh * 0.70, bz + bd / 2 + 0.1, bw * 0.78, 0.32, 0.10);
+      B.windowA.add(bx, bh * 0.36, bz + bd / 2 + 0.1, bw * 0.56, 0.24, 0.10);
     }
-    for (let i = 0; i < 28; i++) {
-      const ang = (i / 28) * Math.PI * 2 + 0.22, dist = 96 + rand() * 66;
+    for (let i = 0; i < 32; i++) {
+      const ang = (i / 32) * Math.PI * 2 + 0.22, dist = 94 + rand() * 68;
       const tx = Math.cos(ang) * dist, tz = Math.sin(ang) * dist;
       if ((Math.abs(tx) < 68 && tz > 62) || isNearCam(tx, tz, 30)) continue;
       const r = 4.2 + rand() * 3.0, h = 9.5 + rand() * 5.0;
       B.cWhite.add(tx, h / 2, tz, r, h, r);
-      B.pinCyan.add(tx, h + 0.45, tz, 0.14, 0.14, 0.14);
+      B.pinCyan.add(tx, h + 0.45, tz, 0.13, 0.13, 0.13);
     }
 
-    // 2,000 Pinpoint Coastal Refinery Horizon Micro-Lights (true DSLR twinkling night city!)
-    for (let i = 0; i < 2000; i++) {
+    // 3,200 Razor-Crisp Pinpoint Coastal Refinery Horizon Micro-Lights (endless sparkling Zhenhai night sea!)
+    for (let i = 0; i < 3200; i++) {
       const ang = rand() * Math.PI * 2;
-      const isBelt = i >= 1500;
-      const dist = isBelt ? 155 + rand() * 150 : 82 + rand() * 172;
+      const isBelt = i >= 2200;
+      const dist = isBelt ? 150 + rand() * 165 : 76 + rand() * 178;
       const lx = Math.cos(ang) * dist, lz = Math.sin(ang) * dist;
       if (Math.abs(lx) < 52 && lz > 72) continue;
-      const ly = isBelt ? 0.9 + rand() * 6.0 : 1.4 + Math.pow(rand(), 1.85) * 24;
-      const sz = isBelt ? 0.13 + rand() * 0.14 : 0.14 + rand() * 0.16;
+      const ly = isBelt ? 1.0 + rand() * 7.5 : 1.4 + Math.pow(rand(), 1.75) * 26;
+      const sz = isBelt ? 0.12 + rand() * 0.13 : 0.12 + rand() * 0.15;
       const pick = rand();
-      if (pick < 0.34) B.pinAmber.add(lx, ly, lz, sz, sz, sz);
+      if (pick < 0.30) B.pinAmber.add(lx, ly, lz, sz, sz, sz);
       else if (pick < 0.78) B.pinWhite.add(lx, ly, lz, sz, sz, sz);
       else B.pinCyan.add(lx, ly, lz, sz, sz, sz);
     }

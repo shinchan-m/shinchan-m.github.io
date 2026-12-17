@@ -3,18 +3,18 @@
    Swiss Aerospace Precision × Zhenhai Nocturnal Steel-Teal
    ============================================================ */
 :root {
-  --bg:           #02070d;
-  --glass:        rgba(4, 13, 21, 0.72);
-  --glass-strong: rgba(5, 16, 26, 0.88);
-  --line:         rgba(136, 208, 240, 0.14);
-  --line-strong:  rgba(164, 226, 252, 0.30);
-  --text:         #cbdce8;
-  --text-strong:  #f2f9fd;
-  --text-muted:   #7492a6;
-  --cyan:         #6ce6ff;
-  --amber:        #f5b841;
-  --red:          #ff5266;
-  --emerald:      #64e8b8;
+  --bg:           #030b13;
+  --glass:        rgba(5, 17, 29, 0.58);
+  --glass-strong: rgba(6, 19, 32, 0.84);
+  --line:         rgba(164, 224, 250, 0.17);
+  --line-strong:  rgba(196, 238, 255, 0.34);
+  --text:         #d4e4ef;
+  --text-strong:  #f7fbff;
+  --text-muted:   #86a6bc;
+  --cyan:         #78ebff;
+  --amber:        #f8c654;
+  --red:          #ff596c;
+  --emerald:      #6cf0c2;
   --font-sans:    "Inter", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
   --font-serif:   "Noto Serif SC", "Songti SC", Georgia, serif;
   --font-mono:    "JetBrains Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
@@ -90,10 +90,11 @@ html, body {
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  background: linear-gradient(180deg, rgba(2, 9, 16, 0.86) 0%, rgba(2, 9, 16, 0.36) 100%);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: linear-gradient(180deg, rgba(4, 14, 24, 0.78) 0%, rgba(4, 14, 24, 0.34) 100%);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
   border-bottom: 1px solid var(--line);
+  box-shadow: inset 0 -1px 0 rgba(210, 242, 255, 0.06);
 }
 
 .hud-brand {
@@ -234,8 +235,9 @@ html, body {
   border: 1px solid var(--line);
   border-left: 2px solid var(--cyan);
   background: var(--glass);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(20px) saturate(145%);
+  -webkit-backdrop-filter: blur(20px) saturate(145%);
+  box-shadow: 0 18px 48px rgba(0, 8, 18, 0.42), inset 0 1px 0 rgba(215, 244, 255, 0.12);
   display: flex;
   flex-direction: column;
   gap: 7px;
@@ -523,18 +525,18 @@ html, body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 9px;
-  border-radius: 4px;
-  border: 1px solid rgba(152, 218, 248, 0.24);
-  background: rgba(3, 12, 20, 0.72);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+  padding: 3px 8px;
+  border-radius: 3px;
+  border: 1px solid rgba(186, 232, 252, 0.28);
+  background: rgba(5, 18, 30, 0.56);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
   font-family: var(--font-mono);
-  font-size: 9.5px;
-  letter-spacing: 0.1em;
+  font-size: 9px;
+  letter-spacing: 0.12em;
   color: var(--text-strong);
   white-space: nowrap;
-  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 8px 24px rgba(0, 6, 14, 0.38), inset 0 1px 0 rgba(220, 245, 255, 0.14);
   transition: border-color 180ms ease, background-color 180ms ease, transform 180ms ease;
 }
 .zone-marker:hover .zm-pill,
