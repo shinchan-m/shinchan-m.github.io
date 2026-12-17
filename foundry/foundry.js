@@ -447,6 +447,7 @@ function setAtmosphereMood(mood) {
     plant.matMistCone.uniforms.uOpacity.value = 0.036;
     plant.matVolBeam.uniforms.uOpacity.value = 0.072;
     plant.harborWaterMat.uniforms.uSkyColor.value.setHex(0x3a526e);
+    plant.harborWaterMat.uniforms.uSunriseGlow.value = 1.0;
     plant.harborWaterMat.uniforms.uFogColor.value.setHex(0x18283c);
     plant.harborWaterMat.uniforms.uFogDensity.value = 0.0018;
     pipeline.matTonemap.uniforms.uExposure.value = 1.28;
@@ -475,6 +476,7 @@ function setAtmosphereMood(mood) {
     plant.matMistCone.uniforms.uOpacity.value = 0.105;
     plant.matVolBeam.uniforms.uOpacity.value = 0.195;
     plant.harborWaterMat.uniforms.uSkyColor.value.setHex(0x123247);
+    plant.harborWaterMat.uniforms.uSunriseGlow.value = 0.0;
     plant.harborWaterMat.uniforms.uFogColor.value.setHex(0x05121d);
     plant.harborWaterMat.uniforms.uFogDensity.value = 0.0024;
     pipeline.matTonemap.uniforms.uExposure.value = 1.34;
@@ -503,6 +505,7 @@ function setAtmosphereMood(mood) {
     plant.matMistCone.uniforms.uOpacity.value = 0.068;
     plant.matVolBeam.uniforms.uOpacity.value = 0.135;
     plant.harborWaterMat.uniforms.uSkyColor.value.setHex(0x163b52);
+    plant.harborWaterMat.uniforms.uSunriseGlow.value = 0.0;
     plant.harborWaterMat.uniforms.uFogColor.value.setHex(0x061522);
     plant.harborWaterMat.uniforms.uFogDensity.value = 0.0020;
     pipeline.matTonemap.uniforms.uExposure.value = 1.32;
@@ -1060,11 +1063,29 @@ function closeMockExam() {
 }
 function startMockExam() {
   closeRadar(); closeWorkstation(); stopWalkthrough(); setCinemaMode(false);
-  const zoneIds = Object.keys(ZONES).slice().sort(() => Math.random() - 0.5).slice(0, 5);
-  const questions = zoneIds.map((zid) => {
-    const z = ZONES[zid], dIdx = Math.floor(Math.random() * z.drills.length);
-    return { zoneId: zid, drillIdx: dIdx, zone: z, drill: z.drills[dIdx], picked: null, correct: false };
-  });
+  // Spaced-repetition smart selection: prioritize unreviewed wrong drills first, then unpassed drills across zones!
+  const questions = [];
+  const usedKeys = new Set();
+  const wrongKeys = Object.keys(store.drillsWrong || {}).sort(() => Math.random() - 0.5).slice(0, 3);
+  for (const wk of wrongKeys) {
+    const [zid, idxStr] = wk.split("-");
+    const z = ZONES[zid], dIdx = Number(idxStr);
+    if (z && z.drills[dIdx]) {
+      usedKeys.add(wk);
+      questions.push({ zoneId: zid, drillIdx: dIdx, zone: z, drill: z.drills[dIdx], picked: null, correct: false, isRetry: true });
+    }
+  }
+  const zoneIds = Object.keys(ZONES).slice().sort(() => Math.random() - 0.5);
+  for (const zid of zoneIds) {
+    if (questions.length >= 5) break;
+    const z = ZONES[zid];
+    const unpassed = z.drills.map((_, i) => i).filter((i) => !store.drillsPassed[`${zid}-${i}`] && !usedKeys.has(`${zid}-${i}`));
+    const pool = unpassed.length ? unpassed : z.drills.map((_, i) => i).filter((i) => !usedKeys.has(`${zid}-${i}`));
+    if (!pool.length) continue;
+    const dIdx = pool[Math.floor(Math.random() * pool.length)];
+    usedKeys.add(`${zid}-${dIdx}`);
+    questions.push({ zoneId: zid, drillIdx: dIdx, zone: z, drill: z.drills[dIdx], picked: null, correct: false, isRetry: false });
+  }
   examState = { questions, idx: 0, secLeft: 180, finished: false };
   if (examTick) clearInterval(examTick);
   examTick = setInterval(() => {
@@ -1081,7 +1102,7 @@ function startMockExam() {
 function renderMockExamStep() {
   if (!examState || !examBody) return;
   const item = examState.questions[examState.idx], z = item.zone;
-  if (examProg) examProg.textContent = `MOCK INTERVIEW · Q${examState.idx + 1} / 5 · ${z.short}`;
+  if (examProg) examProg.textContent = `EXAM · Q${examState.idx + 1}/5 · ${z.short}${item.isRetry ? " · ⚡ 错题复测" : ""}`;
   examPanel?.style.setProperty("--wt-accent", z.accentHex);
   setAutoOrbit(false); flyTo(z.camPos, z.focusPos);
   selectedZoneId = z.id; syncMasteryUI();
@@ -1468,6 +1489,7 @@ function animate(now) {
   for (let i = 0; i < plant.fanRotors.length; i++) plant.fanRotors[i].rotation.y += dt * (4.5 + i * 0.4);
   if (plant.radarDish) plant.radarDish.rotation.y += dt * 1.15;
   plant.craneTrolley.position.x = -30 + Math.sin(t * 0.28) * 9.5;
+  if (plant.craneHook) plant.craneHook.rotation.z = -Math.cos(t * 0.28) * 0.065;
   for (const sh of plant.shuttles) {
     sh.z += sh.dirZ * sh.speed * dt;
     if (sh.dirZ < 0 && sh.z < -98) sh.z = 122;

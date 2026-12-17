@@ -74,6 +74,17 @@ export const ZONES = {
         ],
         answer: 1,
         explain: "偏向锁假设锁总由同一线程反复重入；现代高并发服务端（线程池/Netty/Spring）普遍存在多线程交替抢锁，批量撤销偏向锁触发 SafePoint 停顿，反而拖累吞吐，故 JDK 15 起默认禁用。"
+      },
+      {
+        q: "ReentrantLock 底层基于 AQS（AbstractQueuedSynchronizer），非公平锁（默认）为何吞吐量通常显著高于公平锁？",
+        options: [
+          "非公平锁不使用 volatile state 字段",
+          "新到来线程可直接 CAS 抢占锁，避免每次都将正在运行的线程挂起再唤醒 CLH 队列头节点所产生的内核态上下文切换开销",
+          "公平锁不支持可重入",
+          "非公平锁底层用的是 synchronized 字节码"
+        ],
+        answer: 1,
+        explain: "线程唤醒（LockSupport.unpark）到真正拿到 CPU 调度存在微秒级延迟。非公平锁允许刚释放锁瞬间到达的活跃线程直接 CAS 插队完成短临界区，大幅减少线程阻塞/唤醒的上下文切换次数。"
       }
     ]
   },
@@ -145,6 +156,17 @@ export const ZONES = {
         ],
         answer: 2,
         explain: "type=ALL 代表全表扫描，叠加 Using filesort（无法利用索引顺序需内存/磁盘外排）与 Using temporary（建临时表分组/去重），百万行表下极易打满 CPU 与磁盘 I/O。"
+      },
+      {
+        q: "MySQL InnoDB 事务提交采用 Redo Log（WAL）与 Binlog 两阶段提交（2PC），若在写入 Binlog 后、写 Redo Log commit 标记前突然断电，重启崩溃恢复会如何处理？",
+        options: [
+          "直接回滚该事务，因为 Redo Log 还没有 commit 标记",
+          "检查处于 prepare 状态的 Redo Log 中的 XID，发现 Binlog 中该事务已完整落盘，则直接提交该事务以保证主从复制一致",
+          "清空整个 ibdata1 表空间",
+          "要求 DBA 手动删除 Binlog 后才能启动"
+        ],
+        answer: 1,
+        explain: "崩溃恢复以“Redo prepare + Binlog 完整（同 XID）”为提交判定准绳：只要 Binlog 已写全（可能已同步给从库），重启时即使 Redo 未打 commit 标记也会自动补提交，确保主库恢复状态与从库严格一致。"
       }
     ]
   },
@@ -215,6 +237,17 @@ export const ZONES = {
         ],
         answer: 1,
         explain: "DEL 是同步阻塞释放内存，删百万级元素大 Key 会卡死 Redis 主线程数百毫秒；UNLINK 仅 O(1) 从全局字典摘除并交给后台 BIO 线程异步回收，超大集合建议 HSCAN + 分批 HDEL 更平稳。"
+      },
+      {
+        q: "高并发读多写少场景下，为了最大限度降低 Redis 与 MySQL 双写不一致，且保证“删缓存失败”也能最终收敛，大厂最稳妥的工程方案是？",
+        options: [
+          "先删缓存再更新 MySQL，不用重试",
+          "业务代码同步更新 MySQL 后删除缓存，并配合 Canal 订阅 MySQL Binlog 异步重试删除缓存（兼顾解耦与最终一致）",
+          "只写 Redis，每天凌晨同步一次 MySQL",
+          "给每个读请求都加全局分布式写锁"
+        ],
+        answer: 1,
+        explain: "Cache-Aside（先更 DB 再删缓存）概率上几乎消除脏写，但业务进程在更完 DB 后可能宕机导致删缓存丢失。接入 Canal 消费 Binlog 异步删缓存 + 失败重试（MQ 死信兜底），既无业务侵入又能保障最终一致。"
       }
     ]
   },
@@ -287,6 +320,17 @@ export const ZONES = {
         ],
         answer: 1,
         explain: "Spring 声明式事务通过代理拦截外部调用开启/提交事务。类内自调用走的是原始 target 的 this 指针，完全跳过代理。解法：拆分独立 Service Bean（最推荐）或注入自身代理。"
+      },
+      {
+        q: "企业级 Java AI Agent 接入内部文档库做 RAG 时，相比单纯向量 Top-K 检索，引入“BM25 关键词 + 向量双路召回 → RRF 融合 → Cross-Encoder Rerank”的核心收益是？",
+        options: [
+          "可以省去分词器与向量数据库",
+          "补齐纯向量对精确错误码/表名/订单号等字面词不敏感的短板，并通过交叉编码器精排显著提升 Top-3 上下文信噪比、抑制大模型幻觉",
+          "让单次调用 Token 消耗增加 10 倍",
+          "绕过 LLM 的 Context Window 限制"
+        ],
+        answer: 1,
+        explain: "纯 Embedding 对专有名词、报错码（如 ORA-01555、sizeCtl）召回极弱；BM25 精确匹配字面词、向量捕获语义，经 RRF（倒数排名融合）去重后由 Cross-Encoder 精排，能把高质量片段压入极短上下文中，大幅提升问答准确率。"
       }
     ]
   },
@@ -359,6 +403,17 @@ export const ZONES = {
         ],
         answer: 1,
         explain: "top -Hp 锁定 OS 线程号，转 16 进制对应 JVM 线程栈里的 nid=0x...，jstack 直接精确打印正在疯狂消耗 CPU 的源码行号；装有 Arthas 时一条 `thread -n 3` 3 秒出结果。"
+      },
+      {
+        q: "高并发大促压测期间，Linux 服务端出现大量客户端连接超时但 CPU 却不高，ss -lnt 显示 Recv-Q 长期打满接近 Send-Q，最可能遇到了什么网络瓶颈？",
+        options: [
+          "DNS 根服务器宕机",
+          "TCP 全连接队列（Accept Queue，受限于 min(somaxconn, backlog)）溢出导致内核丢弃三次握手 ACK 包，需调大 net.core.somaxconn 与应用 backlog 并排查 accept 线程阻塞",
+          "本地回环地址 127.0.0.1 被禁用",
+          "磁盘 inode 耗尽"
+        ],
+        answer: 1,
+        explain: "ss -lnt 中 LISTEN 状态的 Send-Q 即全连接队列上限，Recv-Q 为当前堆积待 accept 连接数。配合 `netstat -s | grep -i listen` 若见 overflowed 飙升，即确认为全连接队列打满，需同步调优内核 somaxconn 与 Tomcat/Netty acceptCount。"
       }
     ]
   },
@@ -431,6 +486,17 @@ export const ZONES = {
         ],
         answer: 1,
         explain: "62^7 = 3,521,614,606,208（3.5 万亿）。哈希截断存在碰撞风险必须每次查 DB 回表重试；号段发号器（如 Leaf-Segment）转 Base62 零碰撞、吞吐极高，配合 Redis 缓存热点短链即可扛十万级 QPS。"
+      },
+      {
+        q: "在电商下单扣库存 + 发积分的跨微服务场景中，为什么高并发互联网大厂普遍采用“本地消息表（Transactional Outbox）+ MQ 最终一致性”而非传统 XA 两阶段强一致事务？",
+        options: [
+          "MySQL 根本不支持 XA 语法",
+          "XA 强一致需在协调期间长期持有多个库的底层行锁，并发吞吐骤降且单点故障易锁死；本地消息表借同一库 ACID 事务原子落盘业务与事件，异步投递 MQ + 消费幂等即可实现高吞吐最终一致",
+          "本地消息表不需要数据库事务",
+          "MQ 可以在不落盘的情况下永不丢消息"
+        ],
+        answer: 1,
+        explain: "XA/2PC 在跨网络 RTT 期间锁住多节点数据库资源，高并发下极易雪崩。Outbox 模式把“写订单”和“写待发事件表”放进同一个本地 InnoDB 事务保证原子性，后台轮询或 Debezium/Canal 转发至 MQ，下游幂等消费即可兼顾高吞吐与零丢单。"
       }
     ]
   }

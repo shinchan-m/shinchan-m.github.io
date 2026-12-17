@@ -1095,8 +1095,9 @@ export function createHarborWaterMaterial() {
       uTime:       { value: 0 },
       uDeepColor:  { value: new THREE.Color(0x030c14) },
       uSkyColor:   { value: new THREE.Color(0x143850) },
-      uGlowAmber:  { value: new THREE.Color(0xffb454) },
-      uFogColor:   { value: new THREE.Color(0x061522) },
+      uGlowAmber:   { value: new THREE.Color(0xffb454) },
+      uSunriseGlow: { value: 0.0 },
+      uFogColor:    { value: new THREE.Color(0x061522) },
       uFogDensity: { value: 0.0019 }
     },
     vertexShader: /* glsl */ `
@@ -1112,6 +1113,7 @@ export function createHarborWaterMaterial() {
       uniform vec3 uDeepColor;
       uniform vec3 uSkyColor;
       uniform vec3 uGlowAmber;
+      uniform float uSunriseGlow;
       uniform vec3 uFogColor;
       uniform float uFogDensity;
       varying vec3 vWorldPos;
@@ -1133,10 +1135,17 @@ export function createHarborWaterMaterial() {
         vec3 col = mix(uDeepColor, uSkyColor * 1.35, fresnel);
 
         // Shimmering vertical golden reflection columns dancing under Ningbo Bay Cable-Stayed Bridge (z = -248)!
-        float bridgeBand = exp(-abs(vWorldPos.z + 248.0) * 0.022);
+        float bridgeBand = exp(-abs(vWorldPos.z + 248.0) * 0.020);
         float lampWave = 0.5 + 0.5 * cos(vWorldPos.x * 0.571); // aligns with 11m bridge streetlamps!
         float glitter = pow(max(0.0, dot(reflect(-V, N), normalize(vec3(0.0, 0.16, -1.0)))), 14.0);
-        col += uGlowAmber * bridgeBand * (0.28 + 0.72 * lampWave) * (0.22 + glitter * 2.8);
+        col += uGlowAmber * bridgeBand * (0.34 + 0.78 * lampWave) * (0.26 + glitter * 3.0);
+
+        // Luminous peach-gold coastal sunrise shimmer path across Ningbo Bay ripples in Dawn mood!
+        if (uSunriseGlow > 0.01) {
+          float sunPath = exp(-abs(vWorldPos.x) * 0.0085) * smoothstep(-195.0, -290.0, vWorldPos.z);
+          float sunGlint = pow(max(0.0, dot(reflect(-V, N), normalize(vec3(0.0, 0.10, -1.0)))), 9.0);
+          col += vec3(0.85, 0.52, 0.34) * uSunriseGlow * sunPath * (0.28 + sunGlint * 1.9);
+        }
 
         // Cool cyan-silver harbor shoreline reflection from coastal refinery lights
         float shoreGlow = exp(-max(0.0, -(vWorldPos.z + 195.0)) * 0.015);

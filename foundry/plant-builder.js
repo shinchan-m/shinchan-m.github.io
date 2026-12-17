@@ -1260,15 +1260,20 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
     fanRotors.push(rotor);
   }
   const craneTrolley = new THREE.Group();
+  const craneHook = new THREE.Group();
   {
     const bridge = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.65, 19.6), matYellow);
     const hoist = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.1, 2.2), matDarkSteel);
     hoist.position.set(0, -0.75, 2.5);
-    const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 3.2, 6), matPipeSilver);
-    cable.position.set(0, -2.5, 2.5);
     const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), matPinAmber);
     lamp.position.set(0, -1.35, 2.5);
-    craneTrolley.add(bridge, hoist, cable, lamp);
+    craneHook.position.set(0, -1.25, 2.5);
+    const cable = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 3.2, 6), matPipeSilver);
+    cable.position.y = -1.6;
+    const hookBlock = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.52, 0.42), matYellow);
+    hookBlock.position.y = -3.3;
+    craneHook.add(cable, hookBlock);
+    craneTrolley.add(bridge, hoist, lamp, craneHook);
     craneTrolley.position.set(-28, 17.2, 22);
     scene.add(craneTrolley);
   }
@@ -1936,6 +1941,21 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
   createLngShip(-95, -282,  1, 4.2);
   createLngShip(110, -326, -1, 3.6);
 
+  /* --- 4 NINGBO BAY SHIPPING CHANNEL MARITIME NAVIGATION BUOYS (Starboard Emerald & Port Ruby!) --- */
+  const matBuoyGreen = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.55, 5.2, 3.2), toneMapped: false });
+  [
+    [-108, -226, false], [ 108, -226, true],
+    [-124, -296, false], [ 124, -296, true]
+  ].forEach(([bx, bz, isGreen]) => {
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 1.2, 1.8, 10), isGreen ? matTealMotor : matRedPaint);
+    base.position.set(bx, 0.9, bz);
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.22, 2.4, 8), matDarkSteel);
+    mast.position.set(bx, 2.9, bz);
+    const light = new THREE.Mesh(new THREE.SphereGeometry(0.32, 8, 8), isGreen ? matBuoyGreen : matPinRed);
+    light.position.set(bx, 4.2, bz);
+    scene.add(base, mast, light);
+  });
+
   /* --- LIVE MOVING HIGHWAY TRAFFIC LIGHTS GLIDING ACROSS NINGBO BAY CABLE-STAYED BRIDGE (z = -248) --- */
   const bridgeCars = [];
   const carHeadGeo = new THREE.SphereGeometry(0.28, 6, 6);
@@ -1990,6 +2010,7 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
     bridgeCars,
     lighthousePivot,
     radarDish,
-    craneTrolley
+    craneTrolley,
+    craneHook
   };
 }

@@ -1916,7 +1916,7 @@
       var wrong = Object.keys(st.drillsWrong || {}).length;
       var pct = Math.min(100, Math.round((done / 32) * 100));
       txtEl.textContent =
-        "LIVE TWIN · " + pct + "% · " + done + "/32 考点 · " + drills + "/24 压测" +
+        "LIVE TWIN · " + pct + "% · " + done + "/32 考点 · " + drills + "/30 压测" +
         (wrong ? " · " + wrong + " 错题" : "");
     } catch (e) {}
   })();
