@@ -1280,8 +1280,16 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
   for (const tz of [54, 69]) {
     B.blue.add(-31.5, 12.2, tz, 4.2, 0.24, 1.3);
     addGratePanel(-31.5, 12.35, tz, 4.1, 1.25);
-    B.yellow.add(-31.5, 13.1, tz - 0.62, 4.2, 0.06, 0.06);
-    B.yellow.add(-31.5, 13.1, tz + 0.62, 4.2, 0.06, 0.06);
+    B.yellow.add(-31.5, 13.1, tz - 0.62, 4.2, 0.05, 0.05);
+    B.yellow.add(-31.5, 13.1, tz + 0.62, 4.2, 0.05, 0.05);
+    // Overhead stainless vapor-recovery manifold plumbing Zone E tank roofs straight into arterial pipe rack!
+    const tCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-25, 13.6, tz),
+      new THREE.Vector3(-18, 14.5, tz),
+      new THREE.Vector3(-12.5, 12.8, tz),
+      new THREE.Vector3(-10.5, 11.4, tz)
+    ]);
+    scene.add(new THREE.Mesh(new THREE.TubeGeometry(tCurve, 18, 0.22, 10, false), matPipeSilver));
   }
   addSteelCathedral(-16, 62, 10, 26, 2, 4.4, false);
 
@@ -1681,19 +1689,23 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
         B.pinAmber.add(bx + 15, h + 22.8, bz, 0.34, 0.34, 0.34);
       }
     }
-    const bz = -248, deckY = 14.5;
-    B.dark.add(0, deckY, bz, 360, 1.2, 4.2);
-    for (let bx = -165; bx <= 165; bx += 11) B.pinAmber.add(bx, deckY + 1.2, bz + 1.4, 0.22, 0.22, 0.22);
-    for (const px of [-64, 64]) {
-      addStrut(B.blue, px - 5.5, 0, bz, px - 1.2, 62, bz, 1.15);
-      addStrut(B.blue, px + 5.5, 0, bz, px + 1.2, 62, bz, 1.15);
-      B.blue.add(px, 32, bz, 7.2, 1.2, 1.2);
-      B.blue.add(px, 52, bz, 4.4, 1.0, 1.0);
-      addBeacon(px, 63.5, bz, px * 0.04, 0.42);
-      for (let c = 1; c <= 6; c++) {
-        const span = c * 9.5, topY = 58 - c * 3.8;
-        addStrut(B.cPipe, px, topY, bz, px - span, deckY + 0.6, bz, 0.09);
-        addStrut(B.cPipe, px, topY, bz, px + span, deckY + 0.6, bz, 0.09);
+    const bz = -248, deckY = 15.5;
+    B.dark.add(0, deckY, bz, 440, 1.4, 4.8);
+    for (let bx = -210; bx <= 210; bx += 9) B.pinAmber.add(bx, deckY + 1.3, bz + 1.6, 0.24, 0.24, 0.24);
+    // Monumental 84m Twin Diamond A-Pylons with 12 Pairs of Silver Stay-Cables & Pylon Uplights!
+    for (const px of [-68, 68]) {
+      addStrut(B.blue, px - 7.5, 0, bz, px - 1.4, 84, bz, 1.35);
+      addStrut(B.blue, px + 7.5, 0, bz, px + 1.4, 84, bz, 1.35);
+      B.blue.add(px, 28, bz, 11.2, 1.4, 1.4);
+      B.blue.add(px, 54, bz, 7.2, 1.2, 1.2);
+      B.blue.add(px, 74, bz, 4.2, 1.0, 1.0);
+      addFixture(px, 55.2, bz + 1.0, "white", 0.28);
+      addFixture(px, 75.2, bz + 1.0, "cyan", 0.24);
+      addBeacon(px, 85.8, bz, px * 0.04, 0.48);
+      for (let c = 1; c <= 12; c++) {
+        const span = c * 6.8, topY = 80 - c * 2.8;
+        addStrut(B.cPipe, px, topY, bz, px - span, deckY + 0.8, bz, 0.085);
+        addStrut(B.cPipe, px, topY, bz, px + span, deckY + 0.8, bz, 0.085);
       }
     }
   })();

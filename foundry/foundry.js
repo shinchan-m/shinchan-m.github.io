@@ -5,7 +5,7 @@
  */
 import * as THREE from "./vendor/three.module.min.js";
 import { ZONES, WALKTHROUGHS } from "./learning-data.js";
-import { createSkyTexture, createSteamTexture, createSparkTexture, CinemaRenderPipeline } from "./textures-bloom.js";
+import { createCinemaSkyMaterial, createSteamTexture, createSparkTexture, CinemaRenderPipeline } from "./textures-bloom.js";
 import { buildRefineryPlant } from "./plant-builder.js";
 
 const canvas = document.getElementById("refinery-canvas");
@@ -156,14 +156,9 @@ const _reflVP = new THREE.Matrix4();
   scene.environment = rt.texture;
 })();
 
-/* 3 Cinema Sky Domes (Steel-Teal Night / Rain / 5:30 AM Dawn) */
-const skyTextures = {
-  night: createSkyTexture("night"),
-  rain:  createSkyTexture("rain"),
-  dawn:  createSkyTexture("dawn")
-};
-const skyMat = new THREE.MeshBasicMaterial({ map: skyTextures.night, side: THREE.BackSide, fog: false, depthWrite: false });
-const skyDome = new THREE.Mesh(new THREE.SphereGeometry(540, 40, 24), skyMat);
+/* Procedural GLSL Nocturnal Coastal Cloud-Deck Sky Dome (Light-Polluted Refinery Underglow + Drifting Clouds!) */
+const skyMat = createCinemaSkyMaterial();
+const skyDome = new THREE.Mesh(new THREE.SphereGeometry(620, 48, 28), skyMat);
 scene.add(skyDome);
 
 /* ==========================================================
@@ -352,12 +347,17 @@ HITBOXES.forEach((hb) => {
  * ========================================================== */
 let activeMood = "night";
 function setAtmosphereMood(mood) {
-  if (!skyTextures[mood]) mood = "night";
+  if (!["night", "rain", "dawn"].includes(mood)) mood = "night";
   activeMood = mood;
-  skyMat.map = skyTextures[mood];
-  skyMat.needsUpdate = true;
 
   if (mood === "dawn") {
+    skyMat.uniforms.uZenithColor.value.setHex(0x0c1b36);
+    skyMat.uniforms.uMidColor.value.setHex(0x234268);
+    skyMat.uniforms.uHorizonColor.value.setHex(0x886458);
+    skyMat.uniforms.uCloudGlow.value.setHex(0xae7f6c);
+    skyMat.uniforms.uWarmGlow.value.setHex(0xc88254);
+    skyMat.uniforms.uCloudCover.value = 0.54;
+    skyMat.uniforms.uStarVis.value = 0.10;
     scene.background.setHex(0x162538);
     scene.fog.color.setHex(0x18283c);
     scene.fog.density = 0.0018;
@@ -379,6 +379,13 @@ function setAtmosphereMood(mood) {
     pipeline.matTonemap.uniforms.uHazeColor.value.setHex(0x28435d);
     pipeline.matTonemap.uniforms.uHazeStrength.value = 0.68;
   } else if (mood === "rain") {
+    skyMat.uniforms.uZenithColor.value.setHex(0x050e18);
+    skyMat.uniforms.uMidColor.value.setHex(0x0b1f31);
+    skyMat.uniforms.uHorizonColor.value.setHex(0x183f58);
+    skyMat.uniforms.uCloudGlow.value.setHex(0x285d7d);
+    skyMat.uniforms.uWarmGlow.value.setHex(0x46342a);
+    skyMat.uniforms.uCloudCover.value = 0.74;
+    skyMat.uniforms.uStarVis.value = 0.0;
     scene.background.setHex(0x05121d);
     scene.fog.color.setHex(0x05121d);
     scene.fog.density = 0.0024;
@@ -400,6 +407,13 @@ function setAtmosphereMood(mood) {
     pipeline.matTonemap.uniforms.uHazeColor.value.setHex(0x123247);
     pipeline.matTonemap.uniforms.uHazeStrength.value = 0.88;
   } else {
+    skyMat.uniforms.uZenithColor.value.setHex(0x05101c);
+    skyMat.uniforms.uMidColor.value.setHex(0x0c2438);
+    skyMat.uniforms.uHorizonColor.value.setHex(0x22526e);
+    skyMat.uniforms.uCloudGlow.value.setHex(0x367494);
+    skyMat.uniforms.uWarmGlow.value.setHex(0x623e2e);
+    skyMat.uniforms.uCloudCover.value = 0.54;
+    skyMat.uniforms.uStarVis.value = 0.65;
     scene.background.setHex(0x061522);
     scene.fog.color.setHex(0x061522);
     scene.fog.density = 0.0020;
@@ -834,18 +848,37 @@ function updateProjectedMarkers() {
   }
 }
 
-/* Cinema Showreel + 5-Question Timed Mock Exam */
+/* Cinema Showreel + Documentary Shot Captions + 5-Question Timed Mock Exam */
 const btnCinema = document.getElementById("btn-cinema");
 const btnCinemaExit = document.getElementById("btn-cinema-exit");
+const cinemaCapEl = document.getElementById("cinema-caption");
 const SHOWREEL_KEYS = ["aerial", "tower", "furnace", "boulevard", "tanks", "harbor"];
+const SHOT_META = {
+  aerial:    ["SHOT 01 / 06", "ZHENHAI ARTERIAL AXIS · 28MM TELEPHOTO"],
+  tower:     ["SHOT 02 / 06", "ZONE A · 62M JAVA & JUC FRACTIONATOR"],
+  furnace:   ["SHOT 03 / 06", "ZONE C · REDIS THERMAL CRACKING BAY"],
+  boulevard: ["SHOT 04 / 06", "OBSIDIAN RAIN MIRROR · ARTERIAL CANYON"],
+  tanks:     ["SHOT 05 / 06", "ZONES E & F · WELDED HORTONSPHERE FARM"],
+  harbor:    ["SHOT 06 / 06", "NINGBO BAY PENINSULA · 84M STAYED BRIDGE"]
+};
 let showreelActive = false, showreelIdx = 0, showreelTimer = 0;
+
+function updateCinemaCaption(key) {
+  if (!cinemaCapEl || !SHOT_META[key]) return;
+  const [tag, title] = SHOT_META[key];
+  cinemaCapEl.innerHTML = `<span>${tag}</span><em>${title}</em>`;
+}
+updateCinemaCaption("aerial");
 
 function setCinemaMode(on) {
   document.body.classList.toggle("is-cinema", !!on);
   btnCinema?.setAttribute("aria-pressed", on ? "true" : "false");
   if (!on) btnCinema?.blur();
   showreelActive = !!on; showreelTimer = 0;
-  if (on) { closeRadar(); closeWorkstation(); stopWalkthrough(); closeMockExam(); setAutoOrbit(true); }
+  if (on) {
+    closeRadar(); closeWorkstation(); stopWalkthrough(); closeMockExam(); setAutoOrbit(true);
+    updateCinemaCaption(SHOWREEL_KEYS[showreelIdx] || "aerial");
+  }
 }
 btnCinema?.addEventListener("click", () => setCinemaMode(!document.body.classList.contains("is-cinema")));
 btnCinemaExit?.addEventListener("click", () => setCinemaMode(false));
@@ -1177,7 +1210,7 @@ function animate(now) {
   }
   if (showreelActive && !isDown) {
     showreelTimer += dt;
-    if (showreelTimer > 9.5) { showreelTimer = 0; showreelIdx = (showreelIdx + 1) % SHOWREEL_KEYS.length; const k = SHOWREEL_KEYS[showreelIdx]; flyTo(CAM_PRESETS[k].pos, CAM_PRESETS[k].target); }
+    if (showreelTimer > 9.5) { showreelTimer = 0; showreelIdx = (showreelIdx + 1) % SHOWREEL_KEYS.length; const k = SHOWREEL_KEYS[showreelIdx]; flyTo(CAM_PRESETS[k].pos, CAM_PRESETS[k].target); updateCinemaCaption(k); }
   }
   if (autoOrbit && !isDown) desiredSph.theta += dt * (showreelActive ? 0.036 : 0.048);
 
@@ -1229,6 +1262,15 @@ function animate(now) {
   eAttr.needsUpdate = true;
   plant.harborWaterMat.uniforms.uTime.value = t;
   plant.matVolBeam.uniforms.uTime.value = t;
+  skyMat.uniforms.uTime.value = t;
+  // Subtle silent distant coastal cloud sheet-lightning pulse in rain mood (every ~16s)
+  if (activeMood === "rain") {
+    const cyc = (t % 16.5);
+    const flash = cyc < 0.28 ? Math.sin((cyc / 0.28) * Math.PI) * 0.95 : (cyc > 0.36 && cyc < 0.56 ? Math.sin(((cyc - 0.36) / 0.20) * Math.PI) * 0.55 : 0.0);
+    skyMat.uniforms.uLightning.value = flash;
+  } else {
+    skyMat.uniforms.uLightning.value = 0.0;
+  }
 
   // Rising steam plumes
   const activeSim = activeWalkthrough ? WALKTHROUGHS[activeWalkthrough].simKind : "nominal";

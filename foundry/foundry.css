@@ -729,6 +729,33 @@ body.is-cinema .cinema-exit-pill:hover {
   border-color: var(--line-strong);
   color: var(--text-strong);
 }
+.cinema-caption {
+  position: fixed;
+  left: 24px;
+  bottom: 22px;
+  z-index: 32;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 12px;
+  border-radius: 3px;
+  border: 1px solid rgba(196, 228, 248, 0.18);
+  border-left: 2px solid rgba(198, 232, 252, 0.65);
+  background: rgba(3, 10, 18, 0.48);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.14em;
+  color: rgba(235, 246, 255, 0.86);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(8px);
+  transition: opacity 420ms var(--ease), transform 420ms var(--ease);
+}
+.cinema-caption span { color: var(--cyan); font-weight: 600; }
+.cinema-caption em { font-style: normal; color: rgba(214, 232, 246, 0.78); }
+body.is-cinema .cinema-caption { opacity: 1; transform: translateY(0); }
 .radar-grid {
   margin-top: 16px;
   display: grid;

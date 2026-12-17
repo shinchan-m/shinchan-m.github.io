@@ -472,13 +472,20 @@ export function createRefineryGroundTextures() {
   wtx.fillRect(roadX + roadW * 0.20, 0, roadW * 0.12, S);
   wtx.fillRect(roadX + roadW * 0.68, 0, roadW * 0.12, S);
 
-  // Crisp bright white road shoulders & luminous amber dashed center median
+  // Crisp bright white road shoulders, luminous amber dashed center median & stenciled tarmac markings!
   ctx.fillStyle = "rgba(232, 248, 255, 0.72)";
   ctx.fillRect(roadX + 4, 0, 3.2, S);
   ctx.fillRect(roadX + roadW - 7, 0, 3.2, S);
   ctx.fillStyle = "rgba(252, 206, 82, 0.85)";
   const midX = wx(0);
   for (let y = 0; y < S; y += 36) ctx.fillRect(midX - 2, y, 4, 18);
+  // Subtle industrial tarmac directional lane chevrons & process-zone crosswalk speed stencils!
+  ctx.fillStyle = "rgba(216, 238, 252, 0.34)";
+  [-24, 24, 62].forEach((mz) => {
+    const my = wz(mz);
+    ctx.beginPath(); ctx.moveTo(wx(2.8), my - 10); ctx.lineTo(wx(1.8), my + 4); ctx.lineTo(wx(3.8), my + 4); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(wx(-2.8), my + 10); ctx.lineTo(wx(-1.8), my - 4); ctx.lineTo(wx(-3.8), my - 4); ctx.fill();
+  });
 
   // 4 Cross Service Roads
   [-46, 0, 42, 84].forEach((cz) => {
@@ -516,7 +523,120 @@ export function createRefineryGroundTextures() {
   return { map, wetMap };
 }
 
-/** 3 Hasselblad Nocturnal Sky Dome Gradients (Steel-Teal Night / Storm Rain / 5:30 AM Cobalt Dawn) */
+/** Procedural GLSL Nocturnal Coastal Cloud-Deck Sky Dome (Light-Polluted Refinery Underglow + Drifting Clouds + Stars!) */
+export function createCinemaSkyMaterial() {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uTime:         { value: 0 },
+      uZenithColor:  { value: new THREE.Color(0x02070e) },
+      uMidColor:     { value: new THREE.Color(0x061626) },
+      uHorizonColor: { value: new THREE.Color(0x1b4762) },
+      uCloudGlow:    { value: new THREE.Color(0x286280) },
+      uWarmGlow:     { value: new THREE.Color(0x523426) },
+      uCloudCover:   { value: 0.62 },
+      uStarVis:      { value: 0.55 },
+      uLightning:    { value: 0.0 }
+    },
+    vertexShader: /* glsl */ `
+      varying vec3 vDir;
+      void main() {
+        vDir = normalize(position);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform float uTime;
+      uniform vec3 uZenithColor;
+      uniform vec3 uMidColor;
+      uniform vec3 uHorizonColor;
+      uniform vec3 uCloudGlow;
+      uniform vec3 uWarmGlow;
+      uniform float uCloudCover;
+      uniform float uStarVis;
+      uniform float uLightning;
+      varying vec3 vDir;
+
+      float hash21(vec2 p) {
+        p = fract(p * vec2(127.1, 311.7));
+        p += dot(p, p + 34.12);
+        return fract(p.x * p.y);
+      }
+
+      float vnoise(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        return mix(
+          mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),
+          mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x),
+          f.y
+        );
+      }
+
+      float fbm(vec2 p) {
+        float v = 0.0, a = 0.52;
+        mat2 rot = mat2(0.80, 0.60, -0.60, 0.80);
+        for (int i = 0; i < 4; i++) {
+          v += a * vnoise(p);
+          p = rot * p * 2.04 + vec2(1.7, 9.2);
+          a *= 0.5;
+        }
+        return v;
+      }
+
+      void main() {
+        vec3 d = normalize(vDir);
+        // Shift effective horizon down slightly (-0.05) so high drone views (y=64..76m) see ZERO hard seam!
+        float h = d.y + 0.045;
+
+        // Smooth physical twilight/nocturnal atmospheric dome gradient (ALREADY in linear light space!)
+        vec3 col = mix(uHorizonColor, uMidColor, smoothstep(-0.02, 0.24, h));
+        col = mix(col, uZenithColor, smoothstep(0.18, 0.72, h));
+        // Below horizon blends seamlessly into basin fog
+        if (h < -0.02) col = mix(uHorizonColor, uMidColor * 0.72, smoothstep(-0.02, -0.22, h));
+
+        if (h > -0.01) {
+          float hPos = max(0.0, h);
+          // Project sky ray onto high-altitude coastal cloud canopy plane (realistic perspective compression!)
+          vec2 uv = d.xz / (hPos + 0.19);
+          float c1 = fbm(uv * 0.78 + vec2(uTime * 0.0085, uTime * 0.0032));
+          float c2 = fbm(uv * 1.85 - vec2(uTime * 0.0055, -uTime * 0.0028));
+          float cloud = smoothstep(1.0 - uCloudCover, 1.0 - uCloudCover + 0.42, c1 * 0.70 + c2 * 0.30);
+          float horizonBand = exp(-hPos * 5.2);
+
+          // Moody dark coastal clouds above, softly underlit underneath by the blazing 50M-ton refinery city!
+          float underlit = smoothstep(0.24, 0.76, c2) * (0.32 + 0.88 * horizonBand);
+          vec3 cloudCol = mix(uMidColor * 0.65, uCloudGlow * (0.72 + 0.52 * horizonBand) + uWarmGlow * (0.42 * horizonBand), underlit);
+          // Optional distant silent coastal storm-cloud sheet lightning glow in rain mode!
+          float stormSpot = smoothstep(0.55, 0.92, c1) * exp(-abs(d.x + 0.28) * 3.5) * exp(-abs(hPos - 0.14) * 10.0);
+          cloudCol += vec3(0.45, 0.78, 1.0) * stormSpot * uLightning;
+
+          col = mix(col, cloudCol, cloud * smoothstep(-0.01, 0.085, h) * 0.82);
+
+          // Delicate crisp stars peeking cleanly through cloud breaks in the upper midnight zenith!
+          if (uStarVis > 0.01 && hPos > 0.10) {
+            vec2 sGrid = floor(uv * 72.0);
+            float rnd = hash21(sGrid);
+            if (rnd > 0.991) {
+              vec2 sOff = fract(uv * 72.0) - 0.5;
+              float star = smoothstep(0.18, 0.02, length(sOff));
+              float twk = 0.65 + 0.35 * sin(uTime * 2.4 + rnd * 90.0);
+              col += vec3(0.75, 0.88, 1.0) * star * twk * uStarVis * (1.0 - cloud * 0.90) * smoothstep(0.10, 0.32, hPos);
+            }
+          }
+        }
+
+        // Direct linear HDR output (NO double pow 2.2 -> rich noble Prussian-teal night & luminous peach-cobalt dawn!)
+        gl_FragColor = vec4(max(col, vec3(0.0)), 1.0);
+      }
+    `,
+    side: THREE.BackSide,
+    fog: false,
+    depthWrite: false
+  });
+}
+
+/** 3 Hasselblad Nocturnal Sky Dome Gradients (Legacy Fallback) */
 export function createSkyTexture(mood = "night") {
   const sc = document.createElement("canvas"); sc.width = 32; sc.height = 256;
   const ctx = sc.getContext("2d");
@@ -663,15 +783,27 @@ export function createPlanarReflectiveGroundMaterial(map, wetMap, reflectTex) {
         return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
       }
 
+      // Animated concentric rain-drop ripple rings dancing on wet rain-slicked asphalt!
+      vec2 rainRippleNormal(vec2 p, float t) {
+        vec2 cell = floor(p);
+        vec2 f = fract(p) - 0.5;
+        float rnd = hash21(cell);
+        float phase = fract(t * 0.85 + rnd * 6.2831);
+        float r = length(f);
+        float ring = sin((r - phase * 0.48) * 38.0) * exp(-abs(r - phase * 0.48) * 16.0) * (1.0 - phase);
+        return normalize(f + vec2(0.0001)) * ring;
+      }
+
       void main() {
         vec3 albedo = texture2D(tMap, vUv).rgb;
         float wet = texture2D(tWet, vUv).r;
 
-        // Micro asphalt grain & subtle animated rain-ripple normal perturbation!
+        // Micro asphalt grain + real expanding concentric rain-drop ripples in wet puddles!
         vec2 pCoord = vWorldPos.xz * 0.48;
         float n1 = noise(pCoord * 2.4 + vec2(0.0, uTime * 0.45));
         float n2 = noise(pCoord * 5.2 - vec2(uTime * 0.35, 0.0));
-        vec2 perturb = (vec2(n1, n2) - 0.5) * uRainAmp * (1.8 - wet * 0.9);
+        vec2 rip = rainRippleNormal(vWorldPos.xz * 0.85, uTime) * smoothstep(0.0018, 0.0026, uRainAmp) * wet * 0.0042;
+        vec2 perturb = (vec2(n1, n2) - 0.5) * uRainAmp * (1.8 - wet * 0.9) + rip;
 
         vec3 V = normalize(cameraPosition - vWorldPos);
         float NoV = clamp(V.y, 0.02, 1.0);
@@ -1141,6 +1273,16 @@ const FXAA_FRAG = /* glsl */ `
     vec3 cE = texture2D(tDiffuse, vUv + vec2( 1.0,  0.0) * uTexel).rgb;
     vec3 blur4 = (cN + cS + cW + cE) * 0.25;
     vec3 sharp = clamp(fxaaCol + (fxaaCol - blur4) * 0.34, 0.0, 1.0);
+
+    // Whisper-subtle Panavision optical edge chromatic dispersion ONLY at extreme outer 18% corners (center 100% razor-pure!)
+    vec2 cen = vUv - 0.5;
+    float edge2 = dot(cen, cen);
+    if (edge2 > 0.14) {
+      vec2 caOff = cen * (edge2 - 0.14) * 0.0038;
+      float rCh = texture2D(tDiffuse, vUv + caOff).r;
+      float bCh = texture2D(tDiffuse, vUv - caOff).b;
+      sharp = vec3(mix(sharp.r, rCh, 0.45), sharp.g, mix(sharp.b, bCh, 0.45));
+    }
     gl_FragColor = vec4(sharp, 1.0);
   }
 `;
