@@ -1115,7 +1115,20 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
       const a = (k / 16) * Math.PI * 2;
       B.yellow.add(x + Math.cos(a) * (r + 1.02), cy + 0.36, z + Math.sin(a) * (r + 1.02), 0.04, 0.92, 0.04);
     }
+    // Upper dome water-deluge cooling spray torus ring + 4 radial roof feeders + twin PSV relief nozzles!
+    const delugeRing = new THREE.Mesh(new THREE.TorusGeometry(r * 0.46, 0.075, 6, 32), matPipeSilver);
+    delugeRing.rotation.x = Math.PI / 2;
+    delugeRing.position.set(x, cy + r * 0.89, z);
+    scene.add(delugeRing);
+    for (let k = 0; k < 4; k++) {
+      const a = (k / 4) * Math.PI * 2 + 0.4;
+      addStrut(B.cPipe, x + Math.cos(a) * (r * 0.46), cy + r * 0.89, z + Math.sin(a) * (r * 0.46), x + Math.cos(a) * 0.28, cy + r + 0.35, z + Math.sin(a) * 0.28, 0.065);
+    }
     B.cDark.add(x, cy + r + 0.95, z, 0.36, 1.9, 0.36);
+    B.cPipe.add(x - 0.55, cy + r + 1.05, z, 0.11, 1.85, 0.11);
+    B.cPipe.add(x + 0.55, cy + r + 1.05, z, 0.11, 1.85, 0.11);
+    B.cRed.add(x - 0.55, cy + r + 1.45, z, 0.20, 0.08, 0.20);
+    B.cRed.add(x + 0.55, cy + r + 1.45, z, 0.20, 0.08, 0.20);
     B.cPipe.add(x, cy * 0.48, z, 0.34, cy * 0.92, 0.34);
     for (const off of [-0.75, 0.75]) {
       B.cPipe.add(x + off, 1.8, z + 0.35, 0.16, 3.4, 0.16);
@@ -1924,7 +1937,7 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
       if (Math.abs(lx) < 28 && lz < -68) continue;
       if (lz < -202 && lz > -360) continue;
       const isFarCoast = lz <= -360;
-      const ly = isFarCoast ? 1.0 + rand() * 5.2 : isBelt ? 0.9 + rand() * 8.5 : 1.4 + Math.pow(rand(), 1.75) * 32;
+      const ly = isFarCoast ? 0.9 + rand() * 4.0 : isBelt ? 0.9 + rand() * 7.5 : 1.2 + Math.pow(rand(), 2.4) * 14.5;
       const sz = isBelt ? 0.12 + rand() * 0.16 : 0.11 + rand() * 0.15;
       const pick = rand();
       if (pick < 0.22) B.pinAmber.add(lx, ly, lz, sz, sz, sz);

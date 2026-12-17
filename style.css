@@ -1973,6 +1973,79 @@ html[data-theme="light"] .sim-card {
   border-color: var(--line-strong);
   color: var(--text-strong);
 }
+.sim-chip.is-active {
+  border-color: color-mix(in srgb, var(--card-tone, var(--accent)) 65%, var(--line-strong));
+  background: color-mix(in srgb, var(--card-tone, var(--accent)) 14%, transparent);
+  color: var(--text-strong);
+}
+
+/* Lab 03: InnoDB MVCC ReadView Full-Spanning Architectural Card */
+.sim-card.is-wide { grid-column: 1 / -1; }
+.mvcc-head-links { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+.mvcc-grid {
+  display: grid;
+  grid-template-columns: minmax(220px, 280px) 1fr;
+  gap: 14px;
+  border-top: 1px solid var(--line-subtle);
+  padding-top: 14px;
+}
+.mvcc-subhead {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--text-dim);
+  margin-bottom: 10px;
+}
+.mvcc-rv-box, .mvcc-chain-box {
+  padding: 12px 14px;
+  border-radius: 5px;
+  border: 1px solid var(--line-subtle);
+  background: var(--bg);
+}
+.mvcc-rv-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 12px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+.mvcc-kv { display: flex; flex-direction: column; gap: 2px; }
+.mvcc-kv span { font-size: 9.5px; color: var(--text-dim); }
+.mvcc-kv strong { color: var(--text-strong); font-weight: 600; }
+.mvcc-chain {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+.mvcc-node {
+  padding: 10px 10px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  background: var(--bg-surface);
+  font-family: var(--font-mono);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: border-color 200ms ease, transform 200ms ease, box-shadow 200ms ease;
+}
+.mvcc-node.is-visible {
+  border-color: color-mix(in srgb, var(--tone-sapphire) 75%, #6ce6ff);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--tone-sapphire) 26%, transparent);
+  transform: translateY(-2px);
+}
+.mvcc-node.is-skip { opacity: 0.56; border-style: dashed; }
+.mvcc-node.is-past { opacity: 0.44; }
+.mvcc-node-top { display: flex; align-items: center; justify-content: space-between; font-size: 10px; color: var(--text-dim); }
+.mvcc-node-val { font-size: 13.5px; font-weight: 600; color: var(--text-strong); }
+.mvcc-node-tag { font-size: 9.5px; letter-spacing: 0.04em; margin-top: 2px; }
+.mvcc-node.is-visible .mvcc-node-tag { color: #6ce6ff; font-weight: 600; }
+html[data-theme="light"] .mvcc-node.is-visible .mvcc-node-tag { color: #1d57b8; }
+.mvcc-node.is-skip .mvcc-node-tag { color: #e28686; }
+html[data-theme="light"] .mvcc-node.is-skip .mvcc-node-tag { color: #a63232; }
+@media (max-width: 900px) {
+  .mvcc-grid { grid-template-columns: 1fr; }
+  .mvcc-chain { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
 
 .sim-action-btn {
   height: 36px;

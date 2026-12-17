@@ -529,10 +529,21 @@ function setAtmosphereMood(mood) {
   document.querySelectorAll(".mood-btn[data-mood]").forEach((b) => {
     b.classList.toggle("is-active", b.getAttribute("data-mood") === mood);
   });
+  const cmBtn = document.getElementById("btn-cinema-mood");
+  if (cmBtn) {
+    const moodNames = { night: "深海夜雾", rain: "细雨湿地", dawn: "蓝调拂晓" };
+    cmBtn.textContent = `氛围: ${moodNames[mood] || "深海夜雾"} (L)`;
+  }
+}
+const MOOD_CYCLE = ["night", "rain", "dawn"];
+function cycleAtmosphereMood() {
+  const next = MOOD_CYCLE[(MOOD_CYCLE.indexOf(activeMood) + 1) % MOOD_CYCLE.length];
+  setAtmosphereMood(next);
 }
 document.querySelectorAll(".mood-btn[data-mood]").forEach((btn) => {
   btn.addEventListener("click", () => setAtmosphereMood(btn.getAttribute("data-mood")));
 });
+document.getElementById("btn-cinema-mood")?.addEventListener("click", cycleAtmosphereMood);
 setAtmosphereMood("night");
 
 let ultraFidelity = true;
@@ -1382,6 +1393,7 @@ window.addEventListener("keydown", (e) => {
     setAutoOrbit(k === "aerial");
   } else if (e.key === "/") { e.preventDefault(); openRadar(true); }
   else if (e.key === "p" || e.key === "P") { e.preventDefault(); capturePostcard(); }
+  else if (e.key === "l" || e.key === "L") { cycleAtmosphereMood(); }
   else if (e.key === "m" || e.key === "M") { setHeatmapMode(!heatmapMode); }
   else if (e.key === "h" || e.key === "H") setCinemaMode(!document.body.classList.contains("is-cinema"));
   else if (e.key === "Escape") { setCinemaMode(false); closeRadar(); closeWorkstation(); stopWalkthrough(); closeMockExam(); }

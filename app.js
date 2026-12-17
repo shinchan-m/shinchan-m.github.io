@@ -1480,6 +1480,137 @@
         });
       });
     }
+
+    // ---- Lab 03: MySQL InnoDB MVCC ReadView Visibility & Undo-Chain Tracer ----
+    var mvccFields = document.getElementById("mvcc-rv-fields");
+    var mvccChain = document.getElementById("mvcc-chain");
+    var mvccVerdict = document.getElementById("mvcc-verdict");
+    if (mvccFields && mvccChain) {
+      var mvccIso = "RR";
+      var mvccScene = "uncommitted";
+
+      var MVCC_SCENES = {
+        uncommitted: {
+          rrView: { creator: 100, mIds: [100, 102], min: 100, max: 104 },
+          rcView: { creator: 100, mIds: [100, 102], min: 100, max: 104 },
+          versions: [
+            { trx: 102, val: "¥ 900", note: "T102 活跃未提交" },
+            { trx: 98,  val: "¥ 1,000", note: "T98 早已提交" },
+            { trx: 95,  val: "¥ 1,200", note: "T95 历史快照" },
+            { trx: 80,  val: "¥ 2,000", note: "初始建行记录" }
+          ],
+          explain: function () {
+            return "<strong>InnoDB changes_visible() 判定：</strong>T102 仍在活跃集合 <strong>m_ids=[100, 102]</strong> 中（未提交），沿 roll_pointer 跳过；下一版本 trx_id=98 &lt; min_trx_id(100) → <strong>命中 ¥ 1,000</strong>（RR 与 RC 均彻底杜绝脏读）。";
+          }
+        },
+        committed: {
+          rrView: { creator: 100, mIds: [100, 102], min: 100, max: 104 },
+          rcView: { creator: 100, mIds: [100],      min: 100, max: 104 },
+          versions: [
+            { trx: 102, val: "¥ 900", note: "T102 中途已 COMMIT" },
+            { trx: 98,  val: "¥ 1,000", note: "T98 早已提交" },
+            { trx: 95,  val: "¥ 1,200", note: "T95 历史快照" },
+            { trx: 80,  val: "¥ 2,000", note: "初始建行记录" }
+          ],
+          explain: function (iso) {
+            return iso === "RR"
+              ? "<strong>RR 可重复读核心：</strong>虽然 T102 已提交，但 T100 复用第一次快照读冻结的 <strong>m_ids=[100, 102]</strong>，102 仍落在 m_ids 中 → 跳过并继续读到 <strong>¥ 1,000</strong>（保证可重复读！）。"
+              : "<strong>RC 读已提交核心：</strong>第二次 SELECT 触发重建最新 ReadView，此时 T102 已提交移出 m_ids（m_ids=[100]），102 ∈ [100, 104) 且不在 m_ids 中 → 立即看到 <strong>¥ 900</strong>（不可重复读）。";
+          }
+        },
+        current_read: {
+          rrView: { creator: 100, mIds: [100, 102], min: 100, max: 104 },
+          rcView: { creator: 100, mIds: [100],      min: 100, max: 104 },
+          versions: [
+            { trx: 100, val: "¥ 850", note: "T100 执行 UPDATE 后改写" },
+            { trx: 102, val: "¥ 900", note: "T102 已提交新值" },
+            { trx: 98,  val: "¥ 1,000", note: "T98 历史旧值" },
+            { trx: 80,  val: "¥ 2,000", note: "初始建行记录" }
+          ],
+          explain: function () {
+            return "<strong>面试高频陷阱（快照读被当前读打破）：</strong>T100 在 RR 下执行了 <strong>UPDATE ... SET balance = balance - 50</strong>（当前读读取最新提交值 ¥ 900 并把该行 DB_TRX_ID 改写为 <strong>100 == creator_trx_id</strong>），随后再次普通 SELECT 直接命中 <strong>¥ 850</strong>！";
+          }
+        },
+        future_trx: {
+          rrView: { creator: 100, mIds: [100, 102], min: 100, max: 104 },
+          rcView: { creator: 100, mIds: [100],      min: 100, max: 105 },
+          versions: [
+            { trx: 104, val: "¥ 666", note: "T104 稍后开启并 COMMIT" },
+            { trx: 98,  val: "¥ 1,000", note: "T98 早已提交" },
+            { trx: 95,  val: "¥ 1,200", note: "T95 历史快照" },
+            { trx: 80,  val: "¥ 2,000", note: "初始建行记录" }
+          ],
+          explain: function (iso) {
+            return iso === "RR"
+              ? "<strong>RR 拦截未来事务：</strong>T104 是在 T100 生成 ReadView 之后才启动的，满足 <strong>trx_id(104) &gt;= max_trx_id(104)</strong> → 不可见并回溯命中 <strong>¥ 1,000</strong>。"
+              : "<strong>RC 每次重建 ReadView：</strong>新 ReadView 的 max_trx_id 推进至 <strong>105</strong> 且 m_ids=[100]，T104 已提交 → 直接命中最新值 <strong>¥ 666</strong>。";
+          }
+        }
+      };
+
+      function evalVisible(trx, rv) {
+        if (trx === rv.creator) return { ok: true, reason: "✓ trx == creator_trx_id" };
+        if (trx < rv.min) return { ok: true, reason: "✓ trx < min_trx_id" };
+        if (trx >= rv.max) return { ok: false, reason: "SKIP · trx >= max_trx_id" };
+        if (rv.mIds.indexOf(trx) !== -1) return { ok: false, reason: "SKIP · trx ∈ m_ids (活跃)" };
+        return { ok: true, reason: "✓ 不在 m_ids (已提交)" };
+      }
+
+      function renderMvccLab() {
+        var sc = MVCC_SCENES[mvccScene] || MVCC_SCENES.uncommitted;
+        var rv = mvccIso === "RR" ? sc.rrView : sc.rcView;
+        mvccFields.innerHTML =
+          '<div class="mvcc-kv"><span>creator_trx_id</span><strong>T' + rv.creator + '</strong></div>' +
+          '<div class="mvcc-kv"><span>m_ids (活跃集合)</span><strong>[' + rv.mIds.join(", ") + ']</strong></div>' +
+          '<div class="mvcc-kv"><span>min_trx_id</span><strong>' + rv.min + '</strong></div>' +
+          '<div class="mvcc-kv"><span>max_trx_id (高水位)</span><strong>' + rv.max + '</strong></div>';
+
+        var matched = false;
+        var html = "";
+        sc.versions.forEach(function (v, idx) {
+          var cls = "mvcc-node";
+          var tag = "HISTORY · 历史归档";
+          if (!matched) {
+            var ev = evalVisible(v.trx, rv);
+            if (ev.ok) {
+              matched = true;
+              cls += " is-visible";
+              tag = ev.reason;
+            } else {
+              cls += " is-skip";
+              tag = ev.reason;
+            }
+          } else {
+            cls += " is-past";
+          }
+          html +=
+            '<div class="' + cls + '">' +
+              '<div class="mvcc-node-top"><span>trx_id = ' + v.trx + '</span><span>' + (idx === 0 ? 'HEAD' : 'UNDO #' + idx) + '</span></div>' +
+              '<div class="mvcc-node-val">' + v.val + '</div>' +
+              '<div class="mvcc-node-top"><span>' + v.note + '</span></div>' +
+              '<div class="mvcc-node-tag">' + tag + '</div>' +
+            '</div>';
+        });
+        mvccChain.innerHTML = html;
+        if (mvccVerdict) mvccVerdict.innerHTML = sc.explain(mvccIso);
+      }
+
+      document.querySelectorAll("[data-mvcc-iso]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          mvccIso = btn.getAttribute("data-mvcc-iso") || "RR";
+          document.querySelectorAll("[data-mvcc-iso]").forEach(function (b) { b.classList.toggle("is-active", b === btn); });
+          renderMvccLab();
+        });
+      });
+      document.querySelectorAll("[data-mvcc-scene]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          mvccScene = btn.getAttribute("data-mvcc-scene") || "uncommitted";
+          document.querySelectorAll("[data-mvcc-scene]").forEach(function (b) { b.classList.toggle("is-active", b === btn); });
+          renderMvccLab();
+        });
+      });
+      renderMvccLab();
+    }
   })();
 
   /* ==========================================================
@@ -1519,6 +1650,13 @@
         tag: "在线实验",
         url: prefix + "index.html#sim-redis",
         haystack: "redis lua 滑动窗口 限流 压测 zset rate limiter playground lab".toLowerCase()
+      },
+      {
+        title: "交互式实验室：MySQL InnoDB MVCC ReadView 版本链可见性推演仪",
+        sub: "切换 RR / RC 隔离级别与 4 大高频并发场景，实时验证 m_ids、min/max_trx_id 与 Undo Log 版本链判定。",
+        tag: "在线实验",
+        url: prefix + "index.html#sim-mvcc",
+        haystack: "mysql innodb mvcc readview undo log rr rc 隔离级别 幻读 版本链 可见性 playground lab".toLowerCase()
       }
     ]);
 

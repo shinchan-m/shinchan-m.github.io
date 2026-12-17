@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261218v12">
+<link rel="stylesheet" href="style.css?v=20261218v18">
 </head>
 <body class="home-page">
 
@@ -311,6 +311,46 @@
 
           <pre class="sim-log" id="sw-log">等待触发请求… 点击「发送请求」或「突发 3×」观察 ZREMRANGEBYSCORE + ZCARD + ZADD 实时原子判定。</pre>
         </div>
+
+        <!-- Simulator C: MySQL InnoDB MVCC ReadView Visibility & Undo-Chain Tracer -->
+        <div class="sim-card is-wide" id="sim-mvcc" data-tone="sapphire">
+          <div class="sim-head">
+            <div>
+              <div class="sim-kicker">LAB 03 · MYSQL INNODB MVCC · UNDO LOG &amp; READVIEW</div>
+              <h3 class="sim-title">InnoDB MVCC ReadView 版本链可见性实时推演仪</h3>
+            </div>
+            <div class="mvcc-head-links">
+              <a class="sim-link" href="posts/mysql-innodb-mvcc-internals.html">读 MVCC 专著 ↗</a>
+              <a class="sim-link" href="foundry/index.html#zone=innodb&amp;tab=drill">3D 炼厂 B 区压测 →</a>
+            </div>
+          </div>
+
+          <div class="sim-controls">
+            <div class="sim-btn-group" role="group" aria-label="事务隔离级别">
+              <button type="button" class="sim-seg is-active" data-mvcc-iso="RR">RR 可重复读 (首查冻结 ReadView)</button>
+              <button type="button" class="sim-seg" data-mvcc-iso="RC">RC 读已提交 (每次 SELECT 重建)</button>
+            </div>
+            <div class="sim-chips" aria-label="面试高频并发场景">
+              <button type="button" class="sim-chip is-active" data-mvcc-scene="uncommitted">场景 1: T102 未提交</button>
+              <button type="button" class="sim-chip" data-mvcc-scene="committed">场景 2: T102 中途提交 (RR vs RC)</button>
+              <button type="button" class="sim-chip" data-mvcc-scene="current_read">场景 3: 本事务 UPDATE 改写版本</button>
+              <button type="button" class="sim-chip" data-mvcc-scene="future_trx">场景 4: 未来事务 T104 提交</button>
+            </div>
+          </div>
+
+          <div class="mvcc-grid">
+            <div class="mvcc-rv-box">
+              <div class="mvcc-subhead">CURRENT READVIEW STRUCT (T100)</div>
+              <div class="mvcc-rv-fields" id="mvcc-rv-fields"></div>
+            </div>
+            <div class="mvcc-chain-box">
+              <div class="mvcc-subhead">UNDO LOG VERSION CHAIN (roll_pointer 遍历顺序)</div>
+              <div class="mvcc-chain" id="mvcc-chain"></div>
+            </div>
+          </div>
+
+          <div class="sim-verdict" id="mvcc-verdict">—</div>
+        </div>
       </div>
     </div>
   </section>
@@ -564,6 +604,6 @@
   </div>
 </footer>
 
-<script src="app.js?v=20261218v15"></script>
+<script src="app.js?v=20261218v18"></script>
 </body>
 </html>
