@@ -5,7 +5,7 @@
  */
 import * as THREE from "./vendor/three.module.min.js";
 import { ZONES, WALKTHROUGHS } from "./learning-data.js";
-import { createSkyTexture, createSteamTexture, CinemaRenderPipeline } from "./textures-bloom.js";
+import { createSkyTexture, createSteamTexture, createSparkTexture, CinemaRenderPipeline } from "./textures-bloom.js";
 import { buildRefineryPlant } from "./plant-builder.js";
 
 const canvas = document.getElementById("refinery-canvas");
@@ -92,14 +92,15 @@ function getGlobalMastery() {
 }
 
 /* ==========================================================
- * 2. Camera Presets (5 Telephoto 28° Hasselblad Refinery Angles)
+ * 2. Camera Presets (6 Telephoto 28° Hasselblad Refinery Angles)
  * ========================================================== */
 const CAM_PRESETS = {
-  aerial:    { pos: [0, 64, 206],   target: [0, 24, -18] },
-  tower:     { pos: [46, 36, 96],   target: [-28, 42, -24] },
-  furnace:   { pos: [86, 36, 28],   target: [29, 15, -23] },
-  boulevard: { pos: [0, 5.4, 76],   target: [0, 11.4, -24] },
-  tanks:     { pos: [88, 38, 136],  target: [8, 12, 58] }
+  aerial:    { pos: [0, 64, 206],     target: [0, 24, -18] },
+  tower:     { pos: [46, 36, 96],     target: [-28, 42, -24] },
+  furnace:   { pos: [86, 36, 28],     target: [29, 15, -23] },
+  boulevard: { pos: [0, 5.4, 76],     target: [0, 11.4, -24] },
+  tanks:     { pos: [88, 38, 136],    target: [8, 12, 58] },
+  harbor:    { pos: [-118, 76, 174],  target: [0, 14, -64] }
 };
 
 /* ==========================================================
@@ -176,13 +177,13 @@ keyLight.position.set(68, 108, 62);
 keyLight.castShadow = true;
 keyLight.shadow.mapSize.set(2048, 2048);
 keyLight.shadow.camera.near = 20;
-keyLight.shadow.camera.far = 290;
-keyLight.shadow.camera.left = -92;
-keyLight.shadow.camera.right = 92;
-keyLight.shadow.camera.top = 92;
-keyLight.shadow.camera.bottom = -92;
-keyLight.shadow.bias = -0.00045;
-keyLight.shadow.normalBias = 0.06;
+keyLight.shadow.camera.far = 330;
+keyLight.shadow.camera.left = -122;
+keyLight.shadow.camera.right = 122;
+keyLight.shadow.camera.top = 122;
+keyLight.shadow.camera.bottom = -122;
+keyLight.shadow.bias = -0.0004;
+keyLight.shadow.normalBias = 0.045;
 scene.add(keyLight);
 
 const rimLight = new THREE.DirectionalLight(0x4c98c8, 0.88);
@@ -254,6 +255,22 @@ for (let i = 0; i < STEAM_COUNT; i++) {
 steamGeo.setAttribute("position", new THREE.BufferAttribute(steamPos, 3));
 const steamPoints = new THREE.Points(steamGeo, new THREE.PointsMaterial({ map: steamTex, size: 13.8, transparent: true, opacity: 0.22, depthWrite: false }));
 scene.add(steamPoints);
+
+/* Rising Glowing Golden Ember Sparks curling upward from Live Flare Tips into Midnight Sky! */
+const EMBER_COUNT = 96;
+const emberGeo = new THREE.BufferGeometry();
+const emberPos = new Float32Array(EMBER_COUNT * 3);
+const emberMeta = [];
+for (let i = 0; i < EMBER_COUNT; i++) {
+  const fl = plant.flares[i % Math.max(1, plant.flares.length)];
+  const baseP = fl ? fl.core.position : new THREE.Vector3(44, 65, 12);
+  emberMeta.push({ base: baseP, age: Math.random(), speed: 0.24 + Math.random() * 0.28, sway: (Math.random() - 0.5) * 4.2, driftX: 4.5 + Math.random() * 6.0 });
+  emberPos[i * 3] = baseP.x; emberPos[i * 3 + 1] = baseP.y; emberPos[i * 3 + 2] = baseP.z;
+}
+emberGeo.setAttribute("position", new THREE.BufferAttribute(emberPos, 3));
+const sparkTex = createSparkTexture();
+const emberPoints = new THREE.Points(emberGeo, new THREE.PointsMaterial({ map: sparkTex, color: new THREE.Color(4.5, 2.2, 0.72), size: 1.45, transparent: true, opacity: 0.92, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false }));
+scene.add(emberPoints);
 
 const RAIN_COUNT = 1200;
 const rainPositions = new Float32Array(RAIN_COUNT * 6);
@@ -354,6 +371,10 @@ function setAtmosphereMood(mood) {
     keyLight.color.setHex(0xffd8b4); keyLight.intensity = 1.92;
     rainLines.visible = false;
     plant.matMistCone.uniforms.uOpacity.value = 0.036;
+    plant.matVolBeam.uniforms.uOpacity.value = 0.072;
+    plant.harborWaterMat.uniforms.uSkyColor.value.setHex(0x3a526e);
+    plant.harborWaterMat.uniforms.uFogColor.value.setHex(0x18283c);
+    plant.harborWaterMat.uniforms.uFogDensity.value = 0.0018;
     pipeline.matTonemap.uniforms.uExposure.value = 1.28;
     pipeline.matTonemap.uniforms.uHazeColor.value.setHex(0x28435d);
     pipeline.matTonemap.uniforms.uHazeStrength.value = 0.68;
@@ -371,6 +392,10 @@ function setAtmosphereMood(mood) {
     keyLight.color.setHex(0xc8ecff); keyLight.intensity = 1.68;
     rainLines.visible = true;
     plant.matMistCone.uniforms.uOpacity.value = 0.105;
+    plant.matVolBeam.uniforms.uOpacity.value = 0.195;
+    plant.harborWaterMat.uniforms.uSkyColor.value.setHex(0x123247);
+    plant.harborWaterMat.uniforms.uFogColor.value.setHex(0x05121d);
+    plant.harborWaterMat.uniforms.uFogDensity.value = 0.0024;
     pipeline.matTonemap.uniforms.uExposure.value = 1.34;
     pipeline.matTonemap.uniforms.uHazeColor.value.setHex(0x123247);
     pipeline.matTonemap.uniforms.uHazeStrength.value = 0.88;
@@ -388,6 +413,10 @@ function setAtmosphereMood(mood) {
     keyLight.color.setHex(0xe2f4ff); keyLight.intensity = 1.84;
     rainLines.visible = false;
     plant.matMistCone.uniforms.uOpacity.value = 0.068;
+    plant.matVolBeam.uniforms.uOpacity.value = 0.135;
+    plant.harborWaterMat.uniforms.uSkyColor.value.setHex(0x163b52);
+    plant.harborWaterMat.uniforms.uFogColor.value.setHex(0x061522);
+    plant.harborWaterMat.uniforms.uFogDensity.value = 0.0020;
     pipeline.matTonemap.uniforms.uExposure.value = 1.32;
     pipeline.matTonemap.uniforms.uHazeColor.value.setHex(0x163b52);
     pipeline.matTonemap.uniforms.uHazeStrength.value = 0.78;
@@ -757,12 +786,12 @@ const markersLayer = document.getElementById("zone-markers");
 const btnLabels = document.getElementById("btn-labels");
 let showLabels = true;
 const MARKER_ANCHORS = {
-  juc:    { code: "A · JAVA & JUC",   pos: new THREE.Vector3(-28, 52, -24) },
-  innodb: { code: "B · INNODB MVCC",  pos: new THREE.Vector3(-34, 41,  20) },
-  redis:  { code: "C · REDIS LUA",    pos: new THREE.Vector3( 30, 35, -25) },
-  agent:  { code: "D · MCP & AGENT",  pos: new THREE.Vector3( 26, 48,  20) },
+  juc:    { code: "A · JAVA & JUC",   pos: new THREE.Vector3(-28, 65, -24) },
+  innodb: { code: "B · INNODB MVCC",  pos: new THREE.Vector3(-34, 44,  20) },
+  redis:  { code: "C · REDIS LUA",    pos: new THREE.Vector3( 35, 34, -26) },
+  agent:  { code: "D · MCP & AGENT",  pos: new THREE.Vector3( 26, 52,  20) },
   infra:  { code: "E · DOCKER & NET", pos: new THREE.Vector3(-31, 18,  62) },
-  system: { code: "F · SYS DESIGN",   pos: new THREE.Vector3( 31, 19,  62) }
+  system: { code: "F · SYS DESIGN",   pos: new THREE.Vector3( 31, 20,  62) }
 };
 const markerEls = {};
 if (markersLayer) {
@@ -808,7 +837,7 @@ function updateProjectedMarkers() {
 /* Cinema Showreel + 5-Question Timed Mock Exam */
 const btnCinema = document.getElementById("btn-cinema");
 const btnCinemaExit = document.getElementById("btn-cinema-exit");
-const SHOWREEL_KEYS = ["aerial", "tower", "furnace", "boulevard", "tanks"];
+const SHOWREEL_KEYS = ["aerial", "tower", "furnace", "boulevard", "tanks", "harbor"];
 let showreelActive = false, showreelIdx = 0, showreelTimer = 0;
 
 function setCinemaMode(on) {
@@ -1026,7 +1055,7 @@ window.addEventListener("keydown", (e) => {
     if (e.key === "Escape") { e.target.blur(); closeRadar(); }
     return;
   }
-  const camKeys = { "1": "aerial", "2": "tower", "3": "furnace", "4": "boulevard", "5": "tanks" };
+  const camKeys = { "1": "aerial", "2": "tower", "3": "furnace", "4": "boulevard", "5": "tanks", "6": "harbor" };
   if (camKeys[e.key]) {
     const k = camKeys[e.key];
     flyTo(CAM_PRESETS[k].pos, CAM_PRESETS[k].target);
@@ -1184,6 +1213,22 @@ function animate(now) {
     if (sh.dirZ > 0 && sh.z > 122) sh.z = -98;
     sh.group.position.z = sh.z;
   }
+  for (const ship of plant.bayShips) {
+    ship.x += ship.dirX * ship.speed * dt;
+    if (ship.dirX > 0 && ship.x > 260) ship.x = -260;
+    if (ship.dirX < 0 && ship.x < -260) ship.x = 260;
+    ship.group.position.x = ship.x;
+  }
+  // Rising glowing flare ember sparks
+  const eAttr = emberGeo.attributes.position;
+  for (let i = 0; i < EMBER_COUNT; i++) {
+    const em = emberMeta[i];
+    em.age = (em.age + dt * em.speed) % 1;
+    eAttr.setXYZ(i, em.base.x + em.age * em.driftX + Math.sin(t * 3.5 + i) * em.sway * em.age, em.base.y + 1.8 + em.age * 16.5, em.base.z + Math.cos(t * 2.8 + i) * 1.4 * em.age);
+  }
+  eAttr.needsUpdate = true;
+  plant.harborWaterMat.uniforms.uTime.value = t;
+  plant.matVolBeam.uniforms.uTime.value = t;
 
   // Rising steam plumes
   const activeSim = activeWalkthrough ? WALKTHROUGHS[activeWalkthrough].simKind : "nominal";

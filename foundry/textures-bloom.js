@@ -565,6 +565,22 @@ export function createRadialFadeAlpha() {
   return new THREE.CanvasTexture(c);
 }
 
+/** Soft incandescent radial spark texture for rising flare embers (ZERO square pixels!) */
+export function createSparkTexture() {
+  const c = document.createElement("canvas"); c.width = 64; c.height = 64;
+  const ctx = c.getContext("2d");
+  const g = ctx.createRadialGradient(32, 32, 1, 32, 32, 30);
+  g.addColorStop(0.00, "rgba(255, 248, 210, 1.0)");
+  g.addColorStop(0.28, "rgba(255, 178, 72, 0.85)");
+  g.addColorStop(0.62, "rgba(240, 102, 24, 0.25)");
+  g.addColorStop(1.00, "rgba(0, 0, 0, 0)");
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, 64, 64);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
 /** Multi-lobe silky backlit refinery steam cloud veil texture */
 export function createSteamTexture() {
   const c = document.createElement("canvas"); c.width = 128; c.height = 128;
@@ -697,6 +713,121 @@ export function createPlanarReflectiveGroundMaterial(map, wetMap, reflectTex) {
         gl_FragColor = vec4(col, 1.0);
       }
     `
+  });
+}
+
+/* ==========================================================
+ * 2B. Shimmering Ningbo Coastal Harbor Water & Volumetric Floodlight God-Ray Shaders
+ * ========================================================== */
+export function createHarborWaterMaterial() {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uTime:       { value: 0 },
+      uDeepColor:  { value: new THREE.Color(0x030c14) },
+      uSkyColor:   { value: new THREE.Color(0x143850) },
+      uGlowAmber:  { value: new THREE.Color(0xffb454) },
+      uFogColor:   { value: new THREE.Color(0x061522) },
+      uFogDensity: { value: 0.0019 }
+    },
+    vertexShader: /* glsl */ `
+      varying vec3 vWorldPos;
+      void main() {
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWorldPos = wp.xyz;
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform float uTime;
+      uniform vec3 uDeepColor;
+      uniform vec3 uSkyColor;
+      uniform vec3 uGlowAmber;
+      uniform vec3 uFogColor;
+      uniform float uFogDensity;
+      varying vec3 vWorldPos;
+
+      float waveH(vec2 p) {
+        return sin(p.x * 0.22 + uTime * 1.15) * 0.35
+             + sin(p.y * 0.34 - uTime * 0.85 + p.x * 0.14) * 0.30
+             + sin((p.x - p.y) * 0.55 + uTime * 1.65) * 0.18;
+      }
+
+      void main() {
+        vec2 p = vWorldPos.xz;
+        float e = 0.35;
+        float h0 = waveH(p);
+        vec3 N = normalize(vec3(h0 - waveH(p + vec2(e, 0.0)), 1.9, h0 - waveH(p + vec2(0.0, e))));
+        vec3 V = normalize(cameraPosition - vWorldPos);
+        float fresnel = 0.06 + 0.94 * pow(1.0 - max(0.02, dot(N, V)), 3.6);
+
+        vec3 col = mix(uDeepColor, uSkyColor * 1.35, fresnel);
+
+        // Shimmering vertical golden reflection columns dancing under Ningbo Bay Cable-Stayed Bridge (z = -248)!
+        float bridgeBand = exp(-abs(vWorldPos.z + 248.0) * 0.022);
+        float lampWave = 0.5 + 0.5 * cos(vWorldPos.x * 0.571); // aligns with 11m bridge streetlamps!
+        float glitter = pow(max(0.0, dot(reflect(-V, N), normalize(vec3(0.0, 0.16, -1.0)))), 14.0);
+        col += uGlowAmber * bridgeBand * (0.28 + 0.72 * lampWave) * (0.22 + glitter * 2.8);
+
+        // Cool cyan-silver harbor shoreline reflection from coastal refinery lights
+        float shoreGlow = exp(-max(0.0, -(vWorldPos.z + 195.0)) * 0.015);
+        col += vec3(0.18, 0.42, 0.58) * shoreGlow * (0.14 + glitter * 0.9);
+
+        // Smooth coastal distance fog + fade edge
+        float dist = length(cameraPosition - vWorldPos);
+        float fogF = 1.0 - exp(-(uFogDensity * dist) * (uFogDensity * dist));
+        col = mix(col, pow(max(uFogColor, vec3(0.0001)), vec3(2.2)), clamp(fogF, 0.0, 1.0));
+        float edgeA = smoothstep(-190.0, -218.0, vWorldPos.z) * smoothstep(-520.0, -430.0, vWorldPos.z);
+        gl_FragColor = vec4(col, edgeA);
+      }
+    `,
+    transparent: true,
+    depthWrite: false
+  });
+}
+
+export function createVolumetricBeamMaterial() {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      uColor:   { value: new THREE.Color(0x9ce4ff) },
+      uOpacity: { value: 0.135 },
+      uTime:    { value: 0 }
+    },
+    vertexShader: /* glsl */ `
+      varying vec2 vUv;
+      varying vec3 vNormalV;
+      varying vec3 vViewDir;
+      varying vec3 vWorldPos;
+      void main() {
+        vUv = uv;
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWorldPos = wp.xyz;
+        vec4 mvPos = viewMatrix * wp;
+        vNormalV = normalize(normalMatrix * normal);
+        vViewDir = normalize(-mvPos.xyz);
+        gl_Position = projectionMatrix * mvPos;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform vec3 uColor;
+      uniform float uOpacity;
+      uniform float uTime;
+      varying vec2 vUv;
+      varying vec3 vNormalV;
+      varying vec3 vViewDir;
+      varying vec3 vWorldPos;
+      void main() {
+        // Soft atmospheric searchlight cone slicing gently through coastal sea-mist!
+        float edge = pow(abs(dot(normalize(vNormalV), normalize(vViewDir))), 2.35);
+        float vert = smoothstep(0.0, 0.58, vUv.y) * smoothstep(1.0, 0.78, vUv.y);
+        float wisp = 0.82 + 0.18 * sin(vWorldPos.x * 0.16 + vWorldPos.y * 0.12 - uTime * 0.45);
+        float a = edge * vert * wisp * uOpacity;
+        gl_FragColor = vec4(uColor * a, a);
+      }
+    `,
+    transparent: true,
+    blending: THREE.AdditiveBlending,
+    depthWrite: false,
+    side: THREE.DoubleSide
   });
 }
 
@@ -835,11 +966,26 @@ const STAR_FRAG = /* glsl */ `
   }
 
   void main() {
-    // 3 axes at 0°, +60°, -60° -> delicate crystalline 6-point Hasselblad aperture starbursts!
-    vec3 s = streak(vec2(1.0, 0.0)) * 0.56
-           + streak(vec2(0.5, 0.8660254)) * 0.50
-           + streak(vec2(0.5, -0.8660254)) * 0.50;
-    gl_FragColor = vec4(s, 1.0);
+    // 3 axes at 0°, +60°, -60° -> delicate crystalline 6-point Hasselblad aperture starbursts
+    // + whisper-subtle Panavision horizontal anamorphic optical streak on intense flares & beacons!
+    vec3 s6 = streak(vec2(1.0, 0.0)) * 0.52
+            + streak(vec2(0.5, 0.8660254)) * 0.46
+            + streak(vec2(0.5, -0.8660254)) * 0.46;
+
+    // Ultra-refined horizontal anamorphic streak (ONLY extreme HDR emitters br > 3.4!)
+    vec3 ana = vec3(0.0);
+    float aw = 0.068;
+    for (int i = 1; i <= 16; i++) {
+      float fi = float(i);
+      vec2 off = vec2(uTexel.x * (fi * 1.95), 0.0);
+      vec3 cP = texture2D(tDiffuse, vUv + off).rgb;
+      vec3 cN = texture2D(tDiffuse, vUv - off).rgb;
+      float gP = smoothstep(3.2, 5.8, max(cP.r, max(cP.g, cP.b)));
+      float gN = smoothstep(3.2, 5.8, max(cN.r, max(cN.g, cN.b)));
+      ana += (cP * gP + cN * gN) * aw;
+      aw *= 0.85;
+    }
+    gl_FragColor = vec4(s6 + ana * vec3(0.76, 0.94, 1.15), 1.0);
   }
 `;
 
@@ -873,6 +1019,21 @@ const TONEMAP_FRAG = /* glsl */ `
     return fract((p3.x + p3.y) * p3.z);
   }
 
+  float vNoise(vec2 p) {
+    vec2 i = floor(p);
+    vec2 f = fract(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return mix(
+      mix(hash12(i), hash12(i + vec2(1.0, 0.0)), f.x),
+      mix(hash12(i + vec2(0.0, 1.0)), hash12(i + vec2(1.0, 1.0)), f.x),
+      f.y
+    );
+  }
+
+  float coastalMistFbm(vec2 p) {
+    return vNoise(p) * 0.65 + vNoise(p * 2.15 + vec2(3.7, 1.4)) * 0.35;
+  }
+
   void main() {
     vec3 base  = texture2D(tScene, vUv).rgb;
     float ao   = mix(1.0, texture2D(tAO, vUv).r, uUseAO);
@@ -882,8 +1043,7 @@ const TONEMAP_FRAG = /* glsl */ `
 
     vec3 hdr = base * ao;
 
-    // TRUE WORLD-SPACE HEIGHT-EXPONENTIAL VOLUMETRIC ATMOSPHERIC HAZE & LUMINOUS BASIN SCATTER!
-    // Wraps low refinery horizons in glowing platinum-cyan aerial depth while keeping upper midnight sky razor-clear!
+    // TRUE WORLD-SPACE HEIGHT-EXPONENTIAL VOLUMETRIC COASTAL SEA-MIST & LUMINOUS BASIN SCATTER!
     if (uHasDepth > 0.5) {
       float z = texture2D(tDepth, vUv).r;
       if (z < 0.9996) {
@@ -892,16 +1052,16 @@ const TONEMAP_FRAG = /* glsl */ `
         vec4 wp = uViewInv * vec4(vp.xyz / vp.w, 1.0);
         vec3 W = wp.xyz;
         float dist = length(W - uCamPos);
-        // Low-altitude luminous mist layer hugging the 50-million-ton industrial basin (y = 0..38m)
-        float hFactor = exp(-max(0.0, W.y) * 0.036);
-        float distFactor = 1.0 - exp(-max(0.0, dist - 55.0) * 0.0038);
-        // Subtle glowing industrial light-pollution lift in the dense plant core
-        float coreRad = exp(-dot(W.xz, W.xz) * 0.000045);
-        float scatter = clamp(hFactor * distFactor * uHazeStrength, 0.0, 0.58);
-        vec3 mistCol = uHazeColor * (1.0 + coreRad * 0.72);
+        // Animated drifting coastal sea-mist ribbons catching refinery glow!
+        float fbm = coastalMistFbm(W.xz * 0.011 + vec2(uTime * 0.016, uTime * 0.005));
+        float hFactor = exp(-max(0.0, W.y) * (0.030 + fbm * 0.014));
+        float distFactor = 1.0 - exp(-max(0.0, dist - 52.0) * 0.0040);
+        float coreRad = exp(-dot(W.xz, W.xz) * 0.000042);
+        float scatter = clamp(hFactor * distFactor * uHazeStrength * (0.78 + fbm * 0.42), 0.0, 0.64);
+        vec3 mistCol = uHazeColor * (0.95 + coreRad * 0.85 + fbm * 0.22);
         hdr = mix(hdr, mistCol, scatter);
-        // Subtle luminous air-glow radiating upward from the blazing core floor
-        hdr += mistCol * (coreRad * exp(-max(0.0, W.y) * 0.068) * 0.14 * smoothstep(25.0, 130.0, dist));
+        // Luminous industrial basin air-glow radiating upward through steel filigree
+        hdr += mistCol * (coreRad * exp(-max(0.0, W.y) * 0.062) * 0.16 * smoothstep(24.0, 128.0, dist));
       }
     }
 
