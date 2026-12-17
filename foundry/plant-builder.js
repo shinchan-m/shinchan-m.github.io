@@ -467,6 +467,33 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
     }
   }
 
+  /** High-Altitude Inter-Column Maintenance Steel Catwalk Bridge Connecting Neighboring Fractionators (Photo-1/2 Detail!) */
+  function addTowerCatwalk(x1, z1, x2, z2, y) {
+    const dx = x2 - x1, dz = z2 - z1, len = Math.hypot(dx, dz);
+    if (len < 3) return;
+    const ang = Math.atan2(dx, dz), w = 1.45;
+    const nx = Math.cos(ang), nz = -Math.sin(ang);
+    const mx = (x1 + x2) / 2, mz = (z1 + z2) / 2;
+    // Longitudinal twin Prussian-blue deck stringers + champagne-brass safety handrails
+    for (const s of [-1, 1]) {
+      const ox = nx * s * (w / 2), oz = nz * s * (w / 2);
+      B.blue.add(mx + ox, y, mz + oz, 0.18, 0.24, len, 0, ang, 0);
+      B.yellow.add(mx + ox, y + 1.02, mz + oz, 0.045, 0.045, len, 0, ang, 0);
+      B.yellow.add(mx + ox, y + 0.54, mz + oz, 0.036, 0.036, len, 0, ang, 0);
+    }
+    B.dark.add(mx, y + 0.08, mz, w - 0.14, 0.08, len, 0, ang, 0);
+    // Stanchion posts, under-slung silver transfer pipe & overhead hooded worklights!
+    const segs = Math.max(3, Math.round(len / 2.6));
+    for (let i = 0; i <= segs; i++) {
+      const u = i / segs, px = x1 + dx * u, pz = z1 + dz * u;
+      for (const s of [-1, 1]) {
+        B.yellow.add(px + nx * s * (w / 2), y + 0.56, pz + nz * s * (w / 2), 0.04, 1.0, 0.04);
+      }
+      if (i > 0 && i < segs && i % 2 === 0) addFixture(px, y + 1.15, pz, "white", 0.095);
+    }
+    B.cPipe.add(mx, y - 0.36, mz, 0.16, len, 0.16, Math.PI / 2, ang, 0);
+  }
+
   /** Open Prussian-Blue Structural Steel Cathedral Bay with Gusset Collars, X-Bracing & Perforated Grating */
   function addSteelCathedral(x, z, w, d, levels, levelH = 4.2, withAmber = false) {
     const colsX = Math.max(2, Math.round(w / 5.2) + 1);
@@ -1471,6 +1498,13 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
   addSkyBridge( 22, 18.8, -17.0, 16.0);
   addSkyBridge( 64, 18.4, -17.0, 16.0);
 
+  // 5 High-Altitude Inter-Column Maintenance Catwalk Bridges Connecting Neighboring Fractionators & Reactors!
+  addTowerCatwalk(-28, -24, -39, -28, 25.5);
+  addTowerCatwalk(-28, -24, -39, -28, 36.2);
+  addTowerCatwalk(-28, -24, -20, -35, 22.8);
+  addTowerCatwalk(-36,  18, -26,  26, 22.4);
+  addTowerCatwalk( 26,  20,  38,  12, 24.0);
+
   // Photo-2 Signature Rooftop Fin-Fan Air-Cooler Banks perched atop Arterial Pipe Corridors & Zone Racks!
   addAirCoolerDeck(-10.5, 13.6, -24, 5, true);
   addAirCoolerDeck( 10.5, 13.6,  22, 5, true);
@@ -1608,6 +1642,11 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
       for (let pz = zA; pz <= zB; pz += 4.5) B.dark.add(sx, 0.42, pz, 0.10, 0.84, 0.10);
     }
   });
+  // Recessed industrial road cat's-eye reflector studs down the central wet arterial median!
+  for (let z = -88; z <= 112; z += 18) {
+    B.dark.add(0, 0.04, z, 0.22, 0.06, 0.22);
+    B.pinAmber.add(0, 0.08, z, 0.042, 0.025, 0.042);
+  }
 
   /* --- 14 ORGANIC INTER-ZONE CURVED PROCESS PIPING WITH TANGENT-ALIGNED BOLTED FLANGE COLLARS --- */
   function addCurvedPipe(pts, radius = 0.34) {
@@ -1805,11 +1844,11 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
       else B.pinCyan.add(lx, ly, lz, sz, sz, sz);
     }
 
-    // Distant Port Crane & Industrial Silhouette Ring + Ningbo Bay Cable-Stayed Bridge!
+    // Distant Port Crane & Industrial Silhouette Ring (flanking West/East terminals, keeping central 230m Ningbo Bay shipping channel wide open!)
     for (let i = 0; i < 42; i++) {
       const a = (i / 42) * Math.PI * 2 + 0.04, d = 235 + rand() * 55;
       const bx = Math.cos(a) * d, bz = Math.sin(a) * d;
-      if (Math.abs(bx) < 75 && bz > 110) continue;
+      if ((Math.abs(bx) < 75 && bz > 110) || (Math.abs(bx) < 118 && bz < -170)) continue;
       const w = 16 + rand() * 24, h = 8 + rand() * 20, dep = 12 + rand() * 14;
       B.dark.add(bx, h / 2, bz, w, h, dep);
       if (i % 4 === 0) {

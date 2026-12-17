@@ -59,6 +59,7 @@ function loadStore() {
 
 let store = loadStore();
 function saveStore() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(store)); } catch {} }
+try { if (!localStorage.getItem(STORAGE_KEY)) saveStore(); } catch {}
 function bumpDaily(field) {
   const k = todayKey();
   if (!store.daily[k]) store.daily[k] = { checks: 0, drills: 0, pomodoros: 0 };
@@ -608,7 +609,7 @@ window.addEventListener("pointermove", (e) => {
 
   if (hitId && ZONES[hitId]) {
     const m = getZoneMastery(hitId);
-    const nextCp = ZONES[hitId].checkpoints.find((_, idx) => !store.checked[`${hitId}-${idx}`]);
+    const nextCp = (ZONES[hitId].checklist || []).find((item) => !store.checked[item.id]);
     const subTxt = nextCp ? ` · 下一步: ${nextCp.title.slice(0, 14)}` : " · 已全部攻克";
     tooltip.innerHTML = `<em>${ZONES[hitId].short}</em><span>掌握 ${m.pct}% (${m.done}/${m.total})${m.wrong ? ` · ${m.wrong} 错题` : subTxt}</span>`;
     tooltip.style.left = `${e.clientX}px`; tooltip.style.top = `${e.clientY}px`;
@@ -795,6 +796,70 @@ function exportArchive() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a"); a.href = url; a.download = "mjc-knowledge-refinery-progress.json"; a.click();
   URL.revokeObjectURL(url);
+}
+
+function exportMarkdownReview(opts = {}) {
+  const g = getGlobalMastery();
+  const dateStr = todayKey();
+  const lines = [
+    `# MJC 2027 后端实习知识炼厂复盘报告 (${dateStr})`,
+    "",
+    `- **全局掌握度**：**${g.pct}%** (${g.done} / ${g.total} 核心考点)`,
+    `- **面试压测通过**：**${g.drillsOk} / ${g.drillsTotal}**（当前待复测错题：${g.wrongCount} 道）`,
+    `- **累计专注番茄**：${store.pomodoros || 0} 个`,
+    "",
+    "## 一、六大厂区精通度总览",
+    "",
+    "| 厂区 | 主题 | 考点进度 | 压测通过 | 待攻克错题 |",
+    "| --- | --- | --- | --- | --- |"
+  ];
+  for (const z of Object.values(ZONES)) {
+    const m = getZoneMastery(z.id);
+    lines.push(`| ${z.short} | ${z.title} | ${m.pct}% (${m.done}/${m.total}) | ${m.drillsOk}/${m.drillsTotal} | ${m.wrong} |`);
+  }
+  lines.push("", "## 二、待攻克薄弱考点清单（含核心速记提示）", "");
+  let pendingCount = 0;
+  for (const z of Object.values(ZONES)) {
+    const unchecked = (z.checklist || []).filter((item) => !store.checked[item.id]);
+    if (!unchecked.length) continue;
+    lines.push(`### ${z.short} · ${z.title}`);
+    unchecked.forEach((cp) => {
+      pendingCount++;
+      lines.push(`- [ ] **${cp.title}** \`${cp.tag}\` — ${cp.hint}`);
+    });
+    lines.push("");
+  }
+  if (!pendingCount) lines.push("- 全部 32 项核心考点已打卡完成！", "");
+
+  const wrongKeys = Object.keys(store.drillsWrong || {});
+  if (wrongKeys.length) {
+    lines.push("## 三、面试压测错题复盘本", "");
+    wrongKeys.forEach((k) => {
+      const [zid, idxStr] = k.split("-");
+      const z = ZONES[zid], d = z?.drills[Number(idxStr)];
+      if (z && d) lines.push(`- **【${z.short}】${d.q}**\n  - 解析：${d.explain}`);
+    });
+    lines.push("");
+  }
+
+  const noteEntries = Object.entries(store.notes || {}).filter(([, v]) => v && v.trim());
+  if (noteEntries.length) {
+    lines.push("## 四、厂区个人学习日志", "");
+    noteEntries.forEach(([zid, txt]) => {
+      const z = ZONES[zid];
+      lines.push(`### ${z ? z.short : zid}`, "", txt.trim(), "");
+    });
+  }
+
+  const md = lines.join("\n");
+  if (!opts.dryRun) {
+    const blob = new Blob([md], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a"); a.href = url; a.download = `MJC-2027-Backend-Review-${dateStr}.md`; a.click();
+    URL.revokeObjectURL(url);
+    if (teleHint) teleHint.textContent = `📝 已导出 Markdown 复盘报告：MJC-2027-Backend-Review-${dateStr}.md`;
+  }
+  return md;
 }
 
 function openWorkstation(zoneId, shouldFly = true) {
@@ -1158,6 +1223,7 @@ document.getElementById("btn-radar-open")?.addEventListener("click", () => openR
 document.getElementById("radar-close")?.addEventListener("click", closeRadar);
 radarModal?.addEventListener("click", (e) => { if (e.target === radarModal) closeRadar(); });
 document.getElementById("radar-export")?.addEventListener("click", exportArchive);
+document.getElementById("radar-md-export")?.addEventListener("click", () => exportMarkdownReview());
 
 const importInput = document.getElementById("radar-import-input");
 document.getElementById("radar-import-btn")?.addEventListener("click", () => importInput?.click());
@@ -1589,6 +1655,7 @@ window.__setCustomCam = (pos, target) => {
 };
 window.__setMood = (m) => { setAtmosphereMood(m); return activeMood; };
 window.__capturePostcard = (opts) => capturePostcard(opts);
+window.__exportMarkdown = (opts) => exportMarkdownReview(opts);
 window.__toggleHeatmap = (on) => { setHeatmapMode(on !== undefined ? on : !heatmapMode); return heatmapMode; };
 window.__foundryState = () => ({
   selectedZoneId, activeWalkthrough, walkStepIdx, activeMood, ultraFidelity, autoOrbit, heatmapMode,

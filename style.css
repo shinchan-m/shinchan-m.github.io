@@ -2458,6 +2458,54 @@ html[data-theme="light"] .cmdk-backdrop {
   background: color-mix(in srgb, var(--text-strong) 5%, transparent);
 }
 
+/* Homepage Live 3D Knowledge Refinery Telemetry Sync & Quick-Jump Chips */
+.lab-live-sync {
+  margin-top: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 10px;
+  border-radius: 4px;
+  border: 1px solid color-mix(in srgb, var(--card-tone, var(--accent)) 36%, var(--line));
+  background: color-mix(in srgb, var(--card-tone, var(--accent)) 8%, transparent);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.03em;
+  color: var(--text-strong);
+  white-space: nowrap;
+}
+.lls-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--card-tone, var(--accent));
+  box-shadow: 0 0 8px var(--card-tone, var(--accent));
+  flex-shrink: 0;
+}
+.lab-zone-chips {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.lab-zone-chips a {
+  padding: 4px 8px;
+  border-radius: 3px;
+  border: 1px solid var(--line);
+  background: color-mix(in srgb, var(--text-strong) 4%, transparent);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  color: var(--text);
+  text-decoration: none;
+  transition: border-color 180ms ease, color 180ms ease, background-color 180ms ease;
+}
+.lab-zone-chips a:hover {
+  border-color: var(--card-tone, var(--accent));
+  color: var(--text-strong);
+  background: color-mix(in srgb, var(--card-tone, var(--accent)) 12%, transparent);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
   .reveal { opacity: 1; transform: none; }

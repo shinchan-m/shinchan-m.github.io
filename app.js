@@ -1899,4 +1899,25 @@
       loadScript();
     }
   })();
+
+  /* ==========================================================
+   * 9. Live Sync Homepage Card with 3D Knowledge Refinery Store
+   * ========================================================== */
+  (function syncRefineryLiveProgress() {
+    var txtEl = document.getElementById("refinery-sync-text");
+    if (!txtEl) return;
+    try {
+      var raw = localStorage.getItem("mjc-knowledge-refinery-v2");
+      if (!raw) return;
+      var st = JSON.parse(raw);
+      if (!st || typeof st !== "object") return;
+      var done = Object.keys(st.checked || {}).filter(function (k) { return !!st.checked[k]; }).length;
+      var drills = Object.keys(st.drillsPassed || {}).filter(function (k) { return !!st.drillsPassed[k]; }).length;
+      var wrong = Object.keys(st.drillsWrong || {}).length;
+      var pct = Math.min(100, Math.round((done / 32) * 100));
+      txtEl.textContent =
+        "LIVE TWIN · " + pct + "% · " + done + "/32 考点 · " + drills + "/24 压测" +
+        (wrong ? " · " + wrong + " 错题" : "");
+    } catch (e) {}
+  })();
 })();
