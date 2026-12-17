@@ -92,14 +92,14 @@ function getGlobalMastery() {
 }
 
 /* ==========================================================
- * 2. Camera Presets (5 Hasselblad Nocturnal Refinery Angles)
+ * 2. Camera Presets (5 Telephoto 28° Hasselblad Refinery Angles)
  * ========================================================== */
 const CAM_PRESETS = {
-  aerial:    { pos: [0, 54, 134],   target: [0, 15, 2] },
-  tower:     { pos: [19, 29, 38],   target: [-28, 35, -24] },
-  furnace:   { pos: [66, 26, 10],   target: [29, 14, -23] },
-  boulevard: { pos: [0, 4.8, 75],   target: [0, 13.5, -24] },
-  tanks:     { pos: [68, 31, 112],  target: [6, 11, 56] }
+  aerial:    { pos: [0, 64, 206],   target: [0, 24, -18] },
+  tower:     { pos: [46, 36, 96],   target: [-28, 42, -24] },
+  furnace:   { pos: [86, 36, 28],   target: [29, 15, -23] },
+  boulevard: { pos: [0, 5.4, 76],   target: [0, 11.4, -24] },
+  tanks:     { pos: [88, 38, 136],  target: [8, 12, 58] }
 };
 
 /* ==========================================================
@@ -120,8 +120,8 @@ const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x0a1f30);
 scene.fog = new THREE.FogExp2(0x0a1f30, 0.0028);
 
-const camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.6, 1400);
-const reflectCam = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.6, 1400);
+const camera = new THREE.PerspectiveCamera(28, window.innerWidth / window.innerHeight, 0.8, 1600);
+const reflectCam = new THREE.PerspectiveCamera(28, window.innerWidth / window.innerHeight, 0.8, 1600);
 const reflectClipPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0.02);
 const _reflVP = new THREE.Matrix4();
 
@@ -210,18 +210,20 @@ for (const [id, spec] of Object.entries(zoneLightSpecs)) {
   zoneLights[id] = { light: pl, baseColor: new THREE.Color(spec.color), base: spec.base, alarmUntil: 0, surgeUntil: 0 };
 }
 
-// 8 Dedicated High-Mast Boulevard, Apron & Upper-Tower Platinum Floodlights (luminous pools, ZERO flat washout!)
+// 10 Dedicated High-Mast Boulevard, Foreground & Upper-Tower Platinum Floodlights (Photo-1 luminous carpet!)
 [
-  [0xd2f0ff, [  0, 24,  58],  88, 86],
-  [0xd2f0ff, [  0, 24,  10],  84, 86],
-  [0xd2f0ff, [  0, 24, -36],  88, 86],
-  [0xb8e6ff, [-28, 52, -24],  86, 82],
-  [0xc8f0ff, [ 28, 46,  20],  82, 82],
-  [0xc2e6ff, [-32, 22,  58],  80, 80],
-  [0xc8deff, [ 36, 22,  62],  84, 80],
-  [0xffb868, [ 30, 28, -28], 105, 78]
+  [0xdcf4ff, [  0, 26,  98],  96, 94],
+  [0xdcf4ff, [  0, 24,  58],  92, 90],
+  [0xdcf4ff, [  0, 24,  10],  90, 90],
+  [0xdcf4ff, [  0, 24, -36],  94, 90],
+  [0xc6ecff, [-28, 56, -24],  96, 90],
+  [0xd0f2ff, [ 28, 48,  20],  88, 86],
+  [0xccecff, [-30, 22,  96],  92, 86],
+  [0xccecff, [ 30, 22,  96],  92, 86],
+  [0xcce6ff, [-32, 22,  58],  84, 84],
+  [0xffb868, [ 30, 28, -28], 112, 82]
 ].forEach(([hex, pos, intensity, dist]) => {
-  const fl = new THREE.PointLight(hex, intensity, dist, 1.46);
+  const fl = new THREE.PointLight(hex, intensity, dist, 1.44);
   fl.position.set(...pos);
   scene.add(fl);
 });
@@ -240,17 +242,17 @@ const plant = buildRefineryPlant(scene, pipeline.rtReflect.texture, CLEAR_CAMS);
  * 6. Steam Plumes, GPU Rain Curtain & Luminous Pipeline Pulses
  * ========================================================== */
 const steamTex = createSteamTexture();
-const STEAM_COUNT = 240;
+const STEAM_COUNT = 380;
 const steamGeo = new THREE.BufferGeometry();
 const steamPos = new Float32Array(STEAM_COUNT * 3);
 const steamMeta = [];
 for (let i = 0; i < STEAM_COUNT; i++) {
   const anchor = plant.steamAnchors[i % plant.steamAnchors.length];
-  steamMeta.push({ anchor, age: Math.random(), speed: 0.065 + Math.random() * 0.08, driftX: 3.5 + Math.random() * 4.8, driftZ: -1.6 + Math.random() * 3.0 });
+  steamMeta.push({ anchor, age: Math.random(), speed: 0.055 + Math.random() * 0.075, driftX: 7.5 + Math.random() * 11.0, driftZ: -2.0 + Math.random() * 4.0 });
   steamPos[i * 3] = anchor.x; steamPos[i * 3 + 1] = anchor.y; steamPos[i * 3 + 2] = anchor.z;
 }
 steamGeo.setAttribute("position", new THREE.BufferAttribute(steamPos, 3));
-const steamPoints = new THREE.Points(steamGeo, new THREE.PointsMaterial({ map: steamTex, size: 8.6, transparent: true, opacity: 0.14, depthWrite: false }));
+const steamPoints = new THREE.Points(steamGeo, new THREE.PointsMaterial({ map: steamTex, size: 13.8, transparent: true, opacity: 0.22, depthWrite: false }));
 scene.add(steamPoints);
 
 const RAIN_COUNT = 1200;
@@ -339,50 +341,56 @@ function setAtmosphereMood(mood) {
   skyMat.needsUpdate = true;
 
   if (mood === "dawn") {
-    scene.background.setHex(0x17273b);
-    scene.fog.color.setHex(0x18293e);
-    scene.fog.density = 0.0026;
-    plant.outerApron.material.color.setHex(0x17273b);
-    plant.groundMat.uniforms.uFogColor.value.setHex(0x18293e);
-    plant.groundMat.uniforms.uFogDensity.value = 0.0026;
-    plant.groundMat.uniforms.uReflectBoost.value = 0.78;
+    scene.background.setHex(0x162538);
+    scene.fog.color.setHex(0x18283c);
+    scene.fog.density = 0.0018;
+    plant.outerApron.material.color.setHex(0x162538);
+    plant.groundMat.uniforms.uFogColor.value.setHex(0x18283c);
+    plant.groundMat.uniforms.uFogDensity.value = 0.0018;
+    plant.groundMat.uniforms.uReflectBoost.value = 0.80;
     plant.groundMat.uniforms.uRainAmp.value = 0.0014;
-    plant.groundMat.uniforms.uAmbientTint.value.setHex(0x385b78);
+    plant.groundMat.uniforms.uAmbientTint.value.setHex(0x3a5d7a);
     hemiLight.color.setHex(0x88c0e6); hemiLight.groundColor.setHex(0x152838); hemiLight.intensity = 1.24;
-    keyLight.color.setHex(0xffd8b4); keyLight.intensity = 1.88;
+    keyLight.color.setHex(0xffd8b4); keyLight.intensity = 1.92;
     rainLines.visible = false;
     plant.matMistCone.uniforms.uOpacity.value = 0.036;
-    pipeline.matTonemap.uniforms.uExposure.value = 1.26;
-  } else if (mood === "rain") {
-    scene.background.setHex(0x061420);
-    scene.fog.color.setHex(0x061420);
-    scene.fog.density = 0.0036;
-    plant.outerApron.material.color.setHex(0x061420);
-    plant.groundMat.uniforms.uFogColor.value.setHex(0x061420);
-    plant.groundMat.uniforms.uFogDensity.value = 0.0036;
-    plant.groundMat.uniforms.uReflectBoost.value = 1.04; // Liquid obsidian wet rain asphalt mirror!
-    plant.groundMat.uniforms.uRainAmp.value = 0.0026;
-    plant.groundMat.uniforms.uAmbientTint.value.setHex(0x1c3a50);
-    hemiLight.color.setHex(0x64a8d2); hemiLight.groundColor.setHex(0x0a1926); hemiLight.intensity = 0.88;
-    keyLight.color.setHex(0xc4eaff); keyLight.intensity = 1.62;
-    rainLines.visible = true;
-    plant.matMistCone.uniforms.uOpacity.value = 0.10;
-    pipeline.matTonemap.uniforms.uExposure.value = 1.32;
-  } else {
-    scene.background.setHex(0x071826);
-    scene.fog.color.setHex(0x071826);
-    scene.fog.density = 0.0030;
-    plant.outerApron.material.color.setHex(0x071826);
-    plant.groundMat.uniforms.uFogColor.value.setHex(0x071826);
-    plant.groundMat.uniforms.uFogDensity.value = 0.0030;
-    plant.groundMat.uniforms.uReflectBoost.value = 0.88;
-    plant.groundMat.uniforms.uRainAmp.value = 0.0016;
-    plant.groundMat.uniforms.uAmbientTint.value.setHex(0x23455e);
-    hemiLight.color.setHex(0x74bce6); hemiLight.groundColor.setHex(0x0d1f2e); hemiLight.intensity = 0.95;
-    keyLight.color.setHex(0xdcf2ff); keyLight.intensity = 1.78;
-    rainLines.visible = false;
-    plant.matMistCone.uniforms.uOpacity.value = 0.065;
     pipeline.matTonemap.uniforms.uExposure.value = 1.28;
+    pipeline.matTonemap.uniforms.uHazeColor.value.setHex(0x28435d);
+    pipeline.matTonemap.uniforms.uHazeStrength.value = 0.68;
+  } else if (mood === "rain") {
+    scene.background.setHex(0x05121d);
+    scene.fog.color.setHex(0x05121d);
+    scene.fog.density = 0.0024;
+    plant.outerApron.material.color.setHex(0x05121d);
+    plant.groundMat.uniforms.uFogColor.value.setHex(0x05121d);
+    plant.groundMat.uniforms.uFogDensity.value = 0.0024;
+    plant.groundMat.uniforms.uReflectBoost.value = 1.06; // Liquid obsidian wet rain asphalt mirror!
+    plant.groundMat.uniforms.uRainAmp.value = 0.0026;
+    plant.groundMat.uniforms.uAmbientTint.value.setHex(0x1e3e54);
+    hemiLight.color.setHex(0x64a8d2); hemiLight.groundColor.setHex(0x0a1926); hemiLight.intensity = 0.90;
+    keyLight.color.setHex(0xc8ecff); keyLight.intensity = 1.68;
+    rainLines.visible = true;
+    plant.matMistCone.uniforms.uOpacity.value = 0.105;
+    pipeline.matTonemap.uniforms.uExposure.value = 1.34;
+    pipeline.matTonemap.uniforms.uHazeColor.value.setHex(0x123247);
+    pipeline.matTonemap.uniforms.uHazeStrength.value = 0.88;
+  } else {
+    scene.background.setHex(0x061522);
+    scene.fog.color.setHex(0x061522);
+    scene.fog.density = 0.0020;
+    plant.outerApron.material.color.setHex(0x061522);
+    plant.groundMat.uniforms.uFogColor.value.setHex(0x061522);
+    plant.groundMat.uniforms.uFogDensity.value = 0.0020;
+    plant.groundMat.uniforms.uReflectBoost.value = 0.90;
+    plant.groundMat.uniforms.uRainAmp.value = 0.0016;
+    plant.groundMat.uniforms.uAmbientTint.value.setHex(0x284c66);
+    hemiLight.color.setHex(0x76bee8); hemiLight.groundColor.setHex(0x0d1f2e); hemiLight.intensity = 0.98;
+    keyLight.color.setHex(0xe2f4ff); keyLight.intensity = 1.84;
+    rainLines.visible = false;
+    plant.matMistCone.uniforms.uOpacity.value = 0.068;
+    pipeline.matTonemap.uniforms.uExposure.value = 1.32;
+    pipeline.matTonemap.uniforms.uHazeColor.value.setHex(0x163b52);
+    pipeline.matTonemap.uniforms.uHazeStrength.value = 0.78;
   }
   document.querySelectorAll(".mood-btn[data-mood]").forEach((b) => {
     b.classList.toggle("is-active", b.getAttribute("data-mood") === mood);
@@ -441,7 +449,7 @@ function flyTo(posArr, targetArr) {
   if (dTheta < -Math.PI) dTheta += Math.PI * 2;
   desiredSph.theta += dTheta;
   desiredSph.phi = THREE.MathUtils.clamp(s.phi, 0.20, 1.72);
-  desiredSph.r = THREE.MathUtils.clamp(s.r, 14, 215);
+  desiredSph.r = THREE.MathUtils.clamp(s.r, 18, 280);
 }
 
 const raycaster = new THREE.Raycaster();
@@ -500,7 +508,7 @@ window.addEventListener("pointerup", () => {
 
 canvas.addEventListener("wheel", (e) => {
   e.preventDefault();
-  desiredSph.r = THREE.MathUtils.clamp(desiredSph.r + e.deltaY * 0.055, 14, 215);
+  desiredSph.r = THREE.MathUtils.clamp(desiredSph.r + e.deltaY * 0.075, 18, 280);
 }, { passive: false });
 
 /* ==========================================================
@@ -749,12 +757,12 @@ const markersLayer = document.getElementById("zone-markers");
 const btnLabels = document.getElementById("btn-labels");
 let showLabels = true;
 const MARKER_ANCHORS = {
-  juc:    { code: "A // JAVA & JUC",    pos: new THREE.Vector3(-28, 46, -24) },
-  innodb: { code: "B // INNODB MVCC",   pos: new THREE.Vector3(-34, 41,  20) },
-  redis:  { code: "C // REDIS LUA",     pos: new THREE.Vector3( 30, 35, -25) },
-  agent:  { code: "D // MCP & AGENT",   pos: new THREE.Vector3( 26, 46,  20) },
-  infra:  { code: "E // DOCKER & NET",  pos: new THREE.Vector3(-31, 17,  62) },
-  system: { code: "F // SYSTEM DESIGN", pos: new THREE.Vector3( 31, 19,  62) }
+  juc:    { code: "A · JAVA & JUC",   pos: new THREE.Vector3(-28, 52, -24) },
+  innodb: { code: "B · INNODB MVCC",  pos: new THREE.Vector3(-34, 41,  20) },
+  redis:  { code: "C · REDIS LUA",    pos: new THREE.Vector3( 30, 35, -25) },
+  agent:  { code: "D · MCP & AGENT",  pos: new THREE.Vector3( 26, 48,  20) },
+  infra:  { code: "E · DOCKER & NET", pos: new THREE.Vector3(-31, 18,  62) },
+  system: { code: "F · SYS DESIGN",   pos: new THREE.Vector3( 31, 19,  62) }
 };
 const markerEls = {};
 if (markersLayer) {

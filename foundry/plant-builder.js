@@ -103,13 +103,13 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
   });
 
   const matPipeSilver = new THREE.MeshStandardMaterial({
-    color: 0xb4cadb,
-    metalness: 0.90,
-    roughness: 0.24
+    color: 0xc2d3df,
+    metalness: 0.92,
+    roughness: 0.22
   });
 
   const matPipeInsul = new THREE.MeshStandardMaterial({
-    color: 0x7b93a6,
+    color: 0x7b8f9e,
     metalness: 0.72,
     roughness: 0.36
   });
@@ -117,20 +117,20 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
   const matBlueSteel = new THREE.MeshStandardMaterial({
     map: blueTex.map,
     roughnessMap: blueTex.roughnessMap,
-    roughness: 0.86,
-    metalness: 0.58
+    roughness: 0.84,
+    metalness: 0.64
   });
 
   const matDarkSteel = new THREE.MeshStandardMaterial({
-    color: 0x192836,
-    metalness: 0.80,
-    roughness: 0.38
+    color: 0x16222e,
+    metalness: 0.82,
+    roughness: 0.36
   });
 
   const matConcrete = new THREE.MeshStandardMaterial({
-    color: 0x334452,
+    color: 0x3a4b58,
     metalness: 0.08,
-    roughness: 0.86
+    roughness: 0.84
   });
 
   const matGrating = new THREE.MeshStandardMaterial({
@@ -138,34 +138,36 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
     alphaMap: grateTex.alphaMap,
     alphaTest: 0.42,
     side: THREE.DoubleSide,
-    metalness: 0.80,
-    roughness: 0.38
+    metalness: 0.82,
+    roughness: 0.36
   });
 
+  // Desaturated brushed champagne-brass safety rails (luxury architectural filigree — ZERO loud LEGO yellow!)
   const matYellow = new THREE.MeshStandardMaterial({
-    color: 0xe6b532,
-    metalness: 0.26,
-    roughness: 0.42
+    color: 0xc8a454,
+    metalness: 0.38,
+    roughness: 0.40
   });
 
+  // Architectural gunmetal slate-teal motor housings (ZERO cartoon bright green!)
   const matTealMotor = new THREE.MeshStandardMaterial({
-    color: 0x1d5258,
-    metalness: 0.60,
-    roughness: 0.38
+    color: 0x1e3c46,
+    metalness: 0.70,
+    roughness: 0.34
   });
 
   const matCopperBand = new THREE.MeshStandardMaterial({
-    color: 0xaa7652,
+    color: 0xa27454,
     metalness: 0.86,
     roughness: 0.28
   });
 
   const matWhiteTank = new THREE.MeshStandardMaterial({
-    color: 0xc8d8e4,
+    color: 0xbcccd8,
     bumpMap: cladTex.bumpMap,
     bumpScale: 0.14,
-    metalness: 0.36,
-    roughness: 0.48
+    metalness: 0.40,
+    roughness: 0.46
   });
 
   const matSphereWelded = new THREE.MeshStandardMaterial({
@@ -173,8 +175,8 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
     bumpMap: sphereTex.bumpMap,
     bumpScale: 0.28,
     roughnessMap: sphereTex.roughnessMap,
-    roughness: 0.88,
-    metalness: 0.38
+    roughness: 0.86,
+    metalness: 0.44
   });
 
   const matTankShell = new THREE.MeshStandardMaterial({
@@ -182,27 +184,28 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
     bumpMap: tankTex.bumpMap,
     bumpScale: 0.24,
     roughnessMap: tankTex.roughnessMap,
-    roughness: 0.90,
-    metalness: 0.34
+    roughness: 0.88,
+    metalness: 0.38
   });
 
   const matTankRoof = new THREE.MeshStandardMaterial({
-    color: 0x627a8e,
-    metalness: 0.40,
-    roughness: 0.56
+    color: 0x5c7080,
+    metalness: 0.42,
+    roughness: 0.54
   });
 
+  // Weathered architectural industrial oxide-crimson (ZERO fire-engine toy red!)
   const matRedPaint = new THREE.MeshStandardMaterial({
-    color: 0xc8353f,
-    metalness: 0.28,
-    roughness: 0.40
+    color: 0x9c323b,
+    metalness: 0.32,
+    roughness: 0.48
   });
 
-  // Razor-sharp pinpoint HDR Lamp Core Materials (cleanly crosses 2.55 bloom gate -> jewel-like lights, ZERO milky metal!)
-  const matPinWhite = new THREE.MeshBasicMaterial({ color: new THREE.Color(5.4, 6.4, 7.4), toneMapped: false });
-  const matPinCyan  = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 5.8, 7.6), toneMapped: false });
-  const matPinAmber = new THREE.MeshBasicMaterial({ color: new THREE.Color(7.4, 3.4, 0.62), toneMapped: false });
-  const matPinRed   = new THREE.MeshBasicMaterial({ color: new THREE.Color(7.8, 0.54, 0.70), toneMapped: false });
+  // Razor-sharp pinpoint HDR Lamp Core Materials (ice-platinum & focused tungsten -> Photo-1 jewel carpet!)
+  const matPinWhite = new THREE.MeshBasicMaterial({ color: new THREE.Color(5.8, 6.8, 7.8), toneMapped: false });
+  const matPinCyan  = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.8, 6.0, 7.8), toneMapped: false });
+  const matPinAmber = new THREE.MeshBasicMaterial({ color: new THREE.Color(7.4, 3.6, 0.72), toneMapped: false });
+  const matPinRed   = new THREE.MeshBasicMaterial({ color: new THREE.Color(8.0, 0.56, 0.70), toneMapped: false });
 
   /* ---- 2. Reflective Rain-Wet Petrochemical Ground & Feathered Horizon ---- */
   const groundMat = createPlanarReflectiveGroundMaterial(groundTex.map, groundTex.wetMap, reflectTex);
@@ -852,25 +855,25 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
       const y = baseH + lv * 2.55;
       B.blue.add(cx - nx * (width / 2), y, cz - nz * (width / 2), 0.24, 0.32, len, 0, angle, 0);
       B.blue.add(cx + nx * (width / 2), y, cz + nz * (width / 2), 0.24, 0.32, len, 0, angle, 0);
-      // Ultra-fine safety-yellow double handrails + dense vertical guardrail pickets every ~2.2m!
-      B.yellow.add(cx - nx * (width / 2), y + 0.94, cz - nz * (width / 2), 0.048, 0.048, len, 0, angle, 0);
-      B.yellow.add(cx - nx * (width / 2), y + 0.50, cz - nz * (width / 2), 0.032, 0.032, len, 0, angle, 0);
-      B.yellow.add(cx + nx * (width / 2), y + 0.94, cz + nz * (width / 2), 0.048, 0.048, len, 0, angle, 0);
-      B.yellow.add(cx + nx * (width / 2), y + 0.50, cz + nz * (width / 2), 0.032, 0.032, len, 0, angle, 0);
+      // Ultra-fine hairline champagne-brass double handrails + dense vertical guardrail pickets!
+      B.yellow.add(cx - nx * (width / 2), y + 0.92, cz - nz * (width / 2), 0.036, 0.036, len, 0, angle, 0);
+      B.yellow.add(cx - nx * (width / 2), y + 0.48, cz - nz * (width / 2), 0.024, 0.024, len, 0, angle, 0);
+      B.yellow.add(cx + nx * (width / 2), y + 0.92, cz + nz * (width / 2), 0.036, 0.036, len, 0, angle, 0);
+      B.yellow.add(cx + nx * (width / 2), y + 0.48, cz + nz * (width / 2), 0.024, 0.024, len, 0, angle, 0);
       const pickets = Math.max(4, Math.round(len / 2.4));
       for (let pk = 0; pk <= pickets; pk++) {
         const t = pk / pickets;
         const px = x1 + dx * t, pz = z1 + dz * t;
-        B.yellow.add(px - nx * (width / 2), y + 0.49, pz - nz * (width / 2), 0.035, 0.90, 0.035);
-        B.yellow.add(px + nx * (width / 2), y + 0.49, pz + nz * (width / 2), 0.035, 0.90, 0.035);
+        B.yellow.add(px - nx * (width / 2), y + 0.47, pz - nz * (width / 2), 0.028, 0.88, 0.028);
+        B.yellow.add(px + nx * (width / 2), y + 0.47, pz + nz * (width / 2), 0.028, 0.88, 0.028);
       }
 
       for (let p = 0; p < pipesPerTier; p++) {
-        const off = -width * 0.42 + (p / Math.max(1, pipesPerTier - 1)) * (width * 0.84);
-        const rPipe = p % 4 === 0 ? 0.30 : p % 3 === 0 ? 0.22 : p % 2 === 0 ? 0.16 : 0.125;
-        // Rich alternating titanium-slate / brushed-silver / bronze-insulated conduits so every single pipe reads crisply!
+        const off = -width * 0.44 + (p / Math.max(1, pipesPerTier - 1)) * (width * 0.88);
+        // Ultra-fine fractal conduit bundle (16 slim pipes -> Swiss-watch industrial filigree!)
+        const rPipe = p % 5 === 0 ? 0.19 : p % 3 === 0 ? 0.14 : p % 2 === 0 ? 0.105 : 0.082;
         const batch = p % 3 === 1 ? B.cInsul : p % 5 === 0 ? B.cDark : p % 7 === 0 ? B.cWarm : B.cPipe;
-        batch.add(cx + nx * off, y + 0.28 + rPipe, cz + nz * off, rPipe, len, rPipe, Math.PI / 2, angle, 0);
+        batch.add(cx + nx * off, y + 0.24 + rPipe, cz + nz * off, rPipe, len, rPipe, Math.PI / 2, angle, 0);
       }
     }
   }
@@ -1040,10 +1043,13 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
    * 5. Construct All 6 Hero Zones + 360° Petrochemical Metropolis
    * ========================================================== */
 
-  /* --- ZONE A (-28, -24): Java Core & JUC Fractionation Cathedral (56m Hero Tower + Switchback Stair Tower!) --- */
-  addMasterColumn(-28, -24, 3.9, 56, 11, { hasBeacon: true, hasGooseneck: true, hasStairTower: true, angleOffset: 0.45 });
-  addMasterColumn(-39, -28, 2.5, 40, 8,  { hasBeacon: true, hasGooseneck: true, hasStairTower: false, angleOffset: 1.7 });
-  addMasterColumn(-20, -35, 2.0, 32, 6,  { hasBeacon: false, hasGooseneck: false, hasStairTower: false, angleOffset: 0.1 });
+  /* --- ZONE A (-28, -24): Java Core & JUC Fractionation Cathedral (62m Monumental Skyscraper Tower!) --- */
+  addMasterColumn(-28, -24, 4.0, 62, 12, { hasBeacon: true, hasGooseneck: true, hasStairTower: true, angleOffset: 0.45 });
+  addMasterColumn(-39, -28, 2.6, 44, 9,  { hasBeacon: true, hasGooseneck: true, hasStairTower: false, angleOffset: 1.7 });
+  addMasterColumn(-20, -35, 2.1, 35, 7,  { hasBeacon: false, hasGooseneck: false, hasStairTower: false, angleOffset: 0.1 });
+  // Monumental North-Flank Companion Platinum Columns (deepens Zhenhai skyscraper skyline!)
+  addMasterColumn(-46, -56, 3.0, 52, 10, { hasBeacon: true, hasGooseneck: true, hasStairTower: false, angleOffset: 0.8 });
+  addMasterColumn( 46, -56, 2.8, 48, 9,  { hasBeacon: true, hasGooseneck: true, hasStairTower: false, angleOffset: 2.3 });
   addSteelCathedral(-29, -27, 25, 19, 6, 4.4, false);
   // Dense mechanical guts inside Zone A steel cathedral (horizontal reflux drums + ground-level pump skids!)
   addHorizontalDrum(-22.5, 9.8, -22.5, 1.05, 9.2, false);
@@ -1263,26 +1269,45 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
   }
   addSteelCathedral(21.6, 55.6, 15.0, 15.0, 2, 5.4, false);
 
-  /* --- MONUMENTAL 260m ARTERIAL ELEVATED PIPE CORRIDORS + HIGH-ALTITUDE SKY-BRIDGES & EXPANSION LOOPS --- */
-  addPipeCorridor(-10.5, -76, -10.5, 104, 3, 7.6, 5.4, 10);
-  addPipeCorridor( 10.5, -76,  10.5, 104, 3, 7.6, 5.4, 10);
-  addPipeCorridor(-64, -72, 64, -72, 2, 8.2, 4.8, 8);
-  addPipeCorridor(-64, -46, 64, -46, 3, 7.8, 5.4, 10);
-  addPipeCorridor(-64,  -2, 64,  -2, 3, 7.8, 5.6, 10);
-  addPipeCorridor(-64,  42, 64,  42, 3, 7.8, 5.4, 10);
-  addPipeCorridor(-64,  84, 64,  84, 2, 8.0, 5.0, 8);
-  addPipeCorridor(-54, -72, -54, 86, 2, 9.8, 4.6, 8);
-  addPipeCorridor( 54, -72,  54, 86, 2, 9.8, 4.6, 8);
+  /* --- MONUMENTAL 280m ARTERIAL FRACTAL 16-PIPE CORRIDORS + FOREGROUND PROCESS CATHEDRALS (Photo-1 Scale!) --- */
+  addPipeCorridor(-10.5, -88, -10.5, 126, 3, 7.6, 5.4, 16);
+  addPipeCorridor( 10.5, -88,  10.5, 126, 3, 7.6, 5.4, 16);
+  addPipeCorridor(-76, -72, 76, -72, 2, 8.2, 4.8, 12);
+  addPipeCorridor(-76, -46, 76, -46, 3, 7.8, 5.4, 16);
+  addPipeCorridor(-76,  -2, 76,  -2, 3, 7.8, 5.6, 16);
+  addPipeCorridor(-76,  42, 76,  42, 3, 7.8, 5.4, 16);
+  addPipeCorridor(-76,  84, 76,  84, 3, 7.8, 5.2, 16);
+  addPipeCorridor(-76, 114, 76, 114, 2, 7.8, 4.8, 12);
+  addPipeCorridor(-54, -84, -54, 118, 2, 9.8, 4.6, 12);
+  addPipeCorridor( 54, -84,  54, 118, 2, 9.8, 4.6, 12);
 
-  // Two Monumental Elevated Inter-Zone Sky-Bridge Walkways Spanning High Over the Rain Boulevard!
+  // Foreground South-Gate Intricate Steel Processing Cathedrals (replaces open empty corners with Photo-1 mechanical maze!)
+  addSteelCathedral(-30, 100, 26, 18, 3, 4.0, false);
+  addHorizontalDrum(-29, 9.2, 98, 1.0, 11.0, true);
+  addHorizontalDrum(-29, 13.0, 102, 0.9, 9.5, true);
+  addHeatExchangerTrain(-38, 92, 5, 2, true);
+  addPumpSkidRow(-28, 107, 5, true);
+  addMasterColumn(-44, 102, 2.0, 28, 5, { hasBeacon: false, hasGooseneck: true, hasStairTower: false, angleOffset: 1.2 });
+
+  addSteelCathedral( 30, 100, 26, 18, 3, 4.0, false);
+  addHorizontalDrum( 29, 9.2, 98, 1.0, 11.0, true);
+  addHorizontalDrum( 29, 13.0, 102, 0.9, 9.5, true);
+  addHeatExchangerTrain( 22, 92, 5, 2, true);
+  addPumpSkidRow( 29, 107, 5, true);
+  addMasterColumn( 44, 102, 2.2, 32, 6, { hasBeacon: false, hasGooseneck: true, hasStairTower: false, angleOffset: 2.1 });
+
+  // Three Monumental Elevated Inter-Zone Sky-Bridge Walkways Spanning High Over the Rain Boulevard!
   addSkyBridge(-22, 18.8, -16.5, 14.5);
   addSkyBridge( 22, 18.8, -17.0, 16.0);
+  addSkyBridge( 64, 18.4, -17.0, 16.0);
 
   // Photo-2 Signature Rooftop Fin-Fan Air-Cooler Banks perched atop Arterial Pipe Corridors & Zone Racks!
   addAirCoolerDeck(-10.5, 13.6, -24, 5, true);
   addAirCoolerDeck( 10.5, 13.6,  22, 5, true);
   addAirCoolerDeck(-30.0, 13.6,  -2, 5, false);
   addAirCoolerDeck( 30.0, 13.6,  42, 5, false);
+  addAirCoolerDeck(-30.0, 12.6, 100, 5, false);
+  addAirCoolerDeck( 30.0, 12.6, 100, 5, false);
 
   // Photo-2 Signature 90° Vertical Pipe Waterfall Cascades & Crimson Valve Trees dropping down to Floodlit Aprons!
   addPipeDropManifold(-10.5, -18, -1, 5, 10.6);
@@ -1467,90 +1492,94 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
     const rand = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
     const isNearCam = (px, pz, pad = 30) => clearCams.some((c) => Math.hypot(px - c[0], pz - c[2]) < pad);
 
-    addPipeCorridor(-136, -108, 136, -108, 2, 8.5, 4.6, 5);
-    addPipeCorridor(-152, -144, 152, -144, 2, 8.8, 4.6, 5);
-    addPipeCorridor(-94, -142, -94, 72, 2, 9.2, 4.4, 5);
-    addPipeCorridor( 94, -142,  94, 62, 2, 9.2, 4.4, 5);
+    addPipeCorridor(-176, -108, 176, -108, 2, 8.5, 4.6, 8);
+    addPipeCorridor(-192, -148, 192, -148, 2, 8.8, 4.6, 8);
+    addPipeCorridor(-210, -196, 210, -196, 2, 9.2, 4.4, 6);
+    addPipeCorridor(-94, -182, -94, 102, 2, 9.2, 4.4, 8);
+    addPipeCorridor( 94, -182,  94, 102, 2, 9.2, 4.4, 8);
 
+    // Authentic Weathered Titanium & Dark-Slate Refinery Flare & Exhaust Stacks (ZERO toy candy-cane barber poles!)
     const chimneys = [
-      [-72, -88, 66, true],  [76, -94, 70, true],   [-112, -38, 60, false],
-      [116, -42, 64, true],  [-96, 48, 58, false],  [104, 52, 62, false],
-      [-26, -126, 68, true], [34, -132, 64, false], [-134, 14, 56, false],
-      [138, -8, 60, false]
+      [-76, -96, 68, true,  false], [ 80, -102, 74, true,  false],
+      [-118, -42, 62, false, false], [122, -46, 66, true,  false],
+      [-102, 48, 58, false, false], [108, 52, 62, false, false],
+      [-28, -148, 76, true,  true], [ 38, -158, 70, false, true],
+      [-144, 14, 58, false, false], [148, -10, 64, false, false]
     ];
-    chimneys.forEach(([fx, fz, h, hasFlare], idx) => {
+    chimneys.forEach(([fx, fz, h, hasFlare, subtleAvi], idx) => {
       const segs = 10, segH = h / segs;
       for (let s = 0; s < segs; s++) {
-        const r = 1.45 - s * 0.055;
-        (s % 2 === 0 ? B.cWhite : B.cRed).add(fx, s * segH + segH / 2, fz, r, segH, r);
+        const r = 1.42 - s * 0.052;
+        // Only the 2 distant coastal aviation chimneys carry subtle top-only muted oxide bands (like Photo 1!)
+        const batch = (subtleAvi && s >= 7 && s % 2 === 1) ? B.cRed : (s >= 8 ? B.cDark : B.cClad);
+        batch.add(fx, s * segH + segH / 2, fz, r, segH, r);
       }
       if (hasFlare) addFlareFlame(fx, h + 0.4, fz, idx * 1.1);
       else steamAnchors.push(new THREE.Vector3(fx, h + 0.8, fz));
-      addBeacon(fx, h + 1.4, fz, idx * 0.9, 0.32);
+      addBeacon(fx, h + 1.4, fz, idx * 0.9, 0.30);
     });
 
-    // 148 Surrounding Distant Illuminated Distillation Columns & Open Blue Lattice Frames (Photo-1 Sparkling City!)
-    for (let i = 0; i < 148; i++) {
-      const ang = (i / 148) * Math.PI * 2 + (rand() - 0.5) * 0.06;
-      const ring = i % 3 === 0 ? 78 + rand() * 38 : i % 3 === 1 ? 116 + rand() * 54 : 164 + rand() * 58;
+    // 240 Endless Multi-Ring Illuminated Refinery Columns & Open Slate Lattice Frames (Photo-1 Infinite Ocean of Steel!)
+    for (let i = 0; i < 240; i++) {
+      const ang = (i / 240) * Math.PI * 2 + (rand() - 0.5) * 0.05;
+      const ring = i % 4 === 0 ? 78 + rand() * 44 : i % 4 === 1 ? 122 + rand() * 62 : i % 4 === 2 ? 184 + rand() * 88 : 272 + rand() * 140;
       const tx = Math.cos(ang) * ring, tz = Math.sin(ang) * ring;
-      if ((Math.abs(tx) < 68 && tz > 66) || isNearCam(tx, tz, 30)) continue;
+      if ((Math.abs(tx) < 68 && tz > 74) || isNearCam(tx, tz, 34)) continue;
 
-      const h = 16 + rand() * 44, r = 1.15 + rand() * 1.9;
+      const h = 16 + rand() * 48, r = 1.1 + rand() * 2.0;
       B.cClad.add(tx, h / 2, tz, r, h, r);
       const decks = 4 + Math.floor(rand() * 4);
       for (let d = 1; d <= decks; d++) {
         const dy = 3.2 + (d / decks) * (h - 4.2);
         B.cDark.add(tx, dy, tz, r + 0.78, 0.16, r + 0.78);
-        const lb = rand() < 0.28 ? B.pinAmber : rand() < 0.80 ? B.pinWhite : B.pinCyan;
-        lb.add(tx + r + 0.65, dy + 0.22, tz, 0.13, 0.13, 0.13);
-        lb.add(tx - r - 0.65, dy + 0.22, tz, 0.13, 0.13, 0.13);
+        const lb = rand() < 0.22 ? B.pinAmber : rand() < 0.78 ? B.pinWhite : B.pinCyan;
+        lb.add(tx + r + 0.65, dy + 0.22, tz, 0.14, 0.14, 0.14);
+        lb.add(tx - r - 0.65, dy + 0.22, tz, 0.14, 0.14, 0.14);
       }
-      if (h > 38) addBeacon(tx, h + 1.2, tz, rand() * 6.28, 0.25);
+      if (h > 42) addBeacon(tx, h + 1.2, tz, rand() * 6.28, 0.26);
 
-      const sx = tx + r + 3.6, sw = 4.6 + rand() * 5.6, sh = h * (0.50 + rand() * 0.30);
-      for (const ox of [-sw / 2, sw / 2]) for (const oz of [-sw / 2, sw / 2]) B.blue.add(sx + ox, sh / 2, tz + oz, 0.24, sh, 0.24);
+      const sx = tx + r + 3.6, sw = 4.8 + rand() * 6.2, sh = h * (0.48 + rand() * 0.32);
+      for (const ox of [-sw / 2, sw / 2]) for (const oz of [-sw / 2, sw / 2]) B.blue.add(sx + ox, sh / 2, tz + oz, 0.22, sh, 0.22);
       const floors = 4 + Math.floor(rand() * 4);
       for (let f = 1; f <= floors; f++) {
         const fy = (f / floors) * sh;
-        B.blue.add(sx, fy, tz - sw / 2, sw, 0.20, 0.20);
-        B.blue.add(sx, fy, tz + sw / 2, sw, 0.20, 0.20);
-        (rand() < 0.26 ? B.pinAmber : B.pinWhite).add(sx, fy - 0.16, tz + sw / 2 + 0.14, 0.13, 0.13, 0.13);
-        if (f % 2 === 0) B.yellow.add(sx, fy + 0.72, tz + sw / 2, sw, 0.06, 0.06);
+        B.blue.add(sx, fy, tz - sw / 2, sw, 0.18, 0.18);
+        B.blue.add(sx, fy, tz + sw / 2, sw, 0.18, 0.18);
+        (rand() < 0.20 ? B.pinAmber : B.pinWhite).add(sx, fy - 0.16, tz + sw / 2 + 0.14, 0.14, 0.14, 0.14);
       }
     }
 
-    // 48 Distant Floodlit Compressor Halls + 32 Distant Storage Tanks
-    for (let i = 0; i < 48; i++) {
-      const ang = (i / 48) * Math.PI * 2 + 0.14, dist = 90 + rand() * 82;
+    // 65 Distant Floodlit Industrial Compressor Halls + 36 Distant Storage Tanks
+    for (let i = 0; i < 65; i++) {
+      const ang = (i / 65) * Math.PI * 2 + 0.14, dist = 88 + rand() * 145;
       const bx = Math.cos(ang) * dist, bz = Math.sin(ang) * dist;
-      if ((Math.abs(bx) < 68 && bz > 64) || isNearCam(bx, bz, 30)) continue;
-      const bw = 10 + rand() * 14, bh = 5.5 + rand() * 7.0, bd = 8 + rand() * 10;
+      if ((Math.abs(bx) < 68 && bz > 72) || isNearCam(bx, bz, 32)) continue;
+      const bw = 11 + rand() * 16, bh = 5.5 + rand() * 8.0, bd = 8 + rand() * 12;
       B.dark.add(bx, bh / 2, bz, bw, bh, bd);
-      B.windowC.add(bx, bh * 0.70, bz + bd / 2 + 0.1, bw * 0.78, 0.32, 0.10);
-      B.windowA.add(bx, bh * 0.36, bz + bd / 2 + 0.1, bw * 0.56, 0.24, 0.10);
+      B.windowC.add(bx, bh * 0.72, bz + bd / 2 + 0.1, bw * 0.80, 0.34, 0.10);
+      B.windowA.add(bx, bh * 0.38, bz + bd / 2 + 0.1, bw * 0.58, 0.24, 0.10);
     }
-    for (let i = 0; i < 32; i++) {
-      const ang = (i / 32) * Math.PI * 2 + 0.22, dist = 94 + rand() * 68;
+    for (let i = 0; i < 36; i++) {
+      const ang = (i / 36) * Math.PI * 2 + 0.22, dist = 94 + rand() * 110;
       const tx = Math.cos(ang) * dist, tz = Math.sin(ang) * dist;
-      if ((Math.abs(tx) < 68 && tz > 62) || isNearCam(tx, tz, 30)) continue;
+      if ((Math.abs(tx) < 68 && tz > 70) || isNearCam(tx, tz, 32)) continue;
       const r = 4.2 + rand() * 3.0, h = 9.5 + rand() * 5.0;
       B.cWhite.add(tx, h / 2, tz, r, h, r);
       B.pinCyan.add(tx, h + 0.45, tz, 0.13, 0.13, 0.13);
     }
 
-    // 3,200 Razor-Crisp Pinpoint Coastal Refinery Horizon Micro-Lights (endless sparkling Zhenhai night sea!)
-    for (let i = 0; i < 3200; i++) {
+    // 6,000 Razor-Crisp Pinpoint Coastal Refinery Horizon Micro-Lights (endless glittering Photo-1 night carpet!)
+    for (let i = 0; i < 6000; i++) {
       const ang = rand() * Math.PI * 2;
-      const isBelt = i >= 2200;
-      const dist = isBelt ? 150 + rand() * 165 : 76 + rand() * 178;
+      const isBelt = i >= 3800;
+      const dist = isBelt ? 170 + rand() * 270 : 72 + rand() * 210;
       const lx = Math.cos(ang) * dist, lz = Math.sin(ang) * dist;
-      if (Math.abs(lx) < 52 && lz > 72) continue;
-      const ly = isBelt ? 1.0 + rand() * 7.5 : 1.4 + Math.pow(rand(), 1.75) * 26;
-      const sz = isBelt ? 0.12 + rand() * 0.13 : 0.12 + rand() * 0.15;
+      if (Math.abs(lx) < 48 && lz > 86) continue;
+      const ly = isBelt ? 0.9 + rand() * 8.5 : 1.4 + Math.pow(rand(), 1.75) * 32;
+      const sz = isBelt ? 0.12 + rand() * 0.16 : 0.11 + rand() * 0.15;
       const pick = rand();
-      if (pick < 0.30) B.pinAmber.add(lx, ly, lz, sz, sz, sz);
-      else if (pick < 0.78) B.pinWhite.add(lx, ly, lz, sz, sz, sz);
+      if (pick < 0.22) B.pinAmber.add(lx, ly, lz, sz, sz, sz);
+      else if (pick < 0.76) B.pinWhite.add(lx, ly, lz, sz, sz, sz);
       else B.pinCyan.add(lx, ly, lz, sz, sz, sz);
     }
 
@@ -1610,7 +1639,7 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
     scene.add(g);
     shuttles.push({ group: g, laneX, dirZ, z: startZ, speed });
   }
-  createShuttle( 2.8, -1,  92, 11.5);
+  createShuttle( 2.8, -1,  28, 11.5);
   createShuttle(-2.8,  1, -78, 10.2);
 
   return {

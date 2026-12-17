@@ -150,8 +150,8 @@ export function createBlueSteelTextures() {
   const cRough = document.createElement("canvas"); cRough.width = S; cRough.height = S;
   const gR = cRough.getContext("2d");
 
-  gA.fillStyle = "#134263"; gA.fillRect(0, 0, S, S);
-  gR.fillStyle = "#5a5a5a"; gR.fillRect(0, 0, S, S);
+  gA.fillStyle = "#182d3e"; gA.fillRect(0, 0, S, S);
+  gR.fillStyle = "#545454"; gR.fillRect(0, 0, S, S);
 
   let seed = 918273;
   const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
@@ -159,13 +159,13 @@ export function createBlueSteelTextures() {
     const v = 44 + Math.floor(rnd() * 64);
     gR.fillStyle = `rgb(${v},${v},${v})`;
     gR.fillRect(rnd() * S, rnd() * S, 2 + rnd() * 14, 1 + rnd() * 6);
-    gA.fillStyle = rnd() > 0.45 ? "rgba(198,236,255,0.085)" : "rgba(6,24,40,0.08)";
+    gA.fillStyle = rnd() > 0.45 ? "rgba(210,234,248,0.075)" : "rgba(5,14,24,0.09)";
     gA.fillRect(rnd() * S, rnd() * S, 3 + rnd() * 18, 1 + rnd() * 4);
   }
   // Machined bolted splice plate & flange bevel lines
-  gA.fillStyle = "rgba(8, 28, 46, 0.50)";
+  gA.fillStyle = "rgba(6, 16, 26, 0.56)";
   gA.fillRect(0, 64, S, 2); gA.fillRect(0, 192, S, 2);
-  gA.fillStyle = "rgba(175, 232, 255, 0.28)";
+  gA.fillStyle = "rgba(195, 228, 245, 0.24)";
   gA.fillRect(0, 66, S, 1.5); gA.fillRect(0, 194, S, 1.5);
   for (let bx = 12; bx < S; bx += 24) {
     gA.fillStyle = "rgba(210, 244, 255, 0.28)";
@@ -247,12 +247,12 @@ export function createSpherePanelTextures() {
     gB.fillRect(0, y + 3, W, 2);
   }
 
-  // Heavy equatorial steel reinforcement ring + Sinopec-style Prussian-blue industrial identification band
-  gA.fillStyle = "rgba(18, 68, 102, 0.72)";
-  gA.fillRect(0, H * 0.482, W, H * 0.036);
-  gA.fillStyle = "rgba(242, 188, 52, 0.72)";
-  gA.fillRect(0, H * 0.478, W, 2.5);
-  gA.fillRect(0, H * 0.518, W, 2.5);
+  // Restrained architectural obsidian-slate & champagne-gold equatorial band (ZERO loud toy stripes!)
+  gA.fillStyle = "rgba(24, 46, 62, 0.72)";
+  gA.fillRect(0, H * 0.484, W, H * 0.032);
+  gA.fillStyle = "rgba(212, 178, 108, 0.58)";
+  gA.fillRect(0, H * 0.481, W, 2.0);
+  gA.fillRect(0, H * 0.517, W, 2.0);
 
   // Fine matte industrial paint speckle grain
   for (let i = 0; i < 1800; i++) {
@@ -328,12 +328,12 @@ export function createTankShellTextures() {
     }
   }
 
-  // Industrial Prussian-blue + safety-amber dual perimeter stripe band on upper third!
-  gA.fillStyle = "#164d75";
-  gA.fillRect(0, H * 0.24, W, H * 0.085);
-  gA.fillStyle = "#e6b032";
-  gA.fillRect(0, H * 0.228, W, 4);
-  gA.fillRect(0, H * 0.326, W, 4);
+  // Restrained architectural slate-graphite & muted champagne-gold identification band (luxury monochrome!)
+  gA.fillStyle = "#1c3244";
+  gA.fillRect(0, H * 0.25, W, H * 0.072);
+  gA.fillStyle = "#c8a964";
+  gA.fillRect(0, H * 0.244, W, 2.5);
+  gA.fillRect(0, H * 0.323, W, 2.5);
 
   // Ground splash weathering along bottom skirt
   const botGrad = gA.createLinearGradient(0, H * 0.82, 0, H);
@@ -422,12 +422,14 @@ export function createRefineryGroundTextures() {
   const ws = (d) => (d / 340) * S;
 
   const pads = [
-    { x: -28, z: -24, w: 38, d: 34, label: "ZONE-A // JUC FRACTIONATOR", tint: "rgba(92, 148, 178, 0.40)" },
-    { x:  30, z: -22, w: 42, d: 34, label: "ZONE-C // REDIS FURNACES",   tint: "rgba(156, 118, 78, 0.38)" },
-    { x: -30, z:  22, w: 38, d: 34, label: "ZONE-B // INNODB MVCC",      tint: "rgba(96, 140, 168, 0.38)" },
-    { x:  30, z:  22, w: 40, d: 34, label: "ZONE-D // MCP AI AGENT",     tint: "rgba(86, 152, 166, 0.40)" },
-    { x: -28, z:  62, w: 38, d: 32, label: "ZONE-E // DOCKER & OPS",     tint: "rgba(88, 134, 162, 0.38)" },
-    { x:  30, z:  62, w: 40, d: 32, label: "ZONE-F // SYSTEM DESIGN",    tint: "rgba(98, 142, 174, 0.40)" }
+    { x: -28, z: -24, w: 38, d: 34, label: "ZONE-A // JUC FRACTIONATOR", tint: "rgba(156, 206, 228, 0.52)" },
+    { x:  30, z: -22, w: 42, d: 34, label: "ZONE-C // REDIS FURNACES",   tint: "rgba(188, 152, 114, 0.48)" },
+    { x: -30, z:  22, w: 38, d: 34, label: "ZONE-B // INNODB MVCC",      tint: "rgba(150, 198, 222, 0.50)" },
+    { x:  30, z:  22, w: 40, d: 34, label: "ZONE-D // MCP AI AGENT",     tint: "rgba(148, 204, 218, 0.52)" },
+    { x: -28, z:  64, w: 40, d: 34, label: "ZONE-E // DOCKER & NET",     tint: "rgba(142, 192, 216, 0.48)" },
+    { x:  30, z:  64, w: 40, d: 34, label: "ZONE-F // SYSTEM DESIGN",    tint: "rgba(146, 194, 220, 0.48)" },
+    { x: -28, z: 102, w: 38, d: 28, label: "NORTH-GATE // EXCHANGE",     tint: "rgba(136, 186, 210, 0.44)" },
+    { x:  30, z: 102, w: 38, d: 28, label: "SOUTH-GATE // PUMPING",      tint: "rgba(136, 186, 210, 0.44)" }
   ];
 
   pads.forEach((p) => {
@@ -443,16 +445,16 @@ export function createRefineryGroundTextures() {
 
     ctx.fillStyle = "rgba(62, 96, 120, 0.36)";
     ctx.fillRect(px, pz, pw, pd);
-    // Hazard yellow-black industrial apron border
-    ctx.strokeStyle = "rgba(248, 198, 66, 0.62)";
-    ctx.lineWidth = 3.2;
+    // Restrained hairline industrial apron border (desaturated champagne-brass, NOT thick LEGO yellow!)
+    ctx.strokeStyle = "rgba(218, 190, 118, 0.36)";
+    ctx.lineWidth = 2.0;
     ctx.strokeRect(px + 3, pz + 3, pw - 6, pd - 6);
-    ctx.strokeStyle = "rgba(156, 232, 255, 0.24)";
-    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "rgba(168, 224, 248, 0.22)";
+    ctx.lineWidth = 1.2;
     ctx.strokeRect(px + 12, pz + 12, pw - 24, pd - 24);
     // Crisp stenciled concrete zone ID
-    ctx.fillStyle = "rgba(248, 210, 92, 0.56)";
-    ctx.font = "600 16px monospace";
+    ctx.fillStyle = "rgba(220, 238, 248, 0.44)";
+    ctx.font = "600 15px monospace";
     ctx.fillText(p.label, px + 16, pz + pd - 16);
     wtx.fillStyle = "rgba(136, 136, 136, 0.48)";
     wtx.fillRect(px, pz, pw, pd);
@@ -563,15 +565,15 @@ export function createRadialFadeAlpha() {
   return new THREE.CanvasTexture(c);
 }
 
-/** Multi-lobe soft wispy refinery steam cloud texture */
+/** Multi-lobe silky backlit refinery steam cloud veil texture */
 export function createSteamTexture() {
   const c = document.createElement("canvas"); c.width = 128; c.height = 128;
   const ctx = c.getContext("2d");
-  const puffs = [[64, 64, 54, 0.14], [46, 56, 38, 0.11], [82, 58, 36, 0.10], [58, 78, 34, 0.09], [74, 44, 30, 0.08]];
+  const puffs = [[64, 64, 56, 0.20], [44, 56, 40, 0.16], [84, 58, 38, 0.15], [56, 78, 36, 0.13], [74, 44, 32, 0.12]];
   for (const [x, y, r, a] of puffs) {
     const g = ctx.createRadialGradient(x, y, 2, x, y, r);
-    g.addColorStop(0.0, `rgba(182, 218, 238, ${a})`);
-    g.addColorStop(0.5, `rgba(116, 166, 196, ${a * 0.45})`);
+    g.addColorStop(0.0, `rgba(208, 236, 252, ${a})`);
+    g.addColorStop(0.5, `rgba(138, 186, 214, ${a * 0.48})`);
     g.addColorStop(1.0, "rgba(0, 0, 0, 0)");
     ctx.fillStyle = g;
     ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
@@ -841,15 +843,22 @@ const STAR_FRAG = /* glsl */ `
   }
 `;
 
-/** Stage 5A: Combine Linear HDR Scene * SSAO + Dual Bloom + 6-Point Star-Glare -> ACES Filmic sRGB */
+/** Stage 5A: Combine HDR Scene * SSAO + World-Space Volumetric Height-Haze + Dual Bloom + 6-Point Stars -> Hasselblad Filmic sRGB */
 const TONEMAP_FRAG = /* glsl */ `
   uniform sampler2D tScene;
+  uniform sampler2D tDepth;
   uniform sampler2D tAO;
   uniform sampler2D tBloomTight;
   uniform sampler2D tBloomWide;
   uniform sampler2D tStar;
+  uniform mat4 uProjInv;
+  uniform mat4 uViewInv;
+  uniform vec3 uCamPos;
+  uniform vec3 uHazeColor;
+  uniform float uHazeStrength;
   uniform float uExposure;
   uniform float uUseAO;
+  uniform float uHasDepth;
   uniform float uTime;
   varying vec2 vUv;
 
@@ -871,20 +880,50 @@ const TONEMAP_FRAG = /* glsl */ `
     vec3 wide  = texture2D(tBloomWide, vUv).rgb;
     vec3 star  = texture2D(tStar, vUv).rgb;
 
-    // Apply crisp architectural SSAO + controlled optical bloom (ONLY real lamps bloom -> ZERO milky pipes!)
-    vec3 hdr = base * ao + tight * 0.28 + wide * 0.18 + star * 0.26;
+    vec3 hdr = base * ao;
 
-    // Filmic ACES tone curve with noble Hasselblad nocturnal exposure
+    // TRUE WORLD-SPACE HEIGHT-EXPONENTIAL VOLUMETRIC ATMOSPHERIC HAZE & LUMINOUS BASIN SCATTER!
+    // Wraps low refinery horizons in glowing platinum-cyan aerial depth while keeping upper midnight sky razor-clear!
+    if (uHasDepth > 0.5) {
+      float z = texture2D(tDepth, vUv).r;
+      if (z < 0.9996) {
+        vec4 ndc = vec4(vUv * 2.0 - 1.0, z * 2.0 - 1.0, 1.0);
+        vec4 vp = uProjInv * ndc;
+        vec4 wp = uViewInv * vec4(vp.xyz / vp.w, 1.0);
+        vec3 W = wp.xyz;
+        float dist = length(W - uCamPos);
+        // Low-altitude luminous mist layer hugging the 50-million-ton industrial basin (y = 0..38m)
+        float hFactor = exp(-max(0.0, W.y) * 0.036);
+        float distFactor = 1.0 - exp(-max(0.0, dist - 55.0) * 0.0038);
+        // Subtle glowing industrial light-pollution lift in the dense plant core
+        float coreRad = exp(-dot(W.xz, W.xz) * 0.000045);
+        float scatter = clamp(hFactor * distFactor * uHazeStrength, 0.0, 0.58);
+        vec3 mistCol = uHazeColor * (1.0 + coreRad * 0.72);
+        hdr = mix(hdr, mistCol, scatter);
+        // Subtle luminous air-glow radiating upward from the blazing core floor
+        hdr += mistCol * (coreRad * exp(-max(0.0, W.y) * 0.068) * 0.14 * smoothstep(25.0, 130.0, dist));
+      }
+    }
+
+    // Add tight optical bloom, wide nocturnal atmospheric halo & crisp 6-point Hasselblad stars!
+    hdr += tight * 0.30 + wide * 0.22 + star * 0.30;
+
+    // Filmic ACES tone curve with noble Hasselblad exposure
     vec3 col = acesFilmic(hdr * uExposure);
 
-    // Subtle Hasselblad platinum-sapphire color science (deep noble navy shadows, crisp neutral silver highlights!)
+    // KODAK VISION3 / HASSELBLAD LUXURY ARCHITECTURAL COLOR GRADE:
+    // Gently pull loud toy saturation (-16%) -> pure brushed platinum, obsidian-slate steel & champagne-gold!
     float luma = dot(col, vec3(0.299, 0.587, 0.114));
-    col = mix(col, col * vec3(0.93, 1.01, 1.07), 0.24 * (1.0 - luma));
+    col = mix(vec3(luma), col, 0.84);
+    // Split-tone elegance: cool deep Prussian-teal shadows, crisp neutral-silver highlights
+    col = mix(col, col * vec3(0.90, 1.01, 1.08), 0.28 * (1.0 - luma));
+    // Subtle crisp S-curve micro-contrast for luxury architectural punch
+    col = mix(col, col * col * (3.0 - 2.0 * col), 0.14);
 
-    // Refined optical lens vignette
+    // Subtle cinema optical vignette
     vec2 q = vUv * 2.0 - 1.0;
-    float vig = 1.0 - dot(q * vec2(0.48, 0.56), q * vec2(0.48, 0.56)) * 0.26;
-    col *= clamp(vig, 0.74, 1.0);
+    float vig = 1.0 - dot(q * vec2(0.46, 0.54), q * vec2(0.46, 0.54)) * 0.24;
+    col *= clamp(vig, 0.76, 1.0);
 
     // Linear -> sRGB + fine dither
     col = pow(max(col, vec3(0.0)), vec3(1.0 / 2.2));
@@ -1004,14 +1043,21 @@ export class CinemaRenderPipeline {
       vertexShader: FULLSCREEN_VERT,
       fragmentShader: TONEMAP_FRAG,
       uniforms: {
-        tScene:      { value: null },
-        tAO:         { value: null },
-        tBloomTight: { value: null },
-        tBloomWide:  { value: null },
-        tStar:       { value: null },
-        uExposure:   { value: 1.28 },
-        uUseAO:      { value: 0.78 },
-        uTime:       { value: 0 }
+        tScene:        { value: null },
+        tDepth:        { value: null },
+        tAO:           { value: null },
+        tBloomTight:   { value: null },
+        tBloomWide:    { value: null },
+        tStar:         { value: null },
+        uProjInv:      { value: new THREE.Matrix4() },
+        uViewInv:      { value: new THREE.Matrix4() },
+        uCamPos:       { value: new THREE.Vector3() },
+        uHazeColor:    { value: new THREE.Color(0x16384d) },
+        uHazeStrength: { value: 0.76 },
+        uExposure:     { value: 1.32 },
+        uUseAO:        { value: 0.78 },
+        uHasDepth:     { value: isWebGL2 ? 1.0 : 0.0 },
+        uTime:         { value: 0 }
       },
       depthTest: false, depthWrite: false
     });
@@ -1144,12 +1190,17 @@ export class CinemaRenderPipeline {
     this.matBlur.uniforms.uStep.value.set(0, qy * 3.4);
     this._runPass(this.matBlur, this.rtQuarB);
 
-    // 7. ACES Filmic Tonemap + SSAO + Star-Glare -> rtTonemap
+    // 7. ACES Filmic Tonemap + World-Space Volumetric Height-Haze + SSAO + Star-Glare -> rtTonemap
     this.matTonemap.uniforms.tScene.value = this.rtScene.texture;
+    this.matTonemap.uniforms.tDepth.value = this.rtScene.depthTexture;
     this.matTonemap.uniforms.tAO.value = this.rtAOA.texture;
     this.matTonemap.uniforms.tBloomTight.value = this.rtHalfA.texture;
     this.matTonemap.uniforms.tBloomWide.value = this.rtQuarB.texture;
     this.matTonemap.uniforms.tStar.value = this.rtStar.texture;
+    this.matTonemap.uniforms.uProjInv.value.copy(camera.projectionMatrixInverse);
+    this.matTonemap.uniforms.uViewInv.value.copy(camera.matrixWorld);
+    this.matTonemap.uniforms.uCamPos.value.copy(camera.position);
+    this.matTonemap.uniforms.uHasDepth.value = (this.isWebGL2 && !!this.rtScene.depthTexture) ? 1.0 : 0.0;
     this.matTonemap.uniforms.uUseAO.value = useAO ? 0.76 : 0.0;
     this.matTonemap.uniforms.uTime.value = timeSec;
     this._runPass(this.matTonemap, this.rtTonemap);
