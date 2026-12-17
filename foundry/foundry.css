@@ -761,6 +761,13 @@ body.is-cinema .cinema-exit-pill:hover {
 }
 .cinema-caption span { color: var(--cyan); font-weight: 600; }
 .cinema-caption em { font-style: normal; color: rgba(214, 232, 246, 0.78); }
+.cinema-caption .cc-osd {
+  font-weight: 500;
+  color: rgba(218, 190, 126, 0.84);
+  padding-left: 8px;
+  border-left: 1px solid rgba(196, 228, 248, 0.22);
+  font-variant-numeric: tabular-nums;
+}
 .cinema-caption .cc-progress {
   position: absolute;
   left: 0;
@@ -771,6 +778,27 @@ body.is-cinema .cinema-exit-pill:hover {
   pointer-events: none;
 }
 body.is-cinema .cinema-caption { opacity: 1; transform: translateY(0); }
+
+/* 7-Day Learning Activity Sparkline inside Radar Modal */
+.radar-rec-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; width: 100%; }
+.radar-streak {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(178, 218, 244, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+.rs-lbl { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.14em; color: var(--text-muted); }
+.rs-bars { display: inline-flex; align-items: center; gap: 8px; }
+.rs-day { display: inline-flex; flex-direction: column; align-items: center; gap: 3px; }
+.rs-day i { display: block; width: 22px; height: 6px; border-radius: 2px; background: rgba(178, 218, 244, 0.14); }
+.rs-day.is-lv1 i { background: rgba(86, 204, 242, 0.42); }
+.rs-day.is-lv2 i { background: rgba(86, 204, 242, 0.74); }
+.rs-day.is-lv3 i { background: linear-gradient(90deg, #56ccf2, #e8c78a); box-shadow: 0 0 8px rgba(86, 204, 242, 0.45); }
+.rs-day b { font-family: var(--font-mono); font-size: 9px; font-weight: 400; color: var(--text-muted); }
 
 /* Industrial Syntax Highlight Palette for Walkthrough Code Blocks */
 .wt-code .hl-kw  { color: #7ce2ff; font-weight: 500; }
@@ -811,10 +839,9 @@ body.is-cinema .cinema-caption { opacity: 1; transform: translateY(0); }
   font-size: 12.2px;
   color: var(--text);
   display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
 }
 .radar-rec strong { color: var(--amber); }
 

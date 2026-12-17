@@ -191,7 +191,8 @@ export const ZONES = {
       { id: "rd-2", title: "穿透（布隆过滤器/空值）、击穿（互斥锁/逻辑过期）、雪崩（随机TTL+多级缓存）", tag: "Defense", hint: "热点 Key 永不过期 + 逻辑时间戳后台异步重建，既保吞吐又彻底消除击穿抖动。" },
       { id: "rd-3", title: "Redisson Watchdog 默认 30s 过期 / 每 10s 自动续期机制与防误删校验", tag: "Lock", hint: "仅在未显式传 leaseTime 时启动看门狗；解锁用 Lua 校验 threadId 归属防止误删他人锁。" },
       { id: "rd-4", title: "主从异步复制导致锁丢失风险与数据库版本号 Fencing Token 最终兜底", tag: "Fencing", hint: "主节点宕机 Failover 可能双持锁；核心账务必须在 DB 层校验递增 version/Fencing Token。" },
-      { id: "rd-5", title: "ZSET + 单段 Lua 原子执行 ZREMRANGEBYSCORE / ZCARD / ZADD 滑动窗口限流", tag: "Lua", hint: "单次 RTT + 单线程原子性；用毫秒时间戳作 score、唯一 reqId 作 member 防同毫秒覆盖。" }
+      { id: "rd-5", title: "ZSET + 单段 Lua 原子执行 ZREMRANGEBYSCORE / ZCARD / ZADD 滑动窗口限流", tag: "Lua", hint: "单次 RTT + 单线程原子性；用毫秒时间戳作 score、唯一 reqId 作 member 防同毫秒覆盖。" },
+      { id: "rd-6", title: "RDB Copy-on-Write vs AOF Rewrite 混合持久化，以及 BigKey UNLINK 异步治理", tag: "Ops", hint: "Redis 4.0+ 默认混合持久化兼顾秒级加载与低丢失；严禁主线程同步 DEL 百万级 BigKey。" }
     ],
     drills: [
       {
@@ -274,7 +275,8 @@ export const ZONES = {
       { id: "ai-2", title: "Java 四层工具调用网关：Schema 强校验 → 权限鉴权 → 超时隔离 → 结果截断", tag: "Gateway", hint: "独立线程池 + 30s 硬超时防慢 I/O 拖垮主服务；8KB 截断防脏响应打爆上下文窗口。" },
       { id: "ai-3", title: "ReAct 循环防死锁：MAX_STEPS <= 6、重复调用指纹检测与降级话术", tag: "ReAct", hint: "对 (toolName + canonicalArgs) 算哈希，连续重复 2 次立即中止并向用户说明原因。" },
       { id: "ai-4", title: "Text-to-SQL 双层安全沙箱：独立只读 DB 账号 + JSqlParser AST 白名单", tag: "Sandbox", hint: "绝不信任 Prompt 软约束！AST 校验仅放行单条 SELECT 并强插 LIMIT，DB 账号零写权限。" },
-      { id: "ai-5", title: "Token 治理：稳定 System Prefix 命中 Prompt Caching (-68%) + 单会话预算熔断", tag: "FinOps", hint: "把动态时间与上下文移至末尾 User 帧，保持静态系统前缀 100% 稳定触发服务端缓存折扣。" }
+      { id: "ai-5", title: "Token 治理：稳定 System Prefix 命中 Prompt Caching (-68%) + 单会话预算熔断", tag: "FinOps", hint: "把动态时间与上下文移至末尾 User 帧，保持静态系统前缀 100% 稳定触发服务端缓存折扣。" },
+      { id: "ai-6", title: "企业级混合 RAG：BM25 + 向量双路召回 → RRF 融合 → Cross-Encoder Rerank", tag: "RAG", hint: "补齐纯 Embedding 对精确错误码与表名不敏感的短板，大幅提升 Top-3 上下文信噪比。" }
     ],
     drills: [
       {
@@ -357,7 +359,8 @@ export const ZONES = {
       { id: "inf-2", title: "国内镜像加速配置与容器 restart: always 开机自启守护", tag: "DevOps", hint: "配置 daemon.json registry-mirrors + 健康检查 healthcheck 保障本地开发库秒级自愈。" },
       { id: "inf-3", title: "SignalR Chathub 实时长连接帧拆包与开源代理源码级证伪方法", tag: "SignalR", hint: "固定 Commit Hash 读路由代码 + 离线 Mock 断言，区分“文本兼容”与“真 tool_calls”。" },
       { id: "inf-4", title: "OneBot v11 WebSocket 双向消息总线（AstrBot + NapCat + DeepSeek）", tag: "OneBot", hint: "反向 WS 解耦协议端与业务编排端，支持独立热重启、长期记忆与语音插件扩展。" },
-      { id: "inf-5", title: "零第三方依赖 Node.js 离线复现测试集与 GitHub Pages 自动化发布", tag: "Testing", hint: "所有技术结论都配可离线复现脚本与确定性回归测试，杜绝“在我机器上能跑”。" }
+      { id: "inf-5", title: "零第三方依赖 Node.js 离线复现测试集与 GitHub Pages 自动化发布", tag: "Testing", hint: "所有技术结论都配可离线复现脚本与确定性回归测试，杜绝“在我机器上能跑”。" },
+      { id: "inf-6", title: "Linux 排障实战：ss -lnt 全连接队列溢出、top -Hp + jstack / Arthas CPU 100%", tag: "Linux", hint: "盯住 LISTEN Send-Q/Recv-Q 调大 somaxconn；Arthas thread -n 3 三秒定位死循环源码行。" }
     ],
     drills: [
       {
@@ -440,7 +443,8 @@ export const ZONES = {
       { id: "sys-2", title: "分布式唯一 ID：雪花算法 Snowflake 64bit 结构与时钟回拨应对", tag: "Dist-ID", hint: "1b符号 + 41b毫秒 + 10b机器 + 12b序列；趋势递增对 InnoDB B+ 树聚簇索引极其友好。" },
       { id: "sys-3", title: "消息队列削峰填谷：Kafka/MQ 消费幂等性（唯一键/状态机）与死信队列", tag: "MQ", hint: "依托 DB 唯一索引或 WHERE status='INIT' 原子更新实现真幂等，异常消息进 DLQ 告警。" },
       { id: "sys-4", title: "高频算法专题：二叉树遍历/LCA、图论拓扑与最短路、背包与区间 DP", tag: "Algo", hint: "每日保持 1~2 题手写边界调试，面试时能清晰分析时间/空间复杂度与工程取舍。" },
-      { id: "sys-5", title: "简历硬核差异化：1 个可量化压测的 Java + MCP AI Agent 真实工程项目", tag: "2027 实习", hint: "用 QPS、P99 延迟、缓存命中率、Token 降本百分比等真实压测指标代替空泛 CRUD 描述。" }
+      { id: "sys-5", title: "简历硬核差异化：1 个可量化压测的 Java + MCP AI Agent 真实工程项目", tag: "2027 实习", hint: "用 QPS、P99 延迟、缓存命中率、Token 降本百分比等真实压测指标代替空泛 CRUD 描述。" },
+      { id: "sys-6", title: "分布式事务取舍：Transactional Outbox 本地消息表 + MQ 消费幂等 vs XA/2PC", tag: "Dist-Tx", hint: "高并发严禁跨库 XA 长锁；业务表与事件表同库 ACID 落盘 + Canal/MQ 异步幂等消费零丢单。" }
     ],
     drills: [
       {

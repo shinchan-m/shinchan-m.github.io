@@ -1920,9 +1920,9 @@
       var done = Object.keys(checked).filter(function (k) { return !!checked[k]; }).length;
       var drills = Object.keys(passed).filter(function (k) { return !!passed[k]; }).length;
       var wrongN = Object.keys(wrong).length;
-      var pct = Math.min(100, Math.round((done / 32) * 100));
+      var pct = Math.min(100, Math.round((done / 36) * 100));
       txtEl.textContent =
-        "LIVE TWIN · " + pct + "% · " + done + "/32 考点 · " + drills + "/30 压测" +
+        "LIVE TWIN · " + pct + "% · " + done + "/36 考点 · " + drills + "/30 压测" +
         (wrongN ? " · " + wrongN + " 错题" : "");
     }
 
@@ -1933,7 +1933,7 @@
       var m = href.match(/zone=(juc|innodb|redis|agent|infra|system)/);
       if (m) {
         var zid = m[1];
-        var prefixMap = { juc: ["juc-", 6], innodb: ["db-", 6], redis: ["rd-", 5], agent: ["ai-", 5], infra: ["inf-", 5], system: ["sys-", 5] };
+        var prefixMap = { juc: ["juc-", 6], innodb: ["db-", 6], redis: ["rd-", 6], agent: ["ai-", 6], infra: ["inf-", 6], system: ["sys-", 6] };
         var spec = prefixMap[zid];
         if (spec) {
           var zDone = Object.keys(checked).filter(function (k) { return k.indexOf(spec[0]) === 0 && checked[k]; }).length;

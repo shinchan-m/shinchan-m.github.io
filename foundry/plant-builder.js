@@ -658,10 +658,14 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
     B.blue.add(x + dropDirX * 2.6, topY * 0.5, z + count * 0.38, 0.18, topY, 0.18);
   }
 
-  /** High-Mast Multi-Head Industrial Floodlight Tower + Angled Volumetric God-Ray Beam Cone! */
+  /** High-Mast Multi-Head Industrial Floodlight Tower + Service Ladder + Switchgear + Volumetric God-Ray Cone! */
   function addFloodlightMast(x, z, h = 28) {
-    B.concrete.add(x, 0.45, z, 1.4, 0.9, 1.4);
-    B.cDark.add(x, h / 2, z, 0.26, h, 0.26);
+    B.concrete.add(x, 0.45, z, 1.65, 0.9, 1.65);
+    B.cDark.add(x, h / 2, z, 0.28, h, 0.28);
+    // Base electrical control cabinet & vertical service ladder climbing mast!
+    B.dark.add(x + 0.65, 1.55, z, 0.62, 1.35, 0.54);
+    B.pinCyan.add(x + 0.98, 1.85, z, 0.045, 0.045, 0.045);
+    B.yellow.add(x - 0.34, h * 0.48 + 0.8, z, 0.04, h * 0.88, 0.24);
     const ring = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.07, 6, 20), matBlueSteel);
     ring.rotation.x = Math.PI / 2; ring.position.set(x, h, z);
     scene.add(ring);
@@ -674,7 +678,7 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
     beam.position.set(x + (x < 0 ? 4.2 : -4.2), h * 0.48, z);
     beam.rotation.z = x < 0 ? 0.28 : -0.28;
     scene.add(beam);
-    addBeacon(x, h + 1.1, z, x * 0.17, 0.18);
+    addBeacon(x, h + 1.1, z, x * 0.17, 0.16);
   }
 
   /** Crisp Brushed-Aluminum Architectural Unit Identification Signage Panel */
@@ -1893,6 +1897,23 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
         B.pinAmber.add(bx + 15, h + 22.8, bz, 0.34, 0.34, 0.34);
       }
     }
+    // Reinforced Coastal Ningbo Bay Quay Seawall (z = -196) + Twin Marine LNG Unloading Jetty Arms!
+    B.concrete.add(0, 1.1, -196, 420, 2.2, 5.2);
+    for (let qx = -198; qx <= 198; qx += 18) {
+      B.cDark.add(qx, 2.55, -198.0, 0.24, 0.72, 0.24);
+      if (Math.abs(qx) > 14 && qx % 36 === 0) addFixture(qx, 4.6, -196.4, "cyan", 0.18);
+    }
+    for (const jx of [-136, 136]) {
+      B.concrete.add(jx, 1.4, -214, 9.5, 2.8, 34.0);
+      B.blue.add(jx, 5.2, -226, 6.4, 5.6, 4.4);
+      // Twin articulated stainless LNG marine loading arms extending over berth!
+      for (const ox of [-1.6, 1.6]) {
+        addStrut(B.cPipe, jx + ox, 3.2, -225, jx + ox, 11.4, -227.5, 0.22);
+        addStrut(B.cPipe, jx + ox, 11.4, -227.5, jx + ox, 8.2, -232.0, 0.18);
+      }
+      addFixture(jx, 8.6, -226, "amber", 0.22);
+    }
+
     const bz = -248, deckY = 15.5;
     B.dark.add(0, deckY, bz, 440, 1.4, 4.8);
     for (let bx = -210; bx <= 210; bx += 9) B.pinAmber.add(bx, deckY + 1.3, bz + 1.6, 0.24, 0.24, 0.24);

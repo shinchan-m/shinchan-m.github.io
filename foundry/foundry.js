@@ -1044,7 +1044,7 @@ let showreelActive = false, showreelIdx = 0, showreelTimer = 0;
 function updateCinemaCaption(key) {
   if (!cinemaCapEl || !SHOT_META[key]) return;
   const [tag, title] = SHOT_META[key];
-  cinemaCapEl.innerHTML = `<span>${tag}</span><em>${title}</em><i class="cc-progress" id="cc-progress"></i>`;
+  cinemaCapEl.innerHTML = `<span>${tag}</span><em>${title}</em><b class="cc-osd" id="cc-osd">ALT 58M · HDG 000°</b><i class="cc-progress" id="cc-progress"></i>`;
 }
 updateCinemaCaption("aerial");
 
@@ -1255,7 +1255,20 @@ function renderRadarModal() {
   const weakest = entries.slice().sort((a, b) => a.m.pct - b.m.pct)[0];
   if (radarRec && weakest) {
     const wrongBtn = wrongKeys.length ? `<button type="button" class="mini-btn is-danger" id="radar-go-wrong">复测错题 (${wrongKeys.length}) →</button>` : "";
-    radarRec.innerHTML = `今日进度：<strong>+${today.checks} 考点 / +${today.drills} 压测 / ${store.pomodoros || 0} 番茄</strong> · 薄弱区：<strong>${weakest.z.short} (${weakest.m.pct}%)</strong> <span class="rec-actions">${wrongBtn}<button type="button" class="mini-btn" id="radar-go-weak">直达攻克 →</button></span>`;
+    // 7-Day Learning Activity Sparkline Strip
+    const days7 = [];
+    for (let d = 6; d >= 0; d--) {
+      const dtObj = new Date(Date.now() - d * 86400000);
+      const dk = `${dtObj.getFullYear()}-${String(dtObj.getMonth() + 1).padStart(2, "0")}-${String(dtObj.getDate()).padStart(2, "0")}`;
+      const stD = store.daily?.[dk] || { checks: 0, drills: 0, pomodoros: 0 };
+      const score = (stD.checks || 0) + (stD.drills || 0) + (stD.pomodoros || 0) * 2;
+      const lv = score === 0 ? 0 : score <= 2 ? 1 : score <= 5 ? 2 : 3;
+      const lbl = `${dtObj.getMonth() + 1}/${dtObj.getDate()}`;
+      days7.push(`<span class="rs-day is-lv${lv}" title="${lbl}: +${stD.checks} 考点 / +${stD.drills} 压测 / ${stD.pomodoros} 番茄"><i></i><b>${d === 0 ? "今" : lbl}</b></span>`);
+    }
+    radarRec.innerHTML = `
+      <div class="radar-rec-top">今日进度：<strong>+${today.checks} 考点 / +${today.drills} 压测 / ${store.pomodoros || 0} 番茄</strong> · 薄弱区：<strong>${weakest.z.short} (${weakest.m.pct}%)</strong> <span class="rec-actions">${wrongBtn}<button type="button" class="mini-btn" id="radar-go-weak">直达攻克 →</button></span></div>
+      <div class="radar-streak" aria-label="近 7 天学习活跃度"><span class="rs-lbl">7-DAY ACTIVITY</span><div class="rs-bars">${days7.join("")}</div></div>`;
     document.getElementById("radar-go-weak")?.addEventListener("click", () => { closeRadar(); openWorkstation(weakest.z.id, true); });
     document.getElementById("radar-go-wrong")?.addEventListener("click", () => { closeRadar(); activeTab = "drill"; openWorkstation(wrongKeys[0].split("-")[0], true); });
   }
@@ -1447,6 +1460,14 @@ function animate(now) {
     const pBar = document.getElementById("cc-progress");
     if (pBar) pBar.style.width = `${Math.min(100, (showreelTimer / 9.5) * 100).toFixed(1)}%`;
     if (showreelTimer > 9.5) { showreelTimer = 0; showreelIdx = (showreelIdx + 1) % SHOWREEL_KEYS.length; const k = SHOWREEL_KEYS[showreelIdx]; flyTo(CAM_PRESETS[k].pos, CAM_PRESETS[k].target); updateCinemaCaption(k); }
+  }
+  if (document.body.classList.contains("is-cinema")) {
+    const osd = document.getElementById("cc-osd");
+    if (osd) {
+      const alt = Math.round(camera.position.y);
+      const hdg = (((Math.round((-sph.theta * 180) / Math.PI) % 360) + 360) % 360);
+      osd.textContent = `ALT ${String(alt).padStart(2, "0")}M · HDG ${String(hdg).padStart(3, "0")}°`;
+    }
   }
   if (autoOrbit && !isDown) desiredSph.theta += dt * (showreelActive ? 0.036 : 0.048);
 
