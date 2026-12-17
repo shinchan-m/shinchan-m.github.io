@@ -671,5 +671,50 @@ export const WALKTHROUGHS = {
         code: `$ redis-cli --bigkeys -i 0.1\n# Found BIG Hash: session:archive (184,200 fields, 48.6MB)\n> UNLINK session:archive    # O(1) non-blocking async free\n# Result: CPU 12% · P99 14.2ms · Zero packet drops`
       }
     ]
+  },
+
+  cache_flow: {
+    id: "cache_flow",
+    name: "Redis + MySQL 双写一致性 · Canal 异步删缓存",
+    colorHex: "#54e6b8",
+    simKind: "mcp",
+    steps: [
+      {
+        zone: "innodb",
+        badge: "STEP 01 / 04 · 业务事务落库写 Binlog",
+        title: "B 区 InnoDB 主库：先提交数据库事务并落盘 ROW Binlog",
+        camPos: [10, 24, 56],
+        target: [-30, 14, 22],
+        desc: "写请求遵循 Cache-Aside 铁律：先在 InnoDB 内完成行锁更新与 WAL+Binlog 两阶段提交，绝不在更新 DB 前先写脏缓存，避免并发乱序覆盖。",
+        code: `BEGIN;\nUPDATE sku_stock SET price = 29900, version = version + 1\nWHERE sku_id = 10086;\nCOMMIT;  -- 2PC Redo(commit) + Binlog(ROW) flushed atomically`
+      },
+      {
+        zone: "redis",
+        badge: "STEP 02 / 04 · 同步删缓存",
+        title: "C 区 Redis 炉阵：立即 DEL 热点 Key 缩短脏读窗口",
+        camPos: [74, 32, 22],
+        target: [30, 14, -22],
+        desc: "DB 提交成功后业务线程立即异步/同步 DEL 对应缓存 Key。绝大多数请求在 1ms 内即可失效旧缓存，下次读触发 Lazy Loading 回源最新数据。",
+        code: `// Cache-Aside fast path (Java + Spring Data Redis)\nstringRedisTemplate.delete("sku:detail:10086");\n// What if process crashes right here before DEL completes? -> Step 03!`
+      },
+      {
+        zone: "infra",
+        badge: "STEP 03 / 04 · Canal 伪装从库订阅 Binlog",
+        title: "E 区管廊总线：Canal 监听 Binlog 投递 MQ 兜底重试",
+        camPos: [12, 24, 96],
+        target: [-28, 12, 62],
+        desc: "Canal 模拟 MySQL Slave 实时拉取 Binlog ROW 变更事件并投递至 Kafka/RocketMQ。即使应用进程在 Step 02 宕机，下游消费者仍能按指数退避可靠重试删缓存。",
+        code: `// Canal Binlog -> Kafka Consumer (Idempotent Cache Evict)\nif ("UPDATE".equals(evt.getType()) && "sku_stock".equals(evt.getTable())) {\n  stringRedisTemplate.unlink("sku:detail:" + evt.getRowId());\n  ack.acknowledge(); // Failure triggers retry + DLQ alert!\n}`
+      },
+      {
+        zone: "system",
+        badge: "STEP 04 / 04 · 多级缓存最终一致收敛",
+        title: "F 区高并发球罐群：本地 Caffeine 广播失效 + P99 < 8ms",
+        camPos: [-6, 28, 104],
+        target: [28, 12, 60],
+        desc: "若接入了本地 Caffeine 抗极端热点，MQ 同步以广播模式通知全部应用节点逐出本地缓存条目，实现多级缓存毫秒级最终一致且零业务侵入。",
+        code: `// Broadcast pub/sub invalidation for L1 Caffeine + L2 Redis\nlocalSkuCache.invalidate(skuId);\n// Result: 99.4% L1+L2 Hit Rate · Zero long-lived dirty cache!`
+      }
+    ]
   }
 };

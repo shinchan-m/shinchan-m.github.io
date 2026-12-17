@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="foundry.css?v=20261218v15">
+<link rel="stylesheet" href="foundry.css?v=20261218v16">
 </head>
 <body>
 
@@ -192,7 +192,7 @@
       <button type="button" class="ws-close" id="radar-close" aria-label="关闭总览">×</button>
     </div>
     <div class="radar-search-wrap">
-      <input type="search" id="radar-search" class="radar-search" placeholder="🔍 秒搜全厂 36 考点 / 30 面试题 / 4 代码排障（如 AQS、MVCC、2PC、Outbox、Lua、Arthas）…" aria-label="厂内知识点检索">
+      <input type="search" id="radar-search" class="radar-search" placeholder="🔍 秒搜全厂 36 考点 / 30 面试题 / 5 代码排障（如 AQS、MVCC、Canal、Outbox、Lua、Arthas）…" aria-label="厂内知识点检索">
       <span class="rs-kbd">/ · ⌘K</span>
     </div>
     <div class="radar-results" id="radar-results"></div>
@@ -203,6 +203,7 @@
       <span class="notes-status">快捷键：1–6 机位 · WASD/QE 飞行 · M 热力图 · P 截图 · H 影院 · / 秒搜 · Esc 退出</span>
       <div class="notes-btns">
         <button type="button" class="mini-btn is-accent" id="radar-exam-btn">🎯 5 题全栈模拟面</button>
+        <button type="button" class="mini-btn" id="radar-cache-walk">🔄 Canal 双写演练</button>
         <button type="button" class="mini-btn" id="radar-heatmap-btn">🔥 3D 薄弱热力图 (M)</button>
         <button type="button" class="mini-btn" id="radar-mock-btn">⚡ 随机抽查</button>
         <button type="button" class="mini-btn" id="radar-shot-btn">📸 导出壁纸</button>
@@ -222,6 +223,6 @@
   <button type="button" class="cinema-exit-pill" id="btn-cinema-exit">退出纯净影院 (H / Esc)</button>
 </div>
 
-<script type="module" src="foundry.js?v=20261218v15"></script>
+<script type="module" src="foundry.js?v=20261218v16"></script>
 </body>
 </html>

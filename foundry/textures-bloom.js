@@ -383,6 +383,41 @@ export function createUnitSignTexture(code, subtitle, accentHex = "#6ce6ff") {
   return t;
 }
 
+/** Procedural Glowing Night-Shift SCADA Control-Room Glass Curtain-Wall Facade for MJC Central Ops HQ! */
+export function createScadaFacadeTexture() {
+  const c = document.createElement("canvas"); c.width = 512; c.height = 192;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#06111c"; ctx.fillRect(0, 0, 512, 192);
+  // Subtle glowing telemetry monitors inside glass control hall
+  for (let i = 0; i < 6; i++) {
+    const sx = 18 + i * 82, sy = 28, sw = 68, sh = 54;
+    ctx.fillStyle = i % 3 === 1 ? "rgba(248, 184, 72, 0.24)" : "rgba(86, 204, 242, 0.24)";
+    ctx.fillRect(sx, sy, sw, sh);
+    ctx.strokeStyle = i % 3 === 1 ? "rgba(248, 184, 72, 0.85)" : "rgba(108, 224, 255, 0.85)";
+    ctx.lineWidth = 1.6;
+    ctx.strokeRect(sx + 1, sy + 1, sw - 2, sh - 2);
+    // Miniature telemetry trend waveform on each SCADA screen
+    ctx.beginPath();
+    for (let x = 4; x < sw - 4; x += 6) {
+      const y = sy + sh * 0.52 + Math.sin(x * 0.22 + i * 1.4) * 12;
+      if (x === 4) ctx.moveTo(sx + x, y); else ctx.lineTo(sx + x, y);
+    }
+    ctx.stroke();
+    // Console desk LED strips below screens
+    ctx.fillStyle = i % 2 === 0 ? "rgba(118, 232, 255, 0.75)" : "rgba(245, 184, 65, 0.72)";
+    ctx.fillRect(sx + 6, 118, sw - 12, 6);
+    ctx.fillStyle = "rgba(168, 218, 244, 0.35)";
+    ctx.fillRect(sx + 6, 132, sw * 0.6, 4);
+  }
+  // Dark structural aluminum curtain-wall mullions
+  ctx.fillStyle = "#0a1724";
+  for (let x = 0; x <= 512; x += 82) ctx.fillRect(x, 0, 6, 192);
+  ctx.fillRect(0, 96, 512, 8);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+
 /** 2048x2048 Floodlit Zhenhai Concrete Aprons, Luminous Light Pools & Mirror-Wet Asphalt Avenue */
 export function createRefineryGroundTextures() {
   const S = 2048;

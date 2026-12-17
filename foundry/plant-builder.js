@@ -15,6 +15,7 @@ import {
   createSpherePanelTextures,
   createTankShellTextures,
   createUnitSignTexture,
+  createScadaFacadeTexture,
   createRefineryGroundTextures,
   createRadialFadeAlpha,
   createPlanarReflectiveGroundMaterial,
@@ -1122,6 +1123,7 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
     B.cRed.add(x, 1.6, z + 0.55, 0.36, 0.14, 0.36);
     addFixture(x, cy + r + 2.0, z, "white", 0.13);
     addFixture(x + r * 0.75, cy + 0.9, z + r * 0.75, "cyan", 0.11);
+    addFixture(x - r * 0.65, 1.45, z + r * 0.65, "white", 0.09);
   }
 
   /** Welded Cone-Roof Petrochemical Storage Tank with Radial Roof Rafters, Foam Risers & Identification Band */
@@ -1174,6 +1176,7 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
       const t = s / 20, a = t * Math.PI * 1.15;
       B.dark.add(x + Math.cos(a) * (r + 0.45), 0.6 + t * (h - 0.8), z + Math.sin(a) * (r + 0.45), 0.75, 0.08, 0.36, 0, -a, 0);
       if (s % 2 === 0) B.yellow.add(x + Math.cos(a) * (r + 0.82), 1.05 + t * (h - 0.8), z + Math.sin(a) * (r + 0.82), 0.055, 0.88, 0.055);
+      if (s === 9 || s === 18) addFixture(x + Math.cos(a) * (r + 0.92), 1.55 + t * (h - 0.8), z + Math.sin(a) * (r + 0.92), "white", 0.085);
     }
     addFixture(x + r * 0.75, h + 0.95, z, "cyan", 0.11);
     addFixture(x - r * 0.75, h + 0.95, z, "cyan", 0.11);
@@ -1754,9 +1757,14 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
     B.blue.add(hx, 7.4, hz, 13.0, 0.50, 9.6);
     B.yellow.add(hx, 8.2, hz - 4.6, 12.8, 0.06, 0.06);
     B.yellow.add(hx, 8.2, hz + 4.6, 12.8, 0.06, 0.06);
-    B.windowC.add(hx, 5.2, hz + 4.35, 10.2, 1.15, 0.10);
-    B.windowA.add(hx, 2.2, hz + 4.35, 7.6, 0.88, 0.10);
-    B.windowC.add(hx + 6.05, 5.2, hz, 0.10, 1.15, 6.8);
+    // Glowing Night-Shift SCADA Glass Curtain-Wall Facade revealing interior refinery flow monitors!
+    const scadaMat = new THREE.MeshBasicMaterial({ map: createScadaFacadeTexture(), toneMapped: true });
+    const scadaFront = new THREE.Mesh(new THREE.PlaneGeometry(10.6, 4.4), scadaMat);
+    scadaFront.position.set(hx, 4.2, hz + 4.36);
+    const scadaSide = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 4.2), scadaMat);
+    scadaSide.rotation.y = Math.PI / 2;
+    scadaSide.position.set(hx + 6.06, 4.2, hz);
+    scene.add(scadaFront, scadaSide);
     // Illuminated rooftop helipad circle + H bars + 4 corner landing beacons!
     const hPad = new THREE.Mesh(new THREE.RingGeometry(2.35, 2.62, 32), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.4, 2.8, 3.6), side: THREE.DoubleSide, toneMapped: false }));
     hPad.rotation.x = -Math.PI / 2; hPad.position.set(hx - 2.2, 7.72, hz);
@@ -1931,6 +1939,20 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
         const span = c * 6.8, topY = 80 - c * 2.8;
         addStrut(B.cPipe, px, topY, bz, px - span, deckY + 0.8, bz, 0.085);
         addStrut(B.cPipe, px, topY, bz, px + span, deckY + 0.8, bz, 0.085);
+      }
+    }
+
+    // Far-Northern Ningbo Coastal Port City Ribbon beyond Bay (z = -445..-485, low misty shoreline + pinpoint glow!)
+    for (let cx = -340; cx <= 340; cx += 24) {
+      const inBridgeBay = Math.abs(cx) < 92;
+      const bw = inBridgeBay ? (10 + rand() * 8) : (12 + rand() * 14);
+      const bh = inBridgeBay ? (2.6 + rand() * 2.4) : (4.0 + rand() * 6.2);
+      const bd = 8 + rand() * 6;
+      const cz = -446 - rand() * 38;
+      B.dark.add(cx, bh / 2, cz, bw, bh, bd);
+      (rand() < 0.5 ? B.pinAmber : B.pinWhite).add(cx + (rand() - 0.5) * bw * 0.6, bh + 0.4, cz + bd * 0.5, 0.28, 0.28, 0.28);
+      if (!inBridgeBay && bh > 6.5) {
+        (rand() < 0.45 ? B.windowA : B.windowC).add(cx, bh * 0.72, cz + bd / 2 + 0.2, bw * 0.62, 0.34, 0.15);
       }
     }
   })();

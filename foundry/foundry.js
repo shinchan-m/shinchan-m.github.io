@@ -558,7 +558,9 @@ function vecToSpherical(pos, target) {
 }
 
 const initSph = vecToSpherical(new THREE.Vector3(...CAM_PRESETS.aerial.pos), camTarget);
-const sph = { ...initSph };
+// Smooth IMAX opening drone descent on initial visit (instantly overridden by __snapCam or URL deep-links!)
+const introSph = vecToSpherical(new THREE.Vector3(0, 74, 218), camTarget);
+const sph = { ...introSph };
 const desiredSph = { ...initSph };
 
 function flyTo(posArr, targetArr) {
@@ -1083,6 +1085,7 @@ function capturePostcard(opts = {}) {
 document.getElementById("btn-cinema-shot")?.addEventListener("click", () => capturePostcard());
 document.getElementById("radar-shot-btn")?.addEventListener("click", () => { closeRadar(); capturePostcard(); });
 document.getElementById("radar-heatmap-btn")?.addEventListener("click", () => { setHeatmapMode(!heatmapMode); closeRadar(); flyTo(CAM_PRESETS.aerial.pos, CAM_PRESETS.aerial.target); });
+document.getElementById("radar-cache-walk")?.addEventListener("click", () => { closeRadar(); startWalkthrough("cache_flow"); });
 
 let examState = null, examTick = null;
 function closeMockExam() {

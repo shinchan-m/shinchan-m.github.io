@@ -449,7 +449,7 @@ html, body {
   letter-spacing: 0.14em;
   color: var(--wt-accent);
 }
-.wt-ctrl { display: flex; align-items: center; gap: 5px; }
+.wt-ctrl { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
 .wt-btn {
   padding: 4px 8px;
   border-radius: 3px;
@@ -458,6 +458,8 @@ html, body {
   color: var(--text);
   font-family: var(--font-mono);
   font-size: 10.5px;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   transition: border-color 160ms ease, color 160ms ease;
 }
