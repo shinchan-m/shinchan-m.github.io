@@ -1251,8 +1251,8 @@ body.is-cinema .cinema-exit-pill:hover {
   .exam-panel { bottom: 62px; max-height: calc(100vh - 160px); }
 }
 
-@media (max-width: 1120px) {
-  #btn-sound, #btn-labels { display: none; }
+@media (max-width: 1220px) {
+  #btn-quality, #btn-sound, #btn-labels { display: none; }
 }
 
 @media (max-width: 960px) {

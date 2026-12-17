@@ -1,292 +1,502 @@
 /**
- * MJC // KNOWLEDGE REFINERY — Procedural PBR Texture Suite & WebGL2 HDR Bloom Composer
- * Zero external asset dependencies · True HalfFloat HDR Selective Bloom + Anamorphic Glare + ACES Filmic
+ * MJC // KNOWLEDGE REFINERY v3.0 — Cinema-Grade WebGL2 Graphics & Procedural PBR Suite
+ * Features:
+ *  - High-Res Riveted/Seamed Brushed Stainless Cladding (Albedo + Bump + Roughness)
+ *  - Alpha-Tested Perforated Industrial Steel Grating (Transparent Expanded Metal Walkways)
+ *  - Rain-Slicked Petrochemical Ground with Real-Time Planar Mirror Reflection Shader
+ *  - WebGL2 HalfFloat HDR Pipeline: Depth-Reconstructed SSAO + Dual-Scale Bloom
+ *    + 6-Point DSLR Aperture Diffraction Star-Glare + Filmic ACES + Luma FXAA
  */
 import * as THREE from "./vendor/three.module.min.js";
 
 /* ==========================================================
- * 1. Procedural High-Resolution PBR Textures (Zero Plastic!)
+ * 1. High-Resolution Procedural Industrial PBR Texture Suite
  * ========================================================== */
 
-/** Riveted brushed stainless-steel industrial cladding (Albedo + Bump + Roughness) */
+/** 1024x1024 Riveted & Weathered Aluminum/Stainless Jacket Cladding */
 export function createCladdingTextures() {
-  const w = 512, h = 512;
-
-  const cAlb = document.createElement("canvas");
-  cAlb.width = w; cAlb.height = h;
+  const S = 1024;
+  const cAlb = document.createElement("canvas"); cAlb.width = S; cAlb.height = S;
   const gA = cAlb.getContext("2d");
-
-  const cBump = document.createElement("canvas");
-  cBump.width = w; cBump.height = h;
+  const cBump = document.createElement("canvas"); cBump.width = S; cBump.height = S;
   const gB = cBump.getContext("2d");
-
-  const cRough = document.createElement("canvas");
-  cRough.width = w; cRough.height = h;
+  const cRough = document.createElement("canvas"); cRough.width = S; cRough.height = S;
   const gR = cRough.getContext("2d");
 
-  // Base brushed silver aluminum alloy
-  gA.fillStyle = "#b5c6d4";
-  gA.fillRect(0, 0, w, h);
-  gB.fillStyle = "#808080";
-  gB.fillRect(0, 0, w, h);
-  gR.fillStyle = "#424242"; // ~0.26 base roughness
-  gR.fillRect(0, 0, w, h);
+  gA.fillStyle = "#b0c3d2"; gA.fillRect(0, 0, S, S);
+  gB.fillStyle = "#808080"; gB.fillRect(0, 0, S, S);
+  gR.fillStyle = "#484848"; gR.fillRect(0, 0, S, S);
 
-  // Horizontal brushed aluminum cladding courses (8 bands)
-  const bands = 8;
-  const bh = h / bands;
+  let seed = 77319;
+  const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+
+  // 12 horizontal overlapping aluminum insulation cladding courses
+  const bands = 12;
+  const bh = S / bands;
   for (let i = 0; i < bands; i++) {
     const y = i * bh;
-    // Slight panel-to-panel tonal & roughness variation like real sheet cladding!
-    const shade = 166 + ((i * 37) % 24);
-    const rShade = 48 + ((i * 29) % 34);
-    gA.fillStyle = `rgb(${shade}, ${shade + 16}, ${shade + 28})`;
-    gA.fillRect(0, y + 2, w, bh - 3);
-    gR.fillStyle = `rgb(${rShade}, ${rShade}, ${rShade})`;
-    gR.fillRect(0, y + 2, w, bh - 3);
+    const base = 160 + Math.floor(rnd() * 34);
+    const rVal = 42 + Math.floor(rnd() * 44);
+    gA.fillStyle = `rgb(${base}, ${base + 14}, ${base + 24})`;
+    gA.fillRect(0, y + 2, S, bh - 2);
+    gR.fillStyle = `rgb(${rVal}, ${rVal}, ${rVal})`;
+    gR.fillRect(0, y + 2, S, bh - 2);
 
-    // Fine anisotropic horizontal brush lines
-    for (let s = 0; s < 42; s++) {
-      const sy = y + 3 + ((s * 17 + i * 11) % (bh - 5));
-      gA.fillStyle = s % 2 === 0 ? "rgba(255,255,255,0.06)" : "rgba(18,32,46,0.06)";
-      gA.fillRect(0, sy, w, 1);
-      gR.fillStyle = s % 2 === 0 ? "rgba(255,255,255,0.08)" : "rgba(0,0,0,0.08)";
-      gR.fillRect(0, sy, w, 1);
+    // Subtle vertical heat/rain grime streaks dripping under horizontal seam!
+    for (let s = 0; s < 36; s++) {
+      const sx = rnd() * S;
+      const len = 10 + rnd() * (bh * 0.72);
+      const gr = gA.createLinearGradient(0, y + 2, 0, y + 2 + len);
+      gr.addColorStop(0, "rgba(18, 30, 42, 0.22)");
+      gr.addColorStop(1, "rgba(18, 30, 42, 0)");
+      gA.fillStyle = gr;
+      gA.fillRect(sx, y + 2, 2 + rnd() * 5, len);
     }
 
-    // Deep horizontal panel seam + metallic bevel highlight
-    gA.fillStyle = "#3c4f60";
-    gA.fillRect(0, y, w, 2);
-    gA.fillStyle = "rgba(235, 248, 255, 0.35)";
-    gA.fillRect(0, y + 2, w, 1);
+    // Fine anisotropic brushed metal micro-lines
+    for (let s = 0; s < 64; s++) {
+      const sy = y + 3 + rnd() * (bh - 5);
+      gA.fillStyle = s % 2 === 0 ? "rgba(255,255,255,0.055)" : "rgba(12,24,36,0.065)";
+      gA.fillRect(0, sy, S, 1);
+      gR.fillStyle = s % 2 === 0 ? "rgba(255,255,255,0.07)" : "rgba(0,0,0,0.07)";
+      gR.fillRect(0, sy, S, 1);
+    }
 
-    gB.fillStyle = "#222222";
-    gB.fillRect(0, y, w, 2);
-    gB.fillStyle = "#c8c8c8";
-    gB.fillRect(0, y + 2, w, 2);
+    // Deep overlapping sheet-metal lap seam + specular edge lip
+    gA.fillStyle = "#2b3d4d";
+    gA.fillRect(0, y, S, 2.5);
+    gA.fillStyle = "rgba(235, 248, 255, 0.42)";
+    gA.fillRect(0, y + 2.5, S, 1.5);
 
-    gR.fillStyle = "#b8b8b8";
-    gR.fillRect(0, y, w, 3);
+    gB.fillStyle = "#181818";
+    gB.fillRect(0, y, S, 3);
+    gB.fillStyle = "#dadada";
+    gB.fillRect(0, y + 3, S, 2);
 
-    // Vertical staggered sheet joints & bolt rivets
-    const offset = (i % 2) * 64;
-    for (let x = offset; x < w; x += 128) {
-      gA.fillStyle = "#485d70";
-      gA.fillRect(x, y, 2, bh);
-      gB.fillStyle = "#303030";
-      gB.fillRect(x, y, 2, bh);
-      // Rivet dots beside vertical seam
-      for (let ry = y + 9; ry < y + bh - 6; ry += 14) {
-        gB.fillStyle = "#e0e0e0";
-        gB.fillRect(x + 5, ry, 2, 2);
-        gB.fillRect((x - 6 + w) % w, ry, 2, 2);
+    gR.fillStyle = "#c8c8c8";
+    gR.fillRect(0, y, S, 4);
+
+    // Staggered vertical sheet joints + stainless strapping rivets
+    const off = (i % 2) * 85;
+    for (let x = off; x < S; x += 170) {
+      gA.fillStyle = "#364b5e";
+      gA.fillRect(x, y, 2.5, bh);
+      gB.fillStyle = "#242424";
+      gB.fillRect(x, y, 2.5, bh);
+      for (let ry = y + 10; ry < y + bh - 6; ry += 15) {
+        gB.fillStyle = "#ececec";
+        gB.fillRect(x + 6, ry, 2.5, 2.5);
+        gB.fillRect((x - 7 + S) % S, ry, 2.5, 2.5);
+        gA.fillStyle = "rgba(240,250,255,0.45)";
+        gA.fillRect(x + 6, ry, 2, 2);
       }
     }
   }
 
-  const wrap = (canvas, isColor) => {
-    const tex = new THREE.CanvasTexture(canvas);
+  const wrap = (cv, isColor) => {
+    const tex = new THREE.CanvasTexture(cv);
     tex.wrapS = THREE.RepeatWrapping;
     tex.wrapT = THREE.RepeatWrapping;
     tex.repeat.set(3, 5);
-    tex.anisotropy = 8;
+    tex.anisotropy = 12;
     if (isColor) tex.colorSpace = THREE.SRGBColorSpace;
     return tex;
   };
-
-  return {
-    map: wrap(cAlb, true),
-    bumpMap: wrap(cBump, false),
-    roughnessMap: wrap(cRough, false)
-  };
+  return { map: wrap(cAlb, true), bumpMap: wrap(cBump, false), roughnessMap: wrap(cRough, false) };
 }
 
-/** Weathered Prussian-Blue structural I-beam epoxy texture */
-export function createBlueSteelRoughness() {
-  const c = document.createElement("canvas");
-  c.width = 256; c.height = 256;
-  const ctx = c.getContext("2d");
-  ctx.fillStyle = "#5a5a5a";
-  ctx.fillRect(0, 0, 256, 256);
+/** 512x512 Alpha-Tested Perforated Industrial Steel Grating (Transparent Expanded-Metal Catwalks!) */
+export function createGratingTextures() {
+  const S = 256;
+  const cAlb = document.createElement("canvas"); cAlb.width = S; cAlb.height = S;
+  const gA = cAlb.getContext("2d");
+  const cAlpha = document.createElement("canvas"); cAlpha.width = S; cAlpha.height = S;
+  const gAl = cAlpha.getContext("2d");
+
+  gA.fillStyle = "#080e14"; gA.fillRect(0, 0, S, S);
+  gAl.fillStyle = "#000000"; gAl.fillRect(0, 0, S, S);
+
+  // Heavy bearing bars + cross twisted steel rods
+  gA.fillStyle = "#52697d";
+  gAl.fillStyle = "#ffffff";
+  for (let x = 0; x < S; x += 16) {
+    gA.fillRect(x, 0, 5, S);
+    gAl.fillRect(x, 0, 5, S);
+  }
+  gA.fillStyle = "#6e869a";
+  for (let y = 0; y < S; y += 32) {
+    gA.fillRect(0, y, S, 4);
+    gAl.fillRect(0, y, S, 4);
+  }
+  // Outer steel framing band
+  gA.strokeStyle = "#8aa2b6"; gA.lineWidth = 6; gA.strokeRect(3, 3, S - 6, S - 6);
+  gAl.strokeStyle = "#ffffff"; gAl.lineWidth = 6; gAl.strokeRect(3, 3, S - 6, S - 6);
+
+  const wrap = (cv, isColor) => {
+    const t = new THREE.CanvasTexture(cv);
+    t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(4, 4); t.anisotropy = 8;
+    if (isColor) t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  };
+  return { map: wrap(cAlb, true), alphaMap: wrap(cAlpha, false) };
+}
+
+/** Weathered Prussian-Blue Painted Structural Steel (Epoxy Texture + Bolted Plate Seams) */
+export function createBlueSteelTextures() {
+  const S = 256;
+  const cAlb = document.createElement("canvas"); cAlb.width = S; cAlb.height = S;
+  const gA = cAlb.getContext("2d");
+  const cRough = document.createElement("canvas"); cRough.width = S; cRough.height = S;
+  const gR = cRough.getContext("2d");
+
+  gA.fillStyle = "#14496e"; gA.fillRect(0, 0, S, S);
+  gR.fillStyle = "#626262"; gR.fillRect(0, 0, S, S);
+
   let seed = 918273;
   const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
   for (let i = 0; i < 650; i++) {
-    const v = 58 + Math.floor(rnd() * 68);
-    ctx.fillStyle = `rgb(${v},${v},${v})`;
-    ctx.fillRect(rnd() * 256, rnd() * 256, 2 + rnd() * 14, 1 + rnd() * 6);
+    const v = 56 + Math.floor(rnd() * 72);
+    gR.fillStyle = `rgb(${v},${v},${v})`;
+    gR.fillRect(rnd() * S, rnd() * S, 2 + rnd() * 14, 1 + rnd() * 6);
+    gA.fillStyle = rnd() > 0.5 ? "rgba(180,225,255,0.045)" : "rgba(4,16,28,0.08)";
+    gA.fillRect(rnd() * S, rnd() * S, 3 + rnd() * 18, 1 + rnd() * 4);
   }
-  const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(2, 4);
-  return tex;
+  // Subtle structural splice plate lines
+  gA.fillStyle = "rgba(6, 20, 34, 0.45)";
+  gA.fillRect(0, 64, S, 2); gA.fillRect(0, 192, S, 2);
+  gA.fillStyle = "rgba(140, 210, 255, 0.16)";
+  gA.fillRect(0, 66, S, 1); gA.fillRect(0, 194, S, 1);
+
+  const wrap = (cv, isColor) => {
+    const t = new THREE.CanvasTexture(cv);
+    t.wrapS = THREE.RepeatWrapping; t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(2, 4); t.anisotropy = 8;
+    if (isColor) t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  };
+  return { map: wrap(cAlb, true), roughnessMap: wrap(cRough, false) };
 }
 
-/** Rain-wet industrial asphalt avenue + 6 marked refinery pads + matching specular puddle roughness map */
-export function createRefineryGroundTextures() {
-  const S = 2048;
-  const cAlb = document.createElement("canvas");
-  cAlb.width = S; cAlb.height = S;
-  const ctx = cAlb.getContext("2d");
+/** 1024x512 Equirectangular Welded Steel Plate Map for Spherical Hortonspheres */
+export function createSpherePanelTextures() {
+  const W = 1024, H = 512;
+  const cAlb = document.createElement("canvas"); cAlb.width = W; cAlb.height = H;
+  const gA = cAlb.getContext("2d");
+  const cBump = document.createElement("canvas"); cBump.width = W; cBump.height = H;
+  const gB = cBump.getContext("2d");
+  const cRough = document.createElement("canvas"); cRough.width = W; cRough.height = H;
+  const gR = cRough.getContext("2d");
 
-  const cRough = document.createElement("canvas");
-  cRough.width = S; cRough.height = S;
-  const rtx = cRough.getContext("2d");
+  gA.fillStyle = "#b8cad7"; gA.fillRect(0, 0, W, H);
+  gB.fillStyle = "#808080"; gB.fillRect(0, 0, W, H);
+  gR.fillStyle = "#6e6e6e"; gR.fillRect(0, 0, W, H);
 
-  // Dark slate wet industrial concrete base
-  ctx.fillStyle = "#0b141c";
-  ctx.fillRect(0, 0, S, S);
-  rtx.fillStyle = "#888888"; // moderately rough concrete
-  rtx.fillRect(0, 0, S, S);
-
-  // Subtle wet rain puddle blotches for authentic night specular reflection variation!
-  let seed = 442299;
+  let seed = 514229;
   const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
-  for (let i = 0; i < 140; i++) {
-    const px = rnd() * S, py = rnd() * S, rad = 40 + rnd() * 150;
-    const g = rtx.createRadialGradient(px, py, 4, px, py, rad);
-    g.addColorStop(0, "rgba(28,28,28,0.68)"); // mirror-wet low roughness!
-    g.addColorStop(1, "rgba(136,136,136,0)");
-    rtx.fillStyle = g;
-    rtx.beginPath(); rtx.arc(px, py, rad, 0, Math.PI * 2); rtx.fill();
+
+  // 7 spherical welded steel plate courses (orange-peel latitude zones)
+  const rows = 7;
+  const rh = H / rows;
+  for (let r = 0; r < rows; r++) {
+    const y = r * rh;
+    const cols = r === 0 || r === rows - 1 ? 6 : r === 1 || r === rows - 2 ? 12 : 16;
+    const cw = W / cols;
+    const off = (r % 2) * (cw * 0.5);
+    for (let c = -1; c <= cols; c++) {
+      const x = c * cw + off;
+      const tone = 180 + Math.floor(rnd() * 24);
+      const rg = 96 + Math.floor(rnd() * 42);
+      gA.fillStyle = `rgb(${tone}, ${tone + 11}, ${tone + 18})`;
+      gA.fillRect(x + 2, y + 2, cw - 3, rh - 3);
+      gR.fillStyle = `rgb(${rg}, ${rg}, ${rg})`;
+      gR.fillRect(x + 2, y + 2, cw - 3, rh - 3);
+
+      // Subtle vertical rain & industrial condensate weathering streaks per plate
+      for (let s = 0; s < 5; s++) {
+        const sx = x + 4 + rnd() * Math.max(4, cw - 8);
+        const len = 10 + rnd() * (rh * 0.72);
+        const gr = gA.createLinearGradient(0, y + 2, 0, y + 2 + len);
+        gr.addColorStop(0, "rgba(26, 44, 58, 0.17)");
+        gr.addColorStop(1, "rgba(26, 44, 58, 0)");
+        gA.fillStyle = gr;
+        gA.fillRect(sx, y + 2, 2 + rnd() * 3, len);
+      }
+
+      // Vertical meridian weld bead seam
+      gA.fillStyle = "#4d6476";
+      gA.fillRect(x, y, 2.2, rh);
+      gB.fillStyle = "#2a2a2a";
+      gB.fillRect(x, y, 2.2, rh);
+      gB.fillStyle = "#c8c8c8";
+      gB.fillRect(x + 2.2, y, 1.5, rh);
+    }
+    // Horizontal latitude weld bead seam
+    gA.fillStyle = "#43596b";
+    gA.fillRect(0, y, W, 2.6);
+    gA.fillStyle = "rgba(235, 248, 255, 0.34)";
+    gA.fillRect(0, y + 2.6, W, 1.4);
+    gB.fillStyle = "#222222";
+    gB.fillRect(0, y, W, 3);
+    gB.fillStyle = "#d2d2d2";
+    gB.fillRect(0, y + 3, W, 2);
   }
 
-  // Concrete slab expansion joints
-  ctx.strokeStyle = "rgba(125, 178, 212, 0.065)";
+  // Heavy equatorial steel reinforcement ring + Sinopec-style Prussian-blue industrial identification band
+  gA.fillStyle = "rgba(18, 68, 102, 0.72)";
+  gA.fillRect(0, H * 0.482, W, H * 0.036);
+  gA.fillStyle = "rgba(242, 188, 52, 0.72)";
+  gA.fillRect(0, H * 0.478, W, 2.5);
+  gA.fillRect(0, H * 0.518, W, 2.5);
+
+  // Fine matte industrial paint speckle grain
+  for (let i = 0; i < 1800; i++) {
+    const gx = rnd() * W, gy = rnd() * H;
+    gA.fillStyle = rnd() > 0.5 ? "rgba(255,255,255,0.04)" : "rgba(10,22,34,0.06)";
+    gA.fillRect(gx, gy, 2 + rnd() * 4, 1 + rnd() * 2);
+  }
+
+  const wrap = (cv, isColor) => {
+    const t = new THREE.CanvasTexture(cv);
+    t.wrapS = THREE.RepeatWrapping;
+    t.wrapT = THREE.ClampToEdgeWrapping;
+    t.anisotropy = 8;
+    if (isColor) t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  };
+  return { map: wrap(cAlb, true), bumpMap: wrap(cBump, false), roughnessMap: wrap(cRough, false) };
+}
+
+/** 1024x512 Welded Petrochemical Storage Tank Shell Texture (Plate Courses + Sinopec Identification Band) */
+export function createTankShellTextures() {
+  const W = 1024, H = 512;
+  const cAlb = document.createElement("canvas"); cAlb.width = W; cAlb.height = H;
+  const gA = cAlb.getContext("2d");
+  const cBump = document.createElement("canvas"); cBump.width = W; cBump.height = H;
+  const gB = cBump.getContext("2d");
+  const cRough = document.createElement("canvas"); cRough.width = W; cRough.height = H;
+  const gR = cRough.getContext("2d");
+
+  gA.fillStyle = "#b5c6d3"; gA.fillRect(0, 0, W, H);
+  gB.fillStyle = "#808080"; gB.fillRect(0, 0, W, H);
+  gR.fillStyle = "#7c7c7c"; gR.fillRect(0, 0, W, H);
+
+  let seed = 882143;
+  const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+
+  // 8 Horizontal welded steel ring courses
+  const rings = 8;
+  const rh = H / rings;
+  for (let r = 0; r < rings; r++) {
+    const y = r * rh;
+    const base = 172 + Math.floor(rnd() * 22);
+    const rVal = 112 + Math.floor(rnd() * 38);
+    gA.fillStyle = `rgb(${base}, ${base + 11}, ${base + 19})`;
+    gA.fillRect(0, y + 2, W, rh - 2);
+    gR.fillStyle = `rgb(${rVal}, ${rVal}, ${rVal})`;
+    gR.fillRect(0, y + 2, W, rh - 2);
+
+    // Subtle rain grime beneath top lip and ring weld seams
+    for (let s = 0; s < 38; s++) {
+      const sx = rnd() * W, len = 10 + rnd() * (rh * 0.85);
+      const gr = gA.createLinearGradient(0, y + 2, 0, y + 2 + len);
+      gr.addColorStop(0, r === 0 ? "rgba(22, 36, 48, 0.30)" : "rgba(22, 36, 48, 0.16)");
+      gr.addColorStop(1, "rgba(22, 36, 48, 0)");
+      gA.fillStyle = gr;
+      gA.fillRect(sx, y + 2, 2 + rnd() * 5, len);
+    }
+
+    // Ring weld seam
+    gA.fillStyle = "#485e70";
+    gA.fillRect(0, y, W, 2.5);
+    gB.fillStyle = "#262626";
+    gB.fillRect(0, y, W, 3);
+    gB.fillStyle = "#cccccc";
+    gB.fillRect(0, y + 3, W, 1.5);
+
+    const off = (r % 2) * 64;
+    for (let x = off; x < W; x += 128) {
+      gA.fillStyle = "#52697b";
+      gA.fillRect(x, y, 2, rh);
+      gB.fillStyle = "#303030";
+      gB.fillRect(x, y, 2, rh);
+    }
+  }
+
+  // Industrial Prussian-blue + safety-amber dual perimeter stripe band on upper third!
+  gA.fillStyle = "#164d75";
+  gA.fillRect(0, H * 0.24, W, H * 0.085);
+  gA.fillStyle = "#e6b032";
+  gA.fillRect(0, H * 0.228, W, 4);
+  gA.fillRect(0, H * 0.326, W, 4);
+
+  // Ground splash weathering along bottom skirt
+  const botGrad = gA.createLinearGradient(0, H * 0.82, 0, H);
+  botGrad.addColorStop(0, "rgba(18, 28, 38, 0)");
+  botGrad.addColorStop(1, "rgba(18, 28, 38, 0.42)");
+  gA.fillStyle = botGrad;
+  gA.fillRect(0, H * 0.82, W, H * 0.18);
+
+  const wrap = (cv, isColor) => {
+    const t = new THREE.CanvasTexture(cv);
+    t.wrapS = THREE.RepeatWrapping;
+    t.wrapT = THREE.ClampToEdgeWrapping;
+    t.anisotropy = 8;
+    if (isColor) t.colorSpace = THREE.SRGBColorSpace;
+    return t;
+  };
+  return { map: wrap(cAlb, true), bumpMap: wrap(cBump, false), roughnessMap: wrap(cRough, false) };
+}
+
+/** 2048x2048 Rain-Wet Petrochemical Concrete Pads, Asphalt Avenue + Specular Puddle Wetness Mask */
+export function createRefineryGroundTextures() {
+  const S = 2048;
+  const cAlb = document.createElement("canvas"); cAlb.width = S; cAlb.height = S;
+  const ctx = cAlb.getContext("2d");
+  const cWet = document.createElement("canvas"); cWet.width = S; cWet.height = S;
+  const wtx = cWet.getContext("2d");
+
+  ctx.fillStyle = "#0a131b"; ctx.fillRect(0, 0, S, S);
+  wtx.fillStyle = "#343434"; wtx.fillRect(0, 0, S, S); // baseline damp concrete
+
+  let seed = 442299;
+  const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+
+  // Organic rain puddles across industrial aprons & roadways (bright white = mirror-wet puddle!)
+  for (let i = 0; i < 220; i++) {
+    const px = rnd() * S, py = rnd() * S, rad = 28 + rnd() * 145;
+    const g = wtx.createRadialGradient(px, py, 2, px, py, rad);
+    g.addColorStop(0.0, "rgba(235, 235, 235, 0.85)");
+    g.addColorStop(0.55, "rgba(170, 170, 170, 0.42)");
+    g.addColorStop(1.0, "rgba(52, 52, 52, 0)");
+    wtx.fillStyle = g;
+    wtx.beginPath(); wtx.arc(px, py, rad, 0, Math.PI * 2); wtx.fill();
+  }
+
+  // Concrete expansion slab joints & fine industrial surface grain
+  ctx.strokeStyle = "rgba(116, 172, 206, 0.075)";
   ctx.lineWidth = 1.5;
   for (let i = 0; i <= S; i += 48) {
     ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, S); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(S, i); ctx.stroke();
   }
 
-  // World coordinate [-170..+170] -> Canvas [0..2048]
   const wx = (x) => ((x + 170) / 340) * S;
   const wz = (z) => ((z + 170) / 340) * S;
   const ws = (d) => (d / 340) * S;
 
-  // 6 Major Hero Refinery Unit Pads with crisp safety-yellow perimeter borders!
   const pads = [
-    { x: -28, z: -24, w: 38, d: 34, label: "ZONE-A // JUC" },
-    { x:  30, z: -22, w: 42, d: 34, label: "ZONE-C // REDIS" },
-    { x: -30, z:  22, w: 38, d: 34, label: "ZONE-B // INNODB" },
-    { x:  30, z:  22, w: 40, d: 34, label: "ZONE-D // MCP-AI" },
-    { x: -28, z:  62, w: 38, d: 32, label: "ZONE-E // INFRA" },
-    { x:  30, z:  62, w: 40, d: 32, label: "ZONE-F // SYS-DES" }
+    { x: -28, z: -24, w: 38, d: 34, label: "ZONE-A // JUC FRACTIONATOR" },
+    { x:  30, z: -22, w: 42, d: 34, label: "ZONE-C // REDIS FURNACES" },
+    { x: -30, z:  22, w: 38, d: 34, label: "ZONE-B // INNODB MVCC" },
+    { x:  30, z:  22, w: 40, d: 34, label: "ZONE-D // MCP AI AGENT" },
+    { x: -28, z:  62, w: 38, d: 32, label: "ZONE-E // DOCKER & OPS" },
+    { x:  30, z:  62, w: 40, d: 32, label: "ZONE-F // SYSTEM DESIGN" }
   ];
 
   pads.forEach((p) => {
-    const px = wx(p.x - p.w / 2);
-    const pz = wz(p.z - p.d / 2);
-    const pw = ws(p.w);
-    const pd = ws(p.d);
-    ctx.fillStyle = "rgba(28, 49, 64, 0.44)";
+    const px = wx(p.x - p.w / 2), pz = wz(p.z - p.d / 2), pw = ws(p.w), pd = ws(p.d);
+    ctx.fillStyle = "rgba(24, 44, 58, 0.48)";
     ctx.fillRect(px, pz, pw, pd);
-    // Crisp safety yellow industrial perimeter border
-    ctx.strokeStyle = "rgba(242, 188, 56, 0.42)";
+    // Hazard yellow-black industrial apron border
+    ctx.strokeStyle = "rgba(242, 188, 56, 0.45)";
     ctx.lineWidth = 3;
     ctx.strokeRect(px + 3, pz + 3, pw - 6, pd - 6);
-    // Subtle inner cyan concrete drain lines
     ctx.strokeStyle = "rgba(108, 224, 255, 0.14)";
     ctx.lineWidth = 1.5;
     ctx.strokeRect(px + 12, pz + 12, pw - 24, pd - 24);
-    // Crisp stenciled industrial zone paint marking on concrete apron corner!
-    ctx.save();
-    ctx.fillStyle = "rgba(242, 188, 56, 0.34)";
-    ctx.font = "600 16px monospace";
+    // Crisp stenciled concrete zone ID
+    ctx.fillStyle = "rgba(242, 188, 56, 0.36)";
+    ctx.font = "600 15px monospace";
     ctx.fillText(p.label, px + 16, pz + pd - 16);
-    ctx.restore();
-    // Slightly wetter concrete sheen inside unit pads
-    rtx.fillStyle = "rgba(52, 52, 52, 0.55)";
-    rtx.fillRect(px, pz, pw, pd);
+    // Damp concrete sheen inside pads
+    wtx.fillStyle = "rgba(128, 128, 128, 0.45)";
+    wtx.fillRect(px, pz, pw, pd);
   });
 
-  // Main Zhenhai Arterial Asphalt Boulevard down X = 0 (width 13m)
-  const roadX = wx(-6.5);
-  const roadW = ws(13);
-  ctx.fillStyle = "#060c12";
+  // Main Zhenhai Arterial Asphalt Boulevard down X = 0 (mirror-wet dark rain sheen!)
+  const roadX = wx(-6.5), roadW = ws(13);
+  ctx.fillStyle = "#050b11";
   ctx.fillRect(roadX, 0, roadW, S);
-  // Wet sheen on central boulevard asphalt!
-  rtx.fillStyle = "#2c2c2c";
-  rtx.fillRect(roadX, 0, roadW, S);
+  wtx.fillStyle = "#c8c8c8"; // High rain-slicked mirror reflectivity on asphalt avenue!
+  wtx.fillRect(roadX, 0, roadW, S);
 
-  // Crisp bright white road edge shoulders
-  ctx.fillStyle = "rgba(218, 242, 255, 0.52)";
+  // Subtle dual wheel-track dry variation on asphalt (adds hyper-realistic depth to reflection!)
+  wtx.fillStyle = "rgba(92, 92, 92, 0.55)";
+  wtx.fillRect(roadX + roadW * 0.20, 0, roadW * 0.12, S);
+  wtx.fillRect(roadX + roadW * 0.68, 0, roadW * 0.12, S);
+
+  // Crisp bright white road shoulders & amber dashed center median
+  ctx.fillStyle = "rgba(218, 242, 255, 0.56)";
   ctx.fillRect(roadX + 4, 0, 3, S);
   ctx.fillRect(roadX + roadW - 7, 0, 3, S);
-  // Double amber/yellow central arterial dashed lines
-  ctx.fillStyle = "rgba(246, 198, 72, 0.65)";
+  ctx.fillStyle = "rgba(246, 198, 72, 0.72)";
   const midX = wx(0);
-  for (let y = 0; y < S; y += 36) {
-    ctx.fillRect(midX - 2, y, 4, 18);
-  }
+  for (let y = 0; y < S; y += 36) ctx.fillRect(midX - 2, y, 4, 18);
 
-  // 3 East-West Cross Service Roads at Z = -46, Z = 0, Z = 42, Z = 84
+  // 4 Cross Service Roads
   [-46, 0, 42, 84].forEach((cz) => {
-    const ry = wz(cz - 4.2);
-    const rh = ws(8.4);
-    ctx.fillStyle = "#060c12";
+    const ry = wz(cz - 4.2), rh = ws(8.4);
+    ctx.fillStyle = "#050b11";
     ctx.fillRect(0, ry, S, rh);
-    rtx.fillStyle = "#323232";
-    rtx.fillRect(0, ry, S, rh);
-    ctx.fillStyle = "rgba(204, 236, 252, 0.28)";
+    wtx.fillStyle = "#b4b4b4";
+    wtx.fillRect(0, ry, S, rh);
+    ctx.fillStyle = "rgba(204, 236, 252, 0.30)";
     ctx.fillRect(0, ry + 3, S, 2);
     ctx.fillRect(0, ry + rh - 5, S, 2);
-    // Crisp crosswalk stripes across central boulevard intersection
-    ctx.fillStyle = "rgba(220, 242, 255, 0.30)";
+    ctx.fillStyle = "rgba(220, 242, 255, 0.34)";
     for (let sx = roadX + 8; sx < roadX + roadW - 10; sx += 11) {
       ctx.fillRect(sx, ry - 12, 5, 10);
       ctx.fillRect(sx, ry + rh + 2, 5, 10);
     }
   });
 
-  // Outer perimeter service ring roads at X = ±58
+  // Outer perimeter ring roads at X = ±58
   [-58, 58].forEach((cx) => {
-    const rx = wx(cx - 3.6);
-    const rw = ws(7.2);
-    ctx.fillStyle = "#070d14";
+    const rx = wx(cx - 3.6), rw = ws(7.2);
+    ctx.fillStyle = "#060c13";
     ctx.fillRect(rx, 0, rw, S);
-    rtx.fillStyle = "#383838";
-    rtx.fillRect(rx, 0, rw, S);
+    wtx.fillStyle = "#a2a2a2";
+    wtx.fillRect(rx, 0, rw, S);
   });
 
   const map = new THREE.CanvasTexture(cAlb);
   map.colorSpace = THREE.SRGBColorSpace;
   map.anisotropy = 16;
 
-  const roughnessMap = new THREE.CanvasTexture(cRough);
-  roughnessMap.anisotropy = 8;
+  const wetMap = new THREE.CanvasTexture(cWet);
+  wetMap.anisotropy = 8;
 
-  return { map, roughnessMap };
+  return { map, wetMap };
 }
 
-/** 3 Hasselblad Nocturnal Sky Dome Gradients (Steel-Teal Night / Storm Rain / 5:30 AM Cobalt Blue-Hour) */
+/** 3 Hasselblad Nocturnal Sky Dome Gradients (Steel-Teal Night / Storm Rain / 5:30 AM Cobalt Dawn) */
 export function createSkyTexture(mood = "night") {
-  const sc = document.createElement("canvas");
-  sc.width = 32; sc.height = 256;
+  const sc = document.createElement("canvas"); sc.width = 32; sc.height = 256;
   const ctx = sc.getContext("2d");
   const g = ctx.createLinearGradient(0, 0, 0, 256);
   if (mood === "dawn") {
     g.addColorStop(0.00, "#040a18");
-    g.addColorStop(0.24, "#0b1f3b");
-    g.addColorStop(0.39, "#183c63");
-    g.addColorStop(0.47, "#3a4b62");
-    g.addColorStop(0.502, "#6c524a"); // Subtle Ningbo harbor 5:30 AM rose-amber pre-dawn horizon whisper!
-    g.addColorStop(0.545, "#192638"); // Smooth transition into twilight ground haze
-    g.addColorStop(1.00, "#0e1a2b");
+    g.addColorStop(0.24, "#0a1c36");
+    g.addColorStop(0.40, "#17375b");
+    g.addColorStop(0.475, "#3a4960");
+    g.addColorStop(0.502, "#6c5048");
+    g.addColorStop(0.545, "#172537");
+    g.addColorStop(1.00, "#0d1a2a");
   } else if (mood === "rain") {
     g.addColorStop(0.00, "#010306");
     g.addColorStop(0.32, "#030a12");
-    g.addColorStop(0.45, "#061724");
-    g.addColorStop(0.50, "#0c2739");
-    g.addColorStop(0.535, "#05121d");
-    g.addColorStop(1.00, "#05121d");
+    g.addColorStop(0.45, "#061623");
+    g.addColorStop(0.50, "#0b2436");
+    g.addColorStop(0.535, "#05111b");
+    g.addColorStop(1.00, "#05111b");
   } else {
-    g.addColorStop(0.00, "#010509");
-    g.addColorStop(0.32, "#030d18");
-    g.addColorStop(0.45, "#082032");
-    g.addColorStop(0.50, "#11364d");
-    g.addColorStop(0.535, "#071a27");
-    g.addColorStop(1.00, "#071a27");
+    g.addColorStop(0.00, "#010408");
+    g.addColorStop(0.32, "#030c16");
+    g.addColorStop(0.45, "#071d2e");
+    g.addColorStop(0.50, "#0f3147");
+    g.addColorStop(0.535, "#061724");
+    g.addColorStop(1.00, "#061724");
   }
   ctx.fillStyle = g;
   ctx.fillRect(0, 0, 32, 256);
@@ -295,10 +505,9 @@ export function createSkyTexture(mood = "night") {
   return tex;
 }
 
-/** Smooth radial alpha feather map so the outer ground apron dissolves invisibly into horizon mist */
+/** Smooth radial alpha feather map so the outer ground dissolves invisibly into coastal mist */
 export function createRadialFadeAlpha() {
-  const c = document.createElement("canvas");
-  c.width = 256; c.height = 256;
+  const c = document.createElement("canvas"); c.width = 256; c.height = 256;
   const ctx = c.getContext("2d");
   const g = ctx.createRadialGradient(128, 128, 36, 128, 128, 126);
   g.addColorStop(0.00, "#ffffff");
@@ -310,27 +519,18 @@ export function createRadialFadeAlpha() {
   return new THREE.CanvasTexture(c);
 }
 
-/** Multi-lobe soft wispy refinery steam cloud texture (zero round bokeh dots!) */
+/** Multi-lobe soft wispy refinery steam cloud texture */
 export function createSteamTexture() {
-  const c = document.createElement("canvas");
-  c.width = 128; c.height = 128;
+  const c = document.createElement("canvas"); c.width = 128; c.height = 128;
   const ctx = c.getContext("2d");
-  const puffs = [
-    [64, 64, 54, 0.16],
-    [46, 56, 38, 0.12],
-    [82, 58, 36, 0.11],
-    [58, 78, 34, 0.10],
-    [74, 44, 30, 0.09]
-  ];
+  const puffs = [[64, 64, 54, 0.14], [46, 56, 38, 0.11], [82, 58, 36, 0.10], [58, 78, 34, 0.09], [74, 44, 30, 0.08]];
   for (const [x, y, r, a] of puffs) {
     const g = ctx.createRadialGradient(x, y, 2, x, y, r);
     g.addColorStop(0.0, `rgba(182, 218, 238, ${a})`);
-    g.addColorStop(0.48, `rgba(118, 168, 198, ${a * 0.48})`);
+    g.addColorStop(0.5, `rgba(116, 166, 196, ${a * 0.45})`);
     g.addColorStop(1.0, "rgba(0, 0, 0, 0)");
     ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(x, y, r, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
   }
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -338,8 +538,126 @@ export function createSteamTexture() {
 }
 
 /* ==========================================================
- * 2. True WebGL2 HDR Selective Bloom + Anamorphic Streak
- *    + Filmic ACES Tone-Mapping Post-Processing Pipeline
+ * 2. Real-Time Planar Mirror Reflection Wet-Asphalt Ground Shader
+ * ========================================================== */
+export function createPlanarReflectiveGroundMaterial(map, wetMap, reflectTex) {
+  return new THREE.ShaderMaterial({
+    uniforms: {
+      tMap:          { value: map },
+      tWet:          { value: wetMap },
+      tReflect:      { value: reflectTex },
+      uReflectVP:    { value: new THREE.Matrix4() },
+      uReflectBoost: { value: 0.68 },
+      uRainAmp:      { value: 0.0018 },
+      uTime:         { value: 0 },
+      uFogColor:     { value: new THREE.Color(0x061724) },
+      uFogDensity:   { value: 0.0038 },
+      uSunDir:       { value: new THREE.Vector3(0.42, 0.78, 0.44).normalize() },
+      uAmbientTint:  { value: new THREE.Color(0x19384e) }
+    },
+    vertexShader: /* glsl */ `
+      uniform mat4 uReflectVP;
+      varying vec2 vUv;
+      varying vec3 vWorldPos;
+      varying vec4 vReflectClip;
+      void main() {
+        vUv = uv;
+        vec4 wp = modelMatrix * vec4(position, 1.0);
+        vWorldPos = wp.xyz;
+        vReflectClip = uReflectVP * wp;
+        gl_Position = projectionMatrix * viewMatrix * wp;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform sampler2D tMap;
+      uniform sampler2D tWet;
+      uniform sampler2D tReflect;
+      uniform float uReflectBoost;
+      uniform float uRainAmp;
+      uniform float uTime;
+      uniform vec3 uFogColor;
+      uniform float uFogDensity;
+      uniform vec3 uSunDir;
+      uniform vec3 uAmbientTint;
+
+      varying vec2 vUv;
+      varying vec3 vWorldPos;
+      varying vec4 vReflectClip;
+
+      float hash21(vec2 p) {
+        p = fract(p * vec2(123.34, 456.21));
+        p += dot(p, p + 45.32);
+        return fract(p.x * p.y);
+      }
+
+      float noise(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        float a = hash21(i);
+        float b = hash21(i + vec2(1.0, 0.0));
+        float c = hash21(i + vec2(0.0, 1.0));
+        float d = hash21(i + vec2(1.0, 1.0));
+        return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+      }
+
+      void main() {
+        vec3 albedo = texture2D(tMap, vUv).rgb;
+        float wet = texture2D(tWet, vUv).r;
+
+        // Micro asphalt grain & subtle animated rain-ripple normal perturbation!
+        vec2 pCoord = vWorldPos.xz * 0.48;
+        float n1 = noise(pCoord * 2.4 + vec2(0.0, uTime * 0.45));
+        float n2 = noise(pCoord * 5.2 - vec2(uTime * 0.35, 0.0));
+        vec2 perturb = (vec2(n1, n2) - 0.5) * uRainAmp * (1.8 - wet * 0.9);
+
+        vec3 V = normalize(cameraPosition - vWorldPos);
+        float NoV = clamp(V.y, 0.02, 1.0);
+        // Physically-inspired Schlick Fresnel for wet asphalt & rain puddles
+        float fresnel = 0.05 + 0.95 * pow(1.0 - NoV, 3.4);
+
+        // Project into exact mirrored planar reflection render target + 5-tap wet surface blur!
+        vec2 rUv = (vReflectClip.xy / max(0.001, vReflectClip.w)) * 0.5 + 0.5;
+        vec2 blurRad = vec2(0.0022, 0.0046) * (1.35 - wet * 0.72);
+        vec3 refl = vec3(0.0);
+        if (rUv.x > 0.002 && rUv.x < 0.998 && rUv.y > 0.002 && rUv.y < 0.998) {
+          vec2 uv0 = clamp(rUv + perturb, 0.002, 0.998);
+          refl += texture2D(tReflect, uv0).rgb * 0.40;
+          refl += texture2D(tReflect, clamp(uv0 + vec2(blurRad.x, 0.0), 0.002, 0.998)).rgb * 0.15;
+          refl += texture2D(tReflect, clamp(uv0 - vec2(blurRad.x, 0.0), 0.002, 0.998)).rgb * 0.15;
+          refl += texture2D(tReflect, clamp(uv0 + vec2(0.0, blurRad.y), 0.002, 0.998)).rgb * 0.15;
+          refl += texture2D(tReflect, clamp(uv0 - vec2(0.0, blurRad.y), 0.002, 0.998)).rgb * 0.15;
+        }
+
+        // Convert sRGB ground paint albedo to linear light space for proper HDR blending
+        vec3 linAlb = pow(max(albedo, vec3(0.0001)), vec3(2.2));
+        vec3 litBase = linAlb * (0.45 + 0.65 * uAmbientTint * 2.2);
+
+        // Blend real mirrored refinery lights across wet road & puddles (darkening wet asphalt slightly like real water!)
+        float reflWeight = clamp(wet * (0.42 + 0.92 * fresnel) * uReflectBoost, 0.0, 0.96);
+        vec3 col = litBase * (1.0 - wet * 0.42) + refl * reflWeight;
+
+        // Smooth exponential coastal distance fog
+        float dist = length(cameraPosition - vWorldPos);
+        float fogF = 1.0 - exp(-(uFogDensity * dist) * (uFogDensity * dist));
+        vec3 linFog = pow(max(uFogColor, vec3(0.0001)), vec3(2.2));
+        col = mix(col, linFog, clamp(fogF, 0.0, 1.0));
+
+        // Feather outer square ground plane edge smoothly into outerApron (radius 138..168m)
+        float rad = length(vWorldPos.xz);
+        float edgeFade = smoothstep(134.0, 168.0, rad);
+        col = mix(col, linFog, edgeFade);
+
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `
+  });
+}
+
+/* ==========================================================
+ * 3. WebGL2 Master Cinema Pipeline:
+ *    Depth SSAO + Dual-Scale HDR Bloom + 6-Point DSLR Star-Glare
+ *    + Filmic ACES Tone Mapping + Luma FXAA + Dither
  * ========================================================== */
 
 const FULLSCREEN_VERT = /* glsl */ `
@@ -347,6 +665,64 @@ const FULLSCREEN_VERT = /* glsl */ `
   void main() {
     vUv = uv;
     gl_Position = vec4(position.xy, 0.0, 1.0);
+  }
+`;
+
+/** Depth-Reconstructed Screen-Space Ambient Occlusion (grounds every steel beam, pipe & tower!) */
+const SSAO_FRAG = /* glsl */ `
+  uniform sampler2D tDepth;
+  uniform mat4 uProjInv;
+  uniform mat4 uProj;
+  uniform vec2 uTexel;
+  varying vec2 vUv;
+
+  vec3 viewPosFromDepth(vec2 uv) {
+    float z = texture2D(tDepth, uv).r;
+    vec4 ndc = vec4(uv * 2.0 - 1.0, z * 2.0 - 1.0, 1.0);
+    vec4 vp = uProjInv * ndc;
+    return vp.xyz / vp.w;
+  }
+
+  float hash12(vec2 p) {
+    vec3 p3 = fract(vec3(p.xyx) * 0.1031);
+    p3 += dot(p3, p3.yzx + 33.33);
+    return fract((p3.x + p3.y) * p3.z);
+  }
+
+  void main() {
+    float d0 = texture2D(tDepth, vUv).r;
+    if (d0 >= 0.9994) { gl_FragColor = vec4(1.0); return; }
+
+    vec3 P = viewPosFromDepth(vUv);
+    // Reconstruct sharp surface normal from view-space position derivatives
+    vec3 Px = viewPosFromDepth(vUv + vec2(uTexel.x, 0.0)) - P;
+    vec3 Py = viewPosFromDepth(vUv + vec2(0.0, uTexel.y)) - P;
+    vec3 N = normalize(cross(Px, Py));
+
+    float radius = clamp(-P.z * 0.042, 0.9, 5.2);
+    float angle0 = hash12(gl_FragCoord.xy) * 6.2831853;
+    float occ = 0.0;
+
+    // 10-tap golden-angle screen-space hemisphere occlusion
+    for (int i = 0; i < 10; i++) {
+      float fi = float(i);
+      float ang = angle0 + fi * 2.3999632;
+      float rPix = (1.5 + fi * 1.45);
+      vec2 suv = vUv + vec2(cos(ang), sin(ang)) * uTexel * rPix * 2.0;
+      if (suv.x < 0.0 || suv.x > 1.0 || suv.y < 0.0 || suv.y > 1.0) continue;
+      float ds = texture2D(tDepth, suv).r;
+      if (ds >= 0.9994) continue;
+      vec3 S = viewPosFromDepth(suv);
+      vec3 diff = S - P;
+      float dist = length(diff);
+      if (dist > 0.05 && dist < radius) {
+        float dirDot = max(0.0, dot(N, diff / dist) - 0.12);
+        float rangeW = smoothstep(radius, radius * 0.15, dist);
+        occ += dirDot * rangeW;
+      }
+    }
+    float ao = clamp(1.0 - (occ / 10.0) * 1.45, 0.34, 1.0);
+    gl_FragColor = vec4(ao, ao, ao, 1.0);
   }
 `;
 
@@ -359,8 +735,7 @@ const BRIGHT_FRAG = /* glsl */ `
   void main() {
     vec3 col = texture2D(tDiffuse, vUv).rgb;
     float br = max(col.r, max(col.g, col.b));
-    float soft = br - uThreshold + uKnee;
-    soft = clamp(soft, 0.0, 2.0 * uKnee);
+    float soft = clamp(br - uThreshold + uKnee, 0.0, 2.0 * uKnee);
     soft = soft * soft / max(0.0001, 4.0 * uKnee);
     float contrib = max(soft, br - uThreshold) / max(br, 0.0001);
     gl_FragColor = vec4(col * contrib, 1.0);
@@ -373,7 +748,6 @@ const BLUR_FRAG = /* glsl */ `
   varying vec2 vUv;
 
   void main() {
-    // 9-tap separable Gaussian kernel (clean, smooth, zero ringing!)
     vec3 sum = texture2D(tDiffuse, vUv).rgb * 0.227027;
     sum += texture2D(tDiffuse, vUv + uStep * 1.0).rgb * 0.1945946;
     sum += texture2D(tDiffuse, vUv - uStep * 1.0).rgb * 0.1945946;
@@ -387,22 +761,56 @@ const BLUR_FRAG = /* glsl */ `
   }
 `;
 
-const COMPOSITE_FRAG = /* glsl */ `
+/** Smooth Continuous 6-Point Hasselblad DSLR Aperture Diffraction Star-Glare Pass (ZERO Ghost Dots!) */
+const STAR_FRAG = /* glsl */ `
+  uniform sampler2D tDiffuse;
+  uniform vec2 uTexel;
+  varying vec2 vUv;
+
+  vec3 starSample(vec2 uv) {
+    vec3 c = texture2D(tDiffuse, uv).rgb;
+    float br = max(c.r, max(c.g, c.b));
+    // High-luminance optical gate -> only crisp pinpoint sconces & flares emit razor-fine needles!
+    float gate = smoothstep(1.35, 3.60, br);
+    return c * gate;
+  }
+
+  vec3 streak(vec2 dir) {
+    vec3 acc = vec3(0.0);
+    // 12 tight contiguous linear taps -> razor-sharp silky Hasselblad diffraction needles!
+    float w = 0.115;
+    for (int i = 1; i <= 12; i++) {
+      float fi = float(i);
+      vec2 off = dir * uTexel * (fi * 0.94);
+      acc += (starSample(vUv + off) + starSample(vUv - off)) * w;
+      w *= 0.77;
+    }
+    return acc;
+  }
+
+  void main() {
+    // 3 axes at 0°, +60°, -60° -> delicate crystalline 6-point Hasselblad aperture starbursts!
+    vec3 s = streak(vec2(1.0, 0.0)) * 0.56
+           + streak(vec2(0.5, 0.8660254)) * 0.50
+           + streak(vec2(0.5, -0.8660254)) * 0.50;
+    gl_FragColor = vec4(s, 1.0);
+  }
+`;
+
+/** Stage 5A: Combine Linear HDR Scene * SSAO + Dual Bloom + 6-Point Star-Glare -> ACES Filmic sRGB */
+const TONEMAP_FRAG = /* glsl */ `
   uniform sampler2D tScene;
+  uniform sampler2D tAO;
   uniform sampler2D tBloomTight;
   uniform sampler2D tBloomWide;
-  uniform sampler2D tAnamorphic;
+  uniform sampler2D tStar;
   uniform float uExposure;
+  uniform float uUseAO;
   uniform float uTime;
   varying vec2 vUv;
 
-  // Krzysztof Narkowicz ACES Filmic Tone Mapping Curve
   vec3 acesFilmic(vec3 x) {
-    const float a = 2.51;
-    const float b = 0.03;
-    const float c = 2.43;
-    const float d = 0.59;
-    const float e = 0.14;
+    const float a = 2.51, b = 0.03, c = 2.43, d = 0.59, e = 0.14;
     return clamp((x * (a * x + b)) / (x * (c * x + d) + e), 0.0, 1.0);
   }
 
@@ -414,55 +822,109 @@ const COMPOSITE_FRAG = /* glsl */ `
 
   void main() {
     vec3 base  = texture2D(tScene, vUv).rgb;
+    float ao   = mix(1.0, texture2D(tAO, vUv).r, uUseAO);
     vec3 tight = texture2D(tBloomTight, vUv).rgb;
     vec3 wide  = texture2D(tBloomWide, vUv).rgb;
-    vec3 flare = texture2D(tAnamorphic, vUv).rgb;
+    vec3 star  = texture2D(tStar, vUv).rgb;
 
-    // Combine razor-sharp PBR scene + controlled dual-scale optical bloom + subtle horizontal cinema flare
-    vec3 hdr = base + tight * 0.34 + wide * 0.22 + flare * vec3(0.09, 0.14, 0.20);
+    // Apply physical SSAO only to diffuse/lit scene (emissive bloom glows cleanly over shadows!)
+    vec3 hdr = base * ao + tight * 0.30 + wide * 0.20 + star * 0.24;
 
-    // Filmic ACES exposure & highlight rolloff (crisp metallic definition, zero washout!)
+    // Filmic ACES tone curve
     vec3 col = acesFilmic(hdr * uExposure);
 
-    // Luxury Zhenhai nocturnal cinema color grade: deep steel-teal shadows, crisp neutral-silver highlights
-    col = mix(col, col * vec3(0.94, 1.02, 1.07), 0.24 * (1.0 - dot(col, vec3(0.333))));
+    // Subtle Hasselblad nocturnal industrial grade: deep Prussian-teal shadows, crisp neutral highlights
+    float luma = dot(col, vec3(0.299, 0.587, 0.114));
+    col = mix(col, col * vec3(0.93, 1.02, 1.08), 0.26 * (1.0 - luma));
 
     // Gentle optical corner vignette
     vec2 q = vUv * 2.0 - 1.0;
-    float vig = 1.0 - dot(q * vec2(0.55, 0.65), q * vec2(0.55, 0.65)) * 0.36;
-    col *= clamp(vig, 0.62, 1.0);
+    float vig = 1.0 - dot(q * vec2(0.52, 0.62), q * vec2(0.52, 0.62)) * 0.32;
+    col *= clamp(vig, 0.66, 1.0);
 
-    // Linear -> sRGB display gamma
+    // Linear -> sRGB + fine dither
     col = pow(max(col, vec3(0.0)), vec3(1.0 / 2.2));
+    col += vec3((hash12(gl_FragCoord.xy + fract(uTime)) - 0.5) * (1.1 / 255.0));
 
-    // Ultra-fine filmic dither eliminates 8-bit gradient banding in nocturnal mist
-    float dither = (hash12(gl_FragCoord.xy + fract(uTime)) - 0.5) * (1.2 / 255.0);
-    col += vec3(dither);
-
-    gl_FragColor = vec4(col, 1.0);
+    // Store perceptual luma in alpha for crisp FXAA edge detection!
+    float outLuma = dot(col, vec3(0.299, 0.587, 0.114));
+    gl_FragColor = vec4(col, outLuma);
   }
 `;
 
-export class HDRBloomPipeline {
+/** Stage 5B: Fast Crisp Luma FXAA (eliminates jagged aliasing on thin pipes, cables & steel rails!) */
+const FXAA_FRAG = /* glsl */ `
+  uniform sampler2D tDiffuse;
+  uniform vec2 uTexel;
+  varying vec2 vUv;
+
+  void main() {
+    vec4 cM = texture2D(tDiffuse, vUv);
+    float lM  = cM.a;
+    float lNW = texture2D(tDiffuse, vUv + vec2(-1.0, -1.0) * uTexel).a;
+    float lNE = texture2D(tDiffuse, vUv + vec2( 1.0, -1.0) * uTexel).a;
+    float lSW = texture2D(tDiffuse, vUv + vec2(-1.0,  1.0) * uTexel).a;
+    float lSE = texture2D(tDiffuse, vUv + vec2( 1.0,  1.0) * uTexel).a;
+
+    float lMin = min(lM, min(min(lNW, lNE), min(lSW, lSE)));
+    float lMax = max(lM, max(max(lNW, lNE), max(lSW, lSE)));
+    if (lMax - lMin < max(0.04, lMax * 0.12)) {
+      gl_FragColor = vec4(cM.rgb, 1.0);
+      return;
+    }
+
+    vec2 dir;
+    dir.x = -((lNW + lNE) - (lSW + lSE));
+    dir.y =  ((lNW + lSW) - (lNE + lSE));
+    float dirReduce = max((lNW + lNE + lSW + lSE) * 0.03125, 0.0078125);
+    float rcpMin = 1.0 / (min(abs(dir.x), abs(dir.y)) + dirReduce);
+    dir = clamp(dir * rcpMin, vec2(-8.0), vec2(8.0)) * uTexel;
+
+    vec3 rgbA = 0.5 * (
+      texture2D(tDiffuse, vUv + dir * (1.0 / 3.0 - 0.5)).rgb +
+      texture2D(tDiffuse, vUv + dir * (2.0 / 3.0 - 0.5)).rgb
+    );
+    vec3 rgbB = rgbA * 0.5 + 0.25 * (
+      texture2D(tDiffuse, vUv + dir * -0.5).rgb +
+      texture2D(tDiffuse, vUv + dir *  0.5).rgb
+    );
+    float lB = dot(rgbB, vec3(0.299, 0.587, 0.114));
+    gl_FragColor = vec4((lB < lMin || lB > lMax) ? rgbA : rgbB, 1.0);
+  }
+`;
+
+export class CinemaRenderPipeline {
   constructor(renderer, width, height) {
     this.renderer = renderer;
     const isWebGL2 = renderer.capabilities.isWebGL2;
+    this.isWebGL2 = isWebGL2;
     this.rtType = isWebGL2 ? THREE.HalfFloatType : THREE.UnsignedByteType;
-    this.samples = isWebGL2 ? Math.min(4, renderer.capabilities.maxSamples || 0) : 0;
+    this.ultraMode = true;
 
     this.orthoCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
     this.quadGeo = new THREE.PlaneGeometry(2, 2);
+
+    this.matSSAO = new THREE.ShaderMaterial({
+      vertexShader: FULLSCREEN_VERT,
+      fragmentShader: SSAO_FRAG,
+      uniforms: {
+        tDepth:   { value: null },
+        uProjInv: { value: new THREE.Matrix4() },
+        uProj:    { value: new THREE.Matrix4() },
+        uTexel:   { value: new THREE.Vector2(0.001, 0.001) }
+      },
+      depthTest: false, depthWrite: false
+    });
 
     this.matBright = new THREE.ShaderMaterial({
       vertexShader: FULLSCREEN_VERT,
       fragmentShader: BRIGHT_FRAG,
       uniforms: {
-        tDiffuse: { value: null },
-        uThreshold: { value: isWebGL2 ? 1.32 : 0.86 },
-        uKnee: { value: 0.36 }
+        tDiffuse:   { value: null },
+        uThreshold: { value: isWebGL2 ? 1.38 : 0.88 },
+        uKnee:      { value: 0.34 }
       },
-      depthTest: false,
-      depthWrite: false
+      depthTest: false, depthWrite: false
     });
 
     this.matBlur = new THREE.ShaderMaterial({
@@ -470,25 +932,45 @@ export class HDRBloomPipeline {
       fragmentShader: BLUR_FRAG,
       uniforms: {
         tDiffuse: { value: null },
-        uStep: { value: new THREE.Vector2(0.001, 0) }
+        uStep:    { value: new THREE.Vector2(0.001, 0) }
       },
-      depthTest: false,
-      depthWrite: false
+      depthTest: false, depthWrite: false
     });
 
-    this.matComposite = new THREE.ShaderMaterial({
+    this.matStar = new THREE.ShaderMaterial({
       vertexShader: FULLSCREEN_VERT,
-      fragmentShader: COMPOSITE_FRAG,
+      fragmentShader: STAR_FRAG,
       uniforms: {
-        tScene: { value: null },
-        tBloomTight: { value: null },
-        tBloomWide: { value: null },
-        tAnamorphic: { value: null },
-        uExposure: { value: 1.12 },
-        uTime: { value: 0 }
+        tDiffuse: { value: null },
+        uTexel:   { value: new THREE.Vector2(0.002, 0.002) }
       },
-      depthTest: false,
-      depthWrite: false
+      depthTest: false, depthWrite: false
+    });
+
+    this.matTonemap = new THREE.ShaderMaterial({
+      vertexShader: FULLSCREEN_VERT,
+      fragmentShader: TONEMAP_FRAG,
+      uniforms: {
+        tScene:      { value: null },
+        tAO:         { value: null },
+        tBloomTight: { value: null },
+        tBloomWide:  { value: null },
+        tStar:       { value: null },
+        uExposure:   { value: 1.14 },
+        uUseAO:      { value: 0.85 },
+        uTime:       { value: 0 }
+      },
+      depthTest: false, depthWrite: false
+    });
+
+    this.matFXAA = new THREE.ShaderMaterial({
+      vertexShader: FULLSCREEN_VERT,
+      fragmentShader: FXAA_FRAG,
+      uniforms: {
+        tDiffuse: { value: null },
+        uTexel:   { value: new THREE.Vector2(0.001, 0.001) }
+      },
+      depthTest: false, depthWrite: false
     });
 
     this.quadMesh = new THREE.Mesh(this.quadGeo, this.matBright);
@@ -498,15 +980,15 @@ export class HDRBloomPipeline {
     this._createTargets(width, height);
   }
 
-  _makeRT(w, h, withSamples = false) {
+  _makeRT(w, h, opts = {}) {
     return new THREE.WebGLRenderTarget(Math.max(2, w), Math.max(2, h), {
-      type: this.rtType,
+      type: opts.ldr ? THREE.UnsignedByteType : this.rtType,
       minFilter: THREE.LinearFilter,
       magFilter: THREE.LinearFilter,
       format: THREE.RGBAFormat,
-      depthBuffer: withSamples,
+      depthBuffer: !!opts.depth,
       stencilBuffer: false,
-      samples: withSamples ? this.samples : 0
+      depthTexture: opts.depthTex || null
     });
   }
 
@@ -514,20 +996,31 @@ export class HDRBloomPipeline {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const pw = Math.floor(width * dpr);
     const ph = Math.floor(height * dpr);
-    this.w = pw;
-    this.h = ph;
+    this.w = pw; this.h = ph;
 
-    this.rtScene = this._makeRT(pw, ph, true);
-    this.rtHalfA = this._makeRT(pw >> 1, ph >> 1, false);
-    this.rtHalfB = this._makeRT(pw >> 1, ph >> 1, false);
-    this.rtQuarA = this._makeRT(pw >> 2, ph >> 2, false);
-    this.rtQuarB = this._makeRT(pw >> 2, ph >> 2, false);
-    this.rtAnamA = this._makeRT(pw >> 2, ph >> 3, false);
-    this.rtAnamB = this._makeRT(pw >> 2, ph >> 3, false);
+    let depthTex = null;
+    if (this.isWebGL2) {
+      depthTex = new THREE.DepthTexture(pw, ph, THREE.UnsignedIntType);
+      depthTex.format = THREE.DepthFormat;
+      depthTex.minFilter = THREE.NearestFilter;
+      depthTex.magFilter = THREE.NearestFilter;
+    }
+
+    this.rtScene   = this._makeRT(pw, ph, { depth: true, depthTex });
+    this.rtTonemap = this._makeRT(pw, ph, { ldr: true });
+    this.rtReflect = this._makeRT(Math.min(1024, pw >> 1), Math.min(768, ph >> 1), { depth: true });
+    this.rtAOA     = this._makeRT(pw >> 1, ph >> 1, { ldr: true });
+    this.rtAOB     = this._makeRT(pw >> 1, ph >> 1, { ldr: true });
+    this.rtHalfA   = this._makeRT(pw >> 1, ph >> 1);
+    this.rtHalfB   = this._makeRT(pw >> 1, ph >> 1);
+    this.rtQuarA   = this._makeRT(pw >> 2, ph >> 2);
+    this.rtQuarB   = this._makeRT(pw >> 2, ph >> 2);
+    this.rtStar    = this._makeRT(pw >> 1, ph >> 1);
   }
 
   resize(width, height) {
-    [this.rtScene, this.rtHalfA, this.rtHalfB, this.rtQuarA, this.rtQuarB, this.rtAnamA, this.rtAnamB]
+    [this.rtScene, this.rtTonemap, this.rtReflect, this.rtAOA, this.rtAOB,
+     this.rtHalfA, this.rtHalfB, this.rtQuarA, this.rtQuarB, this.rtStar]
       .forEach((rt) => rt && rt.dispose());
     this._createTargets(width, height);
   }
@@ -539,17 +1032,39 @@ export class HDRBloomPipeline {
   }
 
   render(scene, camera, timeSec) {
-    // 1. Render crisp linear HDR scene
+    // 1. Render crisp linear HDR scene + real 24-bit depth texture
     this.renderer.setRenderTarget(this.rtScene);
     this.renderer.render(scene, camera);
 
-    // 2. Extract HDR emissive & hot metallic highlights
+    // 2. Depth-Reconstructed SSAO + Smooth Separable Blur (grounds every steel structure!)
+    const useAO = this.ultraMode && this.isWebGL2 && !!this.rtScene.depthTexture;
+    if (useAO) {
+      this.matSSAO.uniforms.tDepth.value = this.rtScene.depthTexture;
+      this.matSSAO.uniforms.uProjInv.value.copy(camera.projectionMatrixInverse);
+      this.matSSAO.uniforms.uProj.value.copy(camera.projectionMatrix);
+      this.matSSAO.uniforms.uTexel.value.set(1.0 / this.rtAOA.width, 1.0 / this.rtAOA.height);
+      this._runPass(this.matSSAO, this.rtAOA);
+
+      this.matBlur.uniforms.tDiffuse.value = this.rtAOA.texture;
+      this.matBlur.uniforms.uStep.value.set(1.1 / this.rtAOA.width, 0);
+      this._runPass(this.matBlur, this.rtAOB);
+
+      this.matBlur.uniforms.tDiffuse.value = this.rtAOB.texture;
+      this.matBlur.uniforms.uStep.value.set(0, 1.1 / this.rtAOA.height);
+      this._runPass(this.matBlur, this.rtAOA);
+    }
+
+    // 3. Extract HDR emissive highlights
     this.matBright.uniforms.tDiffuse.value = this.rtScene.texture;
     this._runPass(this.matBright, this.rtHalfA);
 
-    // 3. Tight optical halogen bloom (half-res H + V)
-    const hx = 1.0 / this.rtHalfA.width;
-    const hy = 1.0 / this.rtHalfA.height;
+    // 4. True 6-Point DSLR Aperture Diffraction Star-Glare from crisp pinpoint highlights!
+    this.matStar.uniforms.tDiffuse.value = this.rtHalfA.texture;
+    this.matStar.uniforms.uTexel.value.set(1.0 / this.rtHalfA.width, 1.0 / this.rtHalfA.height);
+    this._runPass(this.matStar, this.rtStar);
+
+    // 5. Tight optical halogen bloom (half-res H + V)
+    const hx = 1.0 / this.rtHalfA.width, hy = 1.0 / this.rtHalfA.height;
     this.matBlur.uniforms.tDiffuse.value = this.rtHalfA.texture;
     this.matBlur.uniforms.uStep.value.set(hx * 1.35, 0);
     this._runPass(this.matBlur, this.rtHalfB);
@@ -558,9 +1073,8 @@ export class HDRBloomPipeline {
     this.matBlur.uniforms.uStep.value.set(0, hy * 1.35);
     this._runPass(this.matBlur, this.rtHalfA);
 
-    // 4. Wide atmospheric refinery night halo (quarter-res 2-pass)
-    const qx = 1.0 / this.rtQuarA.width;
-    const qy = 1.0 / this.rtQuarA.height;
+    // 6. Wide nocturnal atmospheric halo (quarter-res 2-pass)
+    const qx = 1.0 / this.rtQuarA.width, qy = 1.0 / this.rtQuarA.height;
     this.matBlur.uniforms.tDiffuse.value = this.rtHalfA.texture;
     this.matBlur.uniforms.uStep.value.set(qx * 2.1, 0);
     this._runPass(this.matBlur, this.rtQuarA);
@@ -577,22 +1091,19 @@ export class HDRBloomPipeline {
     this.matBlur.uniforms.uStep.value.set(0, qy * 3.4);
     this._runPass(this.matBlur, this.rtQuarB);
 
-    // 5. Subtle horizontal anamorphic optical streak (long-exposure cinema lens!)
-    const ax = 1.0 / this.rtAnamA.width;
-    this.matBlur.uniforms.tDiffuse.value = this.rtHalfA.texture;
-    this.matBlur.uniforms.uStep.value.set(ax * 4.8, 0);
-    this._runPass(this.matBlur, this.rtAnamA);
+    // 7. ACES Filmic Tonemap + SSAO + Star-Glare -> rtTonemap
+    this.matTonemap.uniforms.tScene.value = this.rtScene.texture;
+    this.matTonemap.uniforms.tAO.value = this.rtAOA.texture;
+    this.matTonemap.uniforms.tBloomTight.value = this.rtHalfA.texture;
+    this.matTonemap.uniforms.tBloomWide.value = this.rtQuarB.texture;
+    this.matTonemap.uniforms.tStar.value = this.rtStar.texture;
+    this.matTonemap.uniforms.uUseAO.value = useAO ? 0.82 : 0.0;
+    this.matTonemap.uniforms.uTime.value = timeSec;
+    this._runPass(this.matTonemap, this.rtTonemap);
 
-    this.matBlur.uniforms.tDiffuse.value = this.rtAnamA.texture;
-    this.matBlur.uniforms.uStep.value.set(ax * 8.5, 0);
-    this._runPass(this.matBlur, this.rtAnamB);
-
-    // 6. Final Filmic ACES Composite to screen
-    this.matComposite.uniforms.tScene.value = this.rtScene.texture;
-    this.matComposite.uniforms.tBloomTight.value = this.rtHalfA.texture;
-    this.matComposite.uniforms.tBloomWide.value = this.rtQuarB.texture;
-    this.matComposite.uniforms.tAnamorphic.value = this.rtAnamB.texture;
-    this.matComposite.uniforms.uTime.value = timeSec;
-    this._runPass(this.matComposite, null);
+    // 8. Final Luma FXAA Anti-Aliasing pass straight to screen!
+    this.matFXAA.uniforms.tDiffuse.value = this.rtTonemap.texture;
+    this.matFXAA.uniforms.uTexel.value.set(1.0 / this.w, 1.0 / this.h);
+    this._runPass(this.matFXAA, null);
   }
 }

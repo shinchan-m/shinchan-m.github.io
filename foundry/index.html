@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Noto+Serif+SC:wght@500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="foundry.css?v=20261217m">
+<link rel="stylesheet" href="foundry.css?v=20261217v3b">
 </head>
 <body>
 
@@ -18,7 +18,7 @@
   <div class="boot-inner">
     <span class="beacon-dot"></span>
     <span class="boot-code">MJC // KNOWLEDGE REFINERY</span>
-    <span class="boot-sub">INITIALIZING 360M HDR PLANT…</span>
+    <span class="boot-sub">INITIALIZING 360M HDR PLANT · SSAO · PLANAR MIRROR…</span>
   </div>
 </div>
 
@@ -49,6 +49,7 @@
   </nav>
 
   <div class="hud-actions">
+    <button type="button" class="hud-chip" id="btn-quality" aria-pressed="true" title="切换画质：ULTRA(镜面反射+SSAO+阴影) / FAST">画质 ULTRA</button>
     <button type="button" class="hud-chip" id="btn-cinema" aria-pressed="false" title="纯净影院模式，隐藏所有面板 (快捷键 H)">纯净</button>
     <button type="button" class="hud-chip" id="btn-sound" aria-pressed="false" title="开关重工业夜景白噪专注声景">声景 OFF</button>
     <button type="button" class="hud-chip" id="btn-labels" aria-pressed="true" title="开关 3D 厂区悬浮标牌">标牌 ON</button>
@@ -212,6 +213,6 @@
 <!-- Subtle Exit Pill Visible Only in Pure Cinema Mode (Shortcut H) -->
 <button type="button" class="cinema-exit-pill" id="btn-cinema-exit">退出纯净影院 (H / Esc)</button>
 
-<script type="module" src="foundry.js?v=20261217m"></script>
+<script type="module" src="foundry.js?v=20261217v3b"></script>
 </body>
 </html>
