@@ -1067,6 +1067,44 @@ body.is-cinema .cinema-caption { opacity: 1; transform: translateY(0); }
   color: var(--text-strong);
   box-shadow: inset 0 0 0 1px rgba(108, 230, 255, 0.30);
 }
+.ws-tab-cnt {
+  margin-left: 3px;
+  font-size: 9.5px;
+  color: var(--ws-accent);
+  opacity: 0.88;
+}
+.drill-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 10px;
+}
+.df-btn {
+  padding: 3px 8px;
+  border-radius: 3px;
+  border: 1px solid rgba(136, 208, 240, 0.16);
+  background: rgba(3, 12, 20, 0.65);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 9.8px;
+  cursor: pointer;
+  transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+}
+.df-btn:hover { color: var(--text-strong); border-color: var(--line-strong); }
+.df-btn.is-active {
+  color: var(--ws-accent);
+  border-color: var(--ws-accent);
+  background: rgba(108, 230, 255, 0.12);
+}
+.drill-empty {
+  padding: 20px 12px;
+  text-align: center;
+  border: 1px dashed rgba(136, 208, 240, 0.18);
+  border-radius: 5px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
 
 .ws-body {
   padding: 14px 18px;

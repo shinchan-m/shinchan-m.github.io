@@ -2098,13 +2098,24 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
     navR.position.set(dirX * 13.8, 3.2, 1.8);
     const deckA = new THREE.Mesh(new THREE.SphereGeometry(0.24, 8, 8), matPinAmber);
     deckA.position.set(0, 5.6, 0);
-    g.add(navW, navR, deckA);
+    // Warm bridge cabin window band + subtle luminous maritime stern wake ribbon!
+    const cabWin = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.52, 4.52), B.windowA.mat);
+    cabWin.position.set(-dirX * 10.5, 6.2, 0);
+    const wakeMat = new THREE.MeshBasicMaterial({ color: 0x8ad8f4, transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide });
+    const wake = new THREE.Mesh(new THREE.PlaneGeometry(24, 3.2), wakeMat);
+    wake.rotation.x = -Math.PI / 2;
+    wake.position.set(-dirX * 26.0, 0.16, 0);
+    g.add(navW, navR, deckA, cabWin, wake);
     g.position.set(startX, 0, zPos);
     scene.add(g);
     bayShips.push({ group: g, x: startX, dirX, speed });
   }
   createLngShip(-95, -282,  1, 4.2);
   createLngShip(110, -326, -1, 3.6);
+  // Subtle Photo-3 mid-deck refinery steam-trap vent wisps across Zones A, B, C, D!
+  [[-36, 22, -26], [24, 19, -20], [-30, 17, 22], [30, 24, 22]].forEach(([sx, sy, sz]) => {
+    steamAnchors.push(new THREE.Vector3(sx, sy, sz));
+  });
 
   /* --- 4 NINGBO BAY SHIPPING CHANNEL MARITIME NAVIGATION BUOYS (Starboard Emerald & Port Ruby!) --- */
   const matBuoyGreen = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.55, 5.2, 3.2), toneMapped: false });

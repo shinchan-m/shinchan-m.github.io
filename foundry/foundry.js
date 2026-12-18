@@ -726,7 +726,11 @@ function syncMasteryUI() {
   if (selectedZoneId && ZONES[selectedZoneId]) {
     const m = getZoneMastery(selectedZoneId);
     if (wsMasteryFill) wsMasteryFill.style.width = `${m.pct}%`;
-    if (wsMasteryText) wsMasteryText.textContent = `本区掌握度 ${m.pct}% · ${m.done}/${m.total} 考点`;
+    if (wsMasteryText) wsMasteryText.textContent = `本区掌握度 ${m.pct}% · ${m.done}/${m.total} 考点 · ${m.drillsOk}/${m.drillsTotal} 压测`;
+    const tabCk = document.querySelector('.ws-tab[data-tab="checklist"]');
+    const tabDr = document.querySelector('.ws-tab[data-tab="drill"]');
+    if (tabCk) tabCk.innerHTML = `考点打卡<span class="ws-tab-cnt">${m.done}/${m.total}</span>`;
+    if (tabDr) tabDr.innerHTML = `面试压测<span class="ws-tab-cnt">${m.drillsOk}/${m.drillsTotal}</span>`;
   }
 }
 
@@ -738,6 +742,7 @@ function triggerZonePulse(zoneId, kind) {
   else zl.surgeUntil = now + 1.8;
 }
 
+let drillFilter = "all";
 function renderWorkstationBody() {
   const z = ZONES[selectedZoneId];
   if (!z) return;
@@ -775,10 +780,23 @@ function renderWorkstationBody() {
       });
     });
   } else if (activeTab === "drill") {
+    const zm = getZoneMastery(z.id);
+    const unpassedCnt = zm.drillsTotal - zm.drillsOk;
+    const filteredDrills = z.drills.map((d, dIdx) => ({ d, dIdx })).filter(({ dIdx }) => {
+      const dk = `${z.id}-${dIdx}`;
+      if (drillFilter === "todo") return !store.drillsPassed[dk];
+      if (drillFilter === "wrong") return !!store.drillsWrong[dk];
+      return true;
+    });
     wsBody.innerHTML = `
       <div class="drill-intro">2027 实习级大厂高频深挖压测 · 答错将触发本区 3D 警报并自动记入错题本</div>
+      <div class="drill-filter-row" role="group" aria-label="面试题筛选">
+        <button type="button" class="df-btn${drillFilter === "all" ? " is-active" : ""}" data-df="all">全部 (${zm.drillsTotal})</button>
+        <button type="button" class="df-btn${drillFilter === "todo" ? " is-active" : ""}" data-df="todo">未通过 (${unpassedCnt})</button>
+        <button type="button" class="df-btn${drillFilter === "wrong" ? " is-active" : ""}" data-df="wrong">错题本 (${zm.wrong})</button>
+      </div>
       <div class="drill-stack">
-        ${z.drills.map((d, dIdx) => {
+        ${filteredDrills.length ? filteredDrills.map(({ d, dIdx }) => {
           const passed = !!store.drillsPassed[`${z.id}-${dIdx}`];
           return `
             <div class="drill-card ${passed ? "is-passed" : ""}" data-drill-idx="${dIdx}">
@@ -790,8 +808,12 @@ function renderWorkstationBody() {
                 ${passed ? `<strong>✓ 已通过压测</strong> · ${d.explain}` : ""}
               </div>
             </div>`;
-        }).join("")}
+        }).join("") : `<div class="drill-empty">${drillFilter === "wrong" ? "本区错题本已清空 ✓" : "本区全部面试题已通过 ✓"}</div>`}
       </div>`;
+    wsBody.querySelectorAll("[data-df]").forEach((b) => b.addEventListener("click", () => {
+      drillFilter = b.getAttribute("data-df") || "all";
+      renderWorkstationBody();
+    }));
     wsBody.querySelectorAll(".drill-opt").forEach((btn) => {
       btn.addEventListener("click", () => {
         const dIdx = Number(btn.getAttribute("data-d")), oIdx = Number(btn.getAttribute("data-o"));
@@ -914,6 +936,7 @@ function openWorkstation(zoneId, shouldFly = true) {
   const z = ZONES[zoneId];
   if (!z) return;
   selectedZoneId = zoneId;
+  drillFilter = "all";
   wsCode.textContent = z.zoneLabel; wsCode.style.color = z.accentHex;
   wsTitle.textContent = z.title; wsSub.textContent = z.subtitle;
   drawer.style.setProperty("--ws-accent", z.accentHex);
