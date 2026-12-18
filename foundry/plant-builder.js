@@ -2200,6 +2200,27 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
     scene.add(lighthousePivot);
   }
 
+  /* --- 2 ANIMATED PETROCHEMICAL SAFETY WINDSOCK MASTS (SCADA HQ Roof & Zone E Tank Farm!) --- */
+  const windsocks = [];
+  const matSockRed = new THREE.MeshStandardMaterial({ color: 0xe84d2a, roughness: 0.65, metalness: 0.08, side: THREE.DoubleSide });
+  const matSockWht = new THREE.MeshStandardMaterial({ color: 0xe6eff4, roughness: 0.65, metalness: 0.08, side: THREE.DoubleSide });
+  [[-13.5, 7.6, 97.6, 4.6], [-45.5, 0.2, 74.5, 8.2]].forEach(([wx, wy, wz, mh]) => {
+    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, mh, 8), matPipeSilver);
+    mast.position.set(wx, wy + mh / 2, wz);
+    scene.add(mast);
+    const pivot = new THREE.Group();
+    pivot.position.set(wx, wy + mh - 0.15, wz);
+    for (let seg = 0; seg < 4; seg++) {
+      const r1 = 0.28 - seg * 0.045, r2 = 0.28 - (seg + 1) * 0.045;
+      const cone = new THREE.Mesh(new THREE.CylinderGeometry(r2, r1, 0.42, 10, 1, true), seg % 2 === 0 ? matSockRed : matSockWht);
+      cone.rotation.z = -Math.PI / 2;
+      cone.position.x = 0.24 + seg * 0.42;
+      pivot.add(cone);
+    }
+    scene.add(pivot);
+    windsocks.push(pivot);
+  });
+
   return {
     ground,
     groundMat,
@@ -2219,6 +2240,7 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
     lighthousePivot,
     radarDish,
     craneTrolley,
-    craneHook
+    craneHook,
+    windsocks
   };
 }

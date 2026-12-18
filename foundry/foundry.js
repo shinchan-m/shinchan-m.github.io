@@ -1427,6 +1427,26 @@ importInput?.addEventListener("change", () => {
   }).catch(() => {});
 });
 
+function jumpNextUnmastered() {
+  const order = ["juc", "innodb", "redis", "agent", "infra", "system"];
+  for (const zid of order) {
+    const z = ZONES[zid];
+    const nextCp = (z?.checklist || []).find((cp) => !store.checked[cp.id]);
+    if (nextCp) {
+      closeRadar(); stopWalkthrough(); closeMockExam();
+      activeTab = "checklist";
+      openWorkstation(zid, true);
+      triggerZonePulse(zid, "surge");
+      if (teleHint) teleHint.textContent = `▶ 下一攻克目标 (${z.short})：${nextCp.title}`;
+      return nextCp.id;
+    }
+  }
+  closeRadar();
+  if (teleHint) teleHint.textContent = "🏆 全厂 36 项核心考点已全部攻克！点击 5 题模拟面检验巅峰实力！";
+  return null;
+}
+document.getElementById("radar-next-cp")?.addEventListener("click", jumpNextUnmastered);
+
 function launchMockChallenge() {
   const cand = [];
   for (const z of Object.values(ZONES)) z.drills.forEach((_, idx) => { if (!store.drillsPassed[`${z.id}-${idx}`]) cand.push(z.id); });
@@ -1469,6 +1489,7 @@ window.addEventListener("keydown", (e) => {
   else if (e.key === "p" || e.key === "P") { e.preventDefault(); capturePostcard(); }
   else if (e.key === "l" || e.key === "L") { cycleAtmosphereMood(); }
   else if (e.key === "t" || e.key === "T") { focusBtn?.click(); }
+  else if (e.key === "n" || e.key === "N") { jumpNextUnmastered(); }
   else if (e.key === "r" || e.key === "R") {
     flyTo(CAM_PRESETS.aerial.pos, CAM_PRESETS.aerial.target, CAM_PRESETS.aerial.fov);
     showreelIdx = 0; updateCinemaCaption("aerial");
@@ -1709,6 +1730,12 @@ function animate(now) {
     car.group.position.x = car.x;
   }
   if (plant.lighthousePivot) plant.lighthousePivot.rotation.y = t * 0.28;
+  if (plant.windsocks) {
+    for (let i = 0; i < plant.windsocks.length; i++) {
+      plant.windsocks[i].rotation.y = Math.sin(t * 1.45 + i * 2.1) * 0.24;
+      plant.windsocks[i].rotation.z = Math.cos(t * 2.7 + i * 1.3) * 0.08;
+    }
+  }
   // Rising glowing flare ember sparks
   const eAttr = emberGeo.attributes.position;
   for (let i = 0; i < EMBER_COUNT; i++) {

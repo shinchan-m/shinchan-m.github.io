@@ -2567,6 +2567,51 @@ html[data-theme="light"] .cmdk-backdrop {
   background: color-mix(in srgb, var(--text-strong) 5%, transparent);
 }
 
+/* Prev / Next Editorial Monograph Pager (.post-pager) */
+.post-pager {
+  margin: 18px 0 28px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.post-content a.pp-card,
+.pp-card {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  padding: 15px 18px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--bg-surface);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 180ms ease, transform 180ms ease;
+}
+.post-content a.pp-card:hover {
+  border-color: var(--line-strong);
+  transform: translateY(-1px);
+  text-decoration: none;
+}
+.pp-card.is-next { text-align: right; }
+.pp-card.is-empty { opacity: 0.45; }
+.pp-kicker {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+.pp-title {
+  font-family: var(--font-serif);
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--text-strong);
+}
+@media (max-width: 640px) {
+  .post-pager { grid-template-columns: 1fr; }
+  .pp-card.is-next { text-align: left; }
+}
+
 /* Homepage Live 3D Knowledge Refinery Telemetry Sync & Quick-Jump Chips */
 .lab-live-sync {
   margin-top: 12px;

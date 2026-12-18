@@ -1958,6 +1958,31 @@
       });
       pre.appendChild(btn);
     });
+
+    // Auto-inject sleek Prev / Next Editorial Monograph Pager (.post-pager) across all 9 monographs!
+    var monographs = GALLERY_ITEMS.filter(function (it) { return it.url && it.url.indexOf("posts/") === 0; });
+    var curFile = (location.pathname.split("/").pop() || "").toLowerCase();
+    var curPos = -1;
+    for (var mi = 0; mi < monographs.length; mi++) {
+      if (monographs[mi].url.toLowerCase().endsWith("/" + curFile)) { curPos = mi; break; }
+    }
+    if (curPos !== -1) {
+      var prevM = curPos > 0 ? monographs[curPos - 1] : null;
+      var nextM = curPos < monographs.length - 1 ? monographs[curPos + 1] : null;
+      var pager = document.createElement("nav");
+      pager.className = "post-pager";
+      pager.setAttribute("aria-label", "上下篇技术专著导航");
+      pager.innerHTML =
+        (prevM
+          ? '<a class="pp-card" href="../' + escapeHtml(prevM.url) + '"><span class="pp-kicker">← 上一篇 · ' + escapeHtml(prevM.category) + '</span><span class="pp-title">' + escapeHtml(prevM.shortTitle) + '</span></a>'
+          : '<span class="pp-card is-empty"><span class="pp-kicker">EDITION 01</span><span class="pp-title">已是首篇专著</span></span>') +
+        (nextM
+          ? '<a class="pp-card is-next" href="../' + escapeHtml(nextM.url) + '"><span class="pp-kicker">' + escapeHtml(nextM.category) + ' · 下一篇 →</span><span class="pp-title">' + escapeHtml(nextM.shortTitle) + '</span></a>'
+          : '<a class="pp-card is-next" href="../foundry/index.html"><span class="pp-kicker">LIVE 3D TWIN · 下一站 →</span><span class="pp-title">进入 3D 知识炼厂实战</span></a>');
+      var backWrap = content.querySelector(".back-link")?.parentElement;
+      if (backWrap && backWrap.parentNode) backWrap.parentNode.insertBefore(pager, backWrap);
+      else content.appendChild(pager);
+    }
   })();
 
   /* ==========================================================
