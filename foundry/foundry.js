@@ -973,6 +973,18 @@ function applyWalkStep() {
   wtCode.innerHTML = highlightWalkCode(st.code);
   const copyBtn = document.getElementById("wt-copy");
   if (copyBtn) copyBtn.textContent = "复制";
+  const dotsEl = document.getElementById("wt-dots");
+  if (dotsEl) {
+    dotsEl.innerHTML = wf.steps.map((_, i) => `<button type="button" class="wt-dot${i === walkStepIdx ? " is-active" : ""}" data-wt-idx="${i}" aria-label="跳至步骤 ${i + 1}"></button>`).join("");
+    dotsEl.querySelectorAll("[data-wt-idx]").forEach((b) => b.addEventListener("click", () => {
+      walkStepIdx = Number(b.getAttribute("data-wt-idx")) || 0; walkAutoTimer = 0; applyWalkStep();
+    }));
+  }
+  const openZoneBtn = document.getElementById("wt-open-zone");
+  if (openZoneBtn && ZONES[st.zone]) {
+    openZoneBtn.textContent = `直达 ${ZONES[st.zone].short} 考点/压测 →`;
+    openZoneBtn.onclick = () => openWorkstation(st.zone, false);
+  }
   walkPanel.style.setProperty("--wt-accent", wf.colorHex);
   walkPanel.classList.add("is-open"); walkPanel.setAttribute("aria-hidden", "false");
   document.body.classList.add("has-walkthrough");

@@ -749,7 +749,7 @@ export const WALKTHROUGHS = {
         camPos: [20, 29, 24],
         target: [-28, 22, -24],
         desc: "A 区独立 IO 线程池并行拉取 BM25 精准关键词（保订单号/专有名词）与稠密向量 Top-30，用倒数排名融合 RRF + Cross-Encoder 精排取 Top-5。",
-        code: `// Parallel BM25 + Vector Recall + Reciprocal Rank Fusion (k = 60)\ndouble rrfScore = 1.0 / (60 + rankBm25) + 1.0 / (60 + rankVector);\nList<Chunk> top5 = crossEncoder.rerank(query, fusedTop20, 5); // Recall@5 +28%`
+        code: `// Parallel BM25 + Vector Recall + Reciprocal Rank Fusion (k = 60)\ndouble rrfScore = 1.0 / (60 + rankBm25) + 1.0 / (60 + rankVector);\nList<Chunk> top5 = reranker.rerank(query, fusedTop20, 5); // +28% R@5`
       },
       {
         zone: "agent",

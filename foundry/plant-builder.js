@@ -1961,11 +1961,11 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
       else B.pinCyan.add(lx, ly, lz, sz, sz, sz);
     }
 
-    // Distant Port Crane & Industrial Silhouette Ring (flanking West/East terminals, keeping central 230m Ningbo Bay shipping channel wide open!)
+    // Distant Port Industrial Silhouette Ring (strictly on solid land south of z = -192 coastal seawall!)
     for (let i = 0; i < 42; i++) {
       const a = (i / 42) * Math.PI * 2 + 0.04, d = 235 + rand() * 55;
       const bx = Math.cos(a) * d, bz = Math.sin(a) * d;
-      if ((Math.abs(bx) < 75 && bz > 110) || (Math.abs(bx) < 118 && bz < -170)) continue;
+      if ((Math.abs(bx) < 75 && bz > 110) || (Math.abs(bx) < 118 && bz < -170) || bz < -192) continue;
       const w = 16 + rand() * 24, h = 8 + rand() * 20, dep = 12 + rand() * 14;
       B.dark.add(bx, h / 2, bz, w, h, dep);
       if (i % 4 === 0) {
@@ -1973,6 +1973,20 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
         B.blue.add(bx + 8, h + 22, bz, 18, 1.1, 1.1);
         B.pinAmber.add(bx + 15, h + 22.8, bz, 0.34, 0.34, 0.34);
       }
+    }
+    // 4 Authentic Grounded Ningbo Port Container Gantry Cranes planted on solid quay aprons flanking LNG berths!
+    for (const gx of [-174, -154, 154, 174]) {
+      const gz = -189;
+      for (const ox of [-3.2, 3.2]) {
+        B.blue.add(gx + ox, 12.5, gz + 2.4, 0.72, 25, 0.72);
+        B.blue.add(gx + ox, 12.5, gz - 2.4, 0.72, 25, 0.72);
+      }
+      B.blue.add(gx, 24.4, gz - 5.5, 1.4, 1.2, 26.0);
+      addStrut(B.cPipe, gx, 29.5, gz, gx, 24.8, gz - 18.0, 0.14);
+      addStrut(B.cPipe, gx, 29.5, gz, gx, 24.8, gz + 6.5, 0.14);
+      B.blue.add(gx, 27.2, gz, 6.8, 5.2, 0.65);
+      addFixture(gx, 24.0, gz - 12.0, "amber", 0.22);
+      addBeacon(gx, 30.2, gz, gx * 0.04, 0.20);
     }
     // Reinforced Coastal Ningbo Bay Quay Seawall (z = -196) + Twin Marine LNG Unloading Jetty Arms!
     B.concrete.add(0, 1.1, -196, 420, 2.2, 5.2);

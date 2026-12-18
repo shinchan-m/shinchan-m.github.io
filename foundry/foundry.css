@@ -495,6 +495,38 @@ html, body {
   user-select: text;
   -webkit-user-select: text;
 }
+.wt-foot {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.wt-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.wt-dot {
+  width: 22px;
+  height: 5px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: rgba(136, 208, 240, 0.20);
+  cursor: pointer;
+  transition: background-color 180ms ease, width 180ms ease;
+}
+.wt-dot:hover { background: rgba(136, 208, 240, 0.45); }
+.wt-dot.is-active {
+  width: 34px;
+  background: var(--wt-accent);
+  box-shadow: 0 0 10px var(--wt-accent);
+}
+.wt-zone-cta {
+  color: var(--wt-accent);
+  border-color: rgba(136, 208, 240, 0.28);
+}
 
 /* ==========================================================
  * 3D Projected Floating Architectural Zone Beacon Labels
