@@ -860,9 +860,9 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
     }
 
     if (hasBeacon) {
-      // Lightning mast + pulsing aviation beacon + authentic yellow top davit maintenance jib crane!
+      // Lightning mast + crisp ruby aviation beacon + authentic yellow top davit maintenance jib crane!
       B.cDark.add(x, height + rTop + 2.1, z, 0.08, 4.2, 0.08);
-      addBeacon(x, height + rTop + 4.3, z, x * 0.14 + z * 0.11, 0.26);
+      addBeacon(x, height + rTop + 4.3, z, x * 0.14 + z * 0.11, 0.20);
       const da = angleOffset + 0.7;
       const dx = Math.cos(da), dz = Math.sin(da);
       B.yellow.add(x + dx * (rTop * 0.68), height + rTop + 1.0, z + dz * (rTop * 0.68), 0.16, 2.5, 0.16);

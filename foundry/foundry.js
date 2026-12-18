@@ -1,7 +1,7 @@
 /**
  * MJC // KNOWLEDGE REFINERY v3.0 — Cinema-Grade WebGL2 Engine & Backend Learning Control Room
  * Real-Time Planar Wet-Asphalt Reflections · 2048 PCFSoft Shadows · Depth SSAO · 6-Point DSLR Star-Glare
- * 6-Zone Physical Knowledge Twin: 32 Flashcard Checkpoints · 24 Drills · 5-Q Mock Exam · 4 Code Walkthroughs
+ * 6-Zone Physical Knowledge Twin: 36 Flashcard Checkpoints · 30 Drills · 5-Q Mock Exam · 5 Code Walkthroughs
  */
 import * as THREE from "./vendor/three.module.min.js";
 import { ZONES, WALKTHROUGHS } from "./learning-data.js";
@@ -50,7 +50,8 @@ function loadStore() {
       drillsWrong: parsed.drillsWrong || {},
       pomodoros: Number(parsed.pomodoros || 0),
       daily: parsed.daily || {},
-      notes: parsed.notes || fallback.notes
+      notes: parsed.notes || fallback.notes,
+      bestExam: parsed.bestExam || null
     };
   } catch {
     return fallback;
@@ -69,11 +70,17 @@ function getTodayStats() { return store.daily[todayKey()] || { checks: 0, drills
 
 function getZoneMastery(zoneId) {
   const z = ZONES[zoneId];
-  if (!z) return { done: 0, total: 0, pct: 0 };
+  if (!z) return { done: 0, total: 0, pct: 0, drillsOk: 0, drillsTotal: 0, wrong: 0 };
   const total = z.checklist.length;
-  let done = 0;
+  let done = 0, drillsOk = 0, wrong = 0;
   for (const item of z.checklist) if (store.checked[item.id]) done++;
-  return { done, total, pct: total ? Math.round((done / total) * 100) : 0 };
+  const drillsTotal = (z.drills || []).length;
+  for (let i = 0; i < drillsTotal; i++) {
+    const dk = `${zoneId}-${i}`;
+    if (store.drillsPassed[dk]) drillsOk++;
+    if (store.drillsWrong[dk]) wrong++;
+  }
+  return { done, total, pct: total ? Math.round((done / total) * 100) : 0, drillsOk, drillsTotal, wrong };
 }
 
 function getGlobalMastery() {
@@ -839,6 +846,7 @@ function exportMarkdownReview(opts = {}) {
     `- **全局掌握度**：**${g.pct}%** (${g.done} / ${g.total} 核心考点)`,
     `- **面试压测通过**：**${g.drillsOk} / ${g.drillsTotal}**（当前待复测错题：${g.wrongCount} 道）`,
     `- **累计专注番茄**：${store.pomodoros || 0} 个`,
+    ...(store.bestExam ? [`- **模拟面最高纪录**：**${store.bestExam.score} / 100**（${store.bestExam.grade} · ${store.bestExam.date}）`] : []),
     "",
     "## 一、六大厂区精通度总览",
     "",
@@ -894,6 +902,7 @@ function exportMarkdownReview(opts = {}) {
   return md;
 }
 
+const ZONE_DOWNSTREAM = { juc: "innodb", innodb: "redis", redis: "agent", agent: "juc", infra: "system", system: "redis" };
 function openWorkstation(zoneId, shouldFly = true) {
   const z = ZONES[zoneId];
   if (!z) return;
@@ -906,12 +915,14 @@ function openWorkstation(zoneId, shouldFly = true) {
     ${z.extraUrl ? `<a class="ws-cta is-sub" href="${z.extraUrl}">${z.extraTitle} <span>↗</span></a>` : ""}`;
   drawer.classList.add("is-open"); drawer.setAttribute("aria-hidden", "false");
   syncMasteryUI(); renderWorkstationBody();
+  if (!activeWalkthrough && ZONE_DOWNSTREAM[zoneId]) rebuildWalkArc(zoneId, ZONE_DOWNSTREAM[zoneId], z.accentHex);
   if (shouldFly) { setAutoOrbit(false); flyTo(z.camPos, z.focusPos); }
 }
 
 function closeWorkstation() {
   selectedZoneId = null;
   drawer.classList.remove("is-open"); drawer.setAttribute("aria-hidden", "true");
+  if (!activeWalkthrough) { walkArcGroup.visible = false; walkArcCurve = null; }
   syncMasteryUI();
 }
 document.getElementById("ws-close")?.addEventListener("click", closeWorkstation);
@@ -1210,14 +1221,25 @@ function finishMockExam() {
   const score = examState.questions.filter((q) => q.correct).length * 20;
   const grade = score === 100 ? "S · 大厂核心直通" : score >= 80 ? "A · 具备 2027 实习竞争力" : score >= 60 ? "B · 建议补齐薄弱厂区" : "C · 需回炉精读源码专著";
   const missed = examState.questions.filter((q) => !q.correct);
-  if (examProg) examProg.textContent = "2027 实习模拟面试评估报告";
+  if (!store.bestExam || score >= store.bestExam.score) {
+    store.bestExam = { score, grade, date: todayKey() };
+    saveStore();
+  }
+  const bestHint = store.bestExam ? ` · 历史最高 ${store.bestExam.score} 分` : "";
+  if (examProg) examProg.textContent = `2027 实习模拟面试评估报告${bestHint}`;
   selectedZoneId = null; syncMasteryUI();
-  flyTo(CAM_PRESETS.aerial.pos, CAM_PRESETS.aerial.target);
+  flyTo(CAM_PRESETS.aerial.pos, CAM_PRESETS.aerial.target, CAM_PRESETS.aerial.fov);
   if (score >= 80) Object.keys(ZONES).forEach((id) => triggerZonePulse(id, "surge"));
   examBody.innerHTML = `
     <div class="exam-score-row"><div class="exam-score">${score}<span> / 100</span></div><div class="exam-grade">${grade}</div></div>
     <div class="exam-summary">${missed.length === 0 ? "全部 5 大后端核心厂区压测一次通过！知识体系非常扎实。" : `发现 ${missed.length} 处薄弱环节，已归入雷达错题本：<div class="exam-weak-links">${missed.map((m) => `<a class="mini-btn" href="${m.zone.monographUrl}">${m.zone.short} 专著 ↗</a>`).join("")}</div>`}</div>
-    <div class="exam-actions" style="display:flex"><button type="button" class="mini-btn is-accent" id="exam-retry">再来一轮 5 题突击</button><button type="button" class="mini-btn" id="exam-done">返回厂区巡检</button></div>`;
+    <div class="exam-actions" style="display:flex"><button type="button" class="mini-btn" id="exam-copy-report">复制成绩单</button><button type="button" class="mini-btn is-accent" id="exam-retry">再来一轮 5 题突击</button><button type="button" class="mini-btn" id="exam-done">返回厂区巡检</button></div>`;
+  document.getElementById("exam-copy-report")?.addEventListener("click", (e) => {
+    const btn = e.currentTarget;
+    const g = getGlobalMastery();
+    const summary = `【MJC 2027 后端模拟面试成绩单 · ${todayKey()}】\n得分：${score}/100 (${grade})\n全局进度：${g.done}/${g.total} 考点 (${g.pct}%) · 面试压测 ${g.drillsOk}/${g.drillsTotal}\n薄弱待补：${missed.length ? missed.map((m) => m.zone.short).join(" / ") : "无（全对通过！）"}`;
+    navigator.clipboard?.writeText(summary).then(() => { btn.textContent = "已复制 ✓"; setTimeout(() => { btn.textContent = "复制成绩单"; }, 1600); }).catch(() => {});
+  });
   document.getElementById("exam-retry")?.addEventListener("click", startMockExam);
   document.getElementById("exam-done")?.addEventListener("click", closeMockExam);
 }
@@ -1564,7 +1586,16 @@ function animate(now) {
     }
   } else {
     walkRing.visible = false;
-    walkArcGroup.visible = false;
+    if (walkArcCurve && walkArcGroup.visible && selectedZoneId) {
+      for (let k = 0; k < walkArcPackets.length; k++) {
+        const u = (t * 0.24 + k / walkArcPackets.length) % 1;
+        walkArcCurve.getPointAt(u, _pVec);
+        walkArcPackets[k].position.copy(_pVec);
+        walkArcPackets[k].scale.setScalar(0.50 + 0.35 * Math.sin(u * Math.PI));
+      }
+    } else {
+      walkArcGroup.visible = false;
+    }
   }
 
   const damp = 1 - Math.exp(-dt * 4.6);
@@ -1585,10 +1616,10 @@ function animate(now) {
   camera.lookAt(camTarget);
   skyDome.position.copy(camera.position);
 
-  // Animate beacons, flares, fans, radar, crane & boulevard patrol shuttles
+  // Animate beacons (pure deep aviation ruby-crimson!), flares, fans, radar, crane & boulevard patrol shuttles
   for (const b of plant.beacons) {
     const p = 0.25 + 0.75 * Math.pow(0.5 + 0.5 * Math.sin(t * 2.2 + b.phase), 3);
-    b.mat.color.setRGB(7.2 * p, 0.48 * p, 0.65 * p);
+    b.mat.color.setRGB(7.8 * p, 0.14 * p, 0.12 * p);
   }
   for (const f of plant.flares) {
     f.mat.uniforms.uTime.value = t;

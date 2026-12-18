@@ -421,7 +421,7 @@
       glow2: "#F0AE3E",
       accent: "#6CE6FF",
       motif: "telemetry",
-      summary: "360m 六大重工业夜景厂区映射 Java/JUC、InnoDB、Redis 与 MCP AI Agent 核心体系：WebGL2 HDR 泛光与三套夜景氛围、32 项考点打卡、24 道大厂面试压测与 Arthas 排障跟拍。"
+      summary: "360m 六大重工业夜景厂区映射 Java/JUC、InnoDB、Redis 与 MCP AI Agent 核心体系：WebGL2 HDR 泛光与三套夜景氛围、36 项考点打卡、30 道大厂面试压测与 5 套全链路代码演练。"
     }
   ];
 

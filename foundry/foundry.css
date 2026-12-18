@@ -1338,15 +1338,29 @@ body.is-cinema .cinema-caption { opacity: 1; transform: translateY(0); }
 @media (max-width: 960px) {
   .hud-top { padding: 0 12px; height: 48px; gap: 8px; }
   .brand-code { font-size: 10px; letter-spacing: 0.1em; }
-  .cam-pills, .hud-chip, .mastery-pill { display: none; }
+  .hud-chip, .mastery-pill { display: none; }
+  .cam-pills {
+    position: fixed;
+    top: 52px;
+    left: 12px;
+    right: 12px;
+    max-width: calc(100vw - 24px);
+    overflow-x: auto;
+    scrollbar-width: none;
+    justify-content: flex-start;
+    padding: 3px;
+    z-index: 26;
+  }
+  .cam-pills::-webkit-scrollbar { display: none; }
+  .cam-btn { padding: 4px 8px; font-size: 10px; }
   .hud-back { padding: 4px 9px; font-size: 10px; }
-  .hud-telemetry { top: 56px; left: 12px; width: calc(100vw - 24px); max-width: 268px; padding: 8px 10px; gap: 5px; }
+  .hud-telemetry { top: 92px; left: 12px; width: calc(100vw - 24px); max-width: 268px; padding: 8px 10px; gap: 5px; }
   .hud-telemetry .tele-hint,
   .hud-telemetry .focus-bar { display: none; }
   .hud-bottom { left: 12px; right: 12px; bottom: 10px; gap: 6px; }
   .sim-dock, .unit-quickbar { max-width: 100%; overflow-x: auto; scrollbar-width: none; }
   .sim-dock::-webkit-scrollbar, .unit-quickbar::-webkit-scrollbar { display: none; }
-  .workstation { top: 56px; right: 12px; width: calc(100vw - 24px); max-height: calc(100vh - 120px); }
+  .workstation { top: 92px; right: 12px; width: calc(100vw - 24px); max-height: calc(100vh - 156px); }
   .walkthrough-panel, .exam-panel { left: 12px; bottom: 96px; width: calc(100vw - 24px); padding: 12px 14px; }
   .wt-head { flex-wrap: wrap; gap: 6px; }
   .wt-code { font-size: 9.8px; padding: 8px 10px; }
