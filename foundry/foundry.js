@@ -346,16 +346,21 @@ function samplePolyline(pts, u, out) {
 }
 
 const pulseGeo = new THREE.BoxGeometry(0.09, 0.07, 1.8);
-const matPulseBase = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.32, 0.86, 1.15), toneMapped: false });
+const pulseDummy = new THREE.Object3D();
+const pulseColor = new THREE.Color();
 const pulses = [];
 FLOW_PATHS.forEach((fp, pIdx) => {
   for (let k = 0; k < 12; k++) {
-    const mat = matPulseBase.clone();
-    const mesh = new THREE.Mesh(pulseGeo, mat);
-    scene.add(mesh);
-    pulses.push({ mesh, mat, path: fp, u: k / 12 + pIdx * 0.06, speed: 0.042 + (k % 3) * 0.011 });
+    pulses.push({ path: fp, u: k / 12 + pIdx * 0.06, speed: 0.042 + (k % 3) * 0.011 });
   }
 });
+const pulseInstMesh = new THREE.InstancedMesh(
+  pulseGeo,
+  new THREE.MeshBasicMaterial({ color: 0xffffff, toneMapped: false }),
+  pulses.length
+);
+pulseInstMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+scene.add(pulseInstMesh);
 
 /* ==========================================================
  * 7. Interactive 6-Zone Hitboxes & Knowledge Twin Ground Rings
@@ -1241,7 +1246,7 @@ function startMockExam() {
 function renderMockExamStep() {
   if (!examState || !examBody) return;
   const item = examState.questions[examState.idx], z = item.zone;
-  if (examProg) examProg.textContent = `EXAM · Q${examState.idx + 1}/5 · ${z.short}${item.isRetry ? " · ⚡ 错题复测" : ""}`;
+  if (examProg) examProg.textContent = `EXAM · Q${examState.idx + 1}/5 · ${z.short}${item.isRetry ? " · ⚡ 错题复测" : ""} · A–D 作答`;
   examPanel?.style.setProperty("--wt-accent", z.accentHex);
   setAutoOrbit(false); flyTo(z.camPos, z.focusPos);
   selectedZoneId = z.id; syncMasteryUI();
@@ -1530,6 +1535,19 @@ window.addEventListener("keydown", (e) => {
     return;
   }
   const lk = e.key.toLowerCase();
+  if (examState && !examState.finished && examPanel?.classList.contains("is-open")) {
+    const optMap = { a: 0, b: 1, c: 2, d: 3, "1": 0, "2": 1, "3": 2, "4": 3 };
+    if (lk in optMap) {
+      e.preventDefault();
+      examBody?.querySelector(`[data-eo="${optMap[lk]}"]`)?.click();
+      return;
+    }
+    if ((e.key === "Enter" || e.key === " ") && examState.questions[examState.idx]?.picked !== null) {
+      e.preventDefault();
+      document.getElementById("exam-next-btn")?.click();
+      return;
+    }
+  }
   if ("wasdqe".includes(lk) && !e.ctrlKey && !e.metaKey && !e.altKey) {
     flyKeys.add(lk);
     setAutoOrbit(false);
@@ -1859,28 +1877,32 @@ function animate(now) {
   }
   mAttr.needsUpdate = true;
 
-  // Overhead pipe pulses (whisper-subtle in nominal free-roam; vivid HDR surges during active walkthroughs!)
+  // Overhead pipe pulses (single GPU InstancedMesh: whisper-subtle in nominal free-roam; vivid HDR surges in walkthroughs!)
   const speedMult = activeSim === "spike" ? 2.3 : activeSim === "mcp" ? 1.55 : 1.0;
   for (let i = 0; i < pulses.length; i++) {
     const pk = pulses[i];
     pk.u = (pk.u + dt * pk.speed * speedMult) % 1;
     samplePolyline(pk.path.pts, pk.u, _pVec);
     samplePolyline(pk.path.pts, pk.u + 0.006, _pNext);
-    pk.mesh.position.copy(_pVec); pk.mesh.lookAt(_pNext);
+    pulseDummy.position.copy(_pVec); pulseDummy.lookAt(_pNext);
     if (activeSim === "spike" && pk.path.role === "spike") {
-      pk.mat.color.setRGB(5.8, 2.8, 0.50); pk.mesh.scale.set(2.2, 2.2, 1.55);
+      pulseColor.setRGB(5.8, 2.8, 0.50); pulseDummy.scale.set(2.2, 2.2, 1.55);
     } else if (activeSim === "mvcc" && pk.path.role === "mvcc") {
-      pk.mat.color.setRGB(i % 2 === 0 ? 6.2 : 2.2, i % 2 === 0 ? 0.62 : 4.2, i % 2 === 0 ? 0.78 : 5.2);
-      pk.mesh.scale.set(2.0, 2.0, 1.45);
+      pulseColor.setRGB(i % 2 === 0 ? 6.2 : 2.2, i % 2 === 0 ? 0.62 : 4.2, i % 2 === 0 ? 0.78 : 5.2);
+      pulseDummy.scale.set(2.0, 2.0, 1.45);
     } else if (activeSim === "mcp" && pk.path.role === "mcp") {
-      pk.mat.color.setRGB(1.8, 4.6, 5.8); pk.mesh.scale.set(2.0, 2.0, 1.45);
+      pulseColor.setRGB(1.8, 4.6, 5.8); pulseDummy.scale.set(2.0, 2.0, 1.45);
     } else if (activeSim === "nominal") {
-      // Restrained sub-bloom optical filament so steel pipes look 100% authentic in nocturnal photography!
-      pk.mat.color.setRGB(0.26, 0.72, 0.96); pk.mesh.scale.set(0.70, 0.70, 0.85);
+      pulseColor.setRGB(0.26, 0.72, 0.96); pulseDummy.scale.set(0.70, 0.70, 0.85);
     } else {
-      pk.mat.color.setRGB(0.18, 0.45, 0.62); pk.mesh.scale.set(0.55, 0.55, 0.65);
+      pulseColor.setRGB(0.18, 0.45, 0.62); pulseDummy.scale.set(0.55, 0.55, 0.65);
     }
+    pulseDummy.updateMatrix();
+    pulseInstMesh.setMatrixAt(i, pulseDummy.matrix);
+    pulseInstMesh.setColorAt(i, pulseColor);
   }
+  pulseInstMesh.instanceMatrix.needsUpdate = true;
+  if (pulseInstMesh.instanceColor) pulseInstMesh.instanceColor.needsUpdate = true;
 
   // Knowledge Twin Zone Lighting, 3D Mastery Heatmap Pillars & Silos
   for (const [id, zl] of Object.entries(zoneLights)) {
@@ -1988,6 +2010,8 @@ window.__toggleHeatmap = (on) => { setHeatmapMode(on !== undefined ? on : !heatm
 window.__foundryState = () => ({
   selectedZoneId, activeWalkthrough, walkStepIdx, activeMood, ultraFidelity, autoOrbit, heatmapMode, drillFilter,
   streakDays: getLearningStreak(),
+  sceneCalls: pipeline.lastSceneCalls || 0,
+  sceneTris: pipeline.lastSceneTris || 0,
   fov: Number(camera.fov.toFixed(1)),
   walkArcActive: walkArcGroup.visible,
   walkRingActive: walkRing.visible,

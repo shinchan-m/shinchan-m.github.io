@@ -1791,6 +1791,8 @@ export class CinemaRenderPipeline {
     // 1. Render crisp linear HDR scene + real 24-bit depth texture
     this.renderer.setRenderTarget(this.rtScene);
     this.renderer.render(scene, camera);
+    this.lastSceneCalls = this.renderer.info.render.calls;
+    this.lastSceneTris = this.renderer.info.render.triangles;
 
     // 2. Depth-Reconstructed SSAO + Smooth Separable Blur (grounds every steel structure!)
     const useAO = this.ultraMode && this.isWebGL2 && !!this.rtScene.depthTexture;

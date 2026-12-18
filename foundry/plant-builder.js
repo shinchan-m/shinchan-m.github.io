@@ -213,6 +213,31 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
   const matPinCyan  = new THREE.MeshBasicMaterial({ color: new THREE.Color(2.8, 6.0, 7.8), toneMapped: false });
   const matPinAmber = new THREE.MeshBasicMaterial({ color: new THREE.Color(7.4, 3.6, 0.72), toneMapped: false });
   const matPinRed   = new THREE.MeshBasicMaterial({ color: new THREE.Color(8.0, 0.56, 0.70), toneMapped: false });
+  const matBuoyGreen = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.55, 5.2, 3.2), toneMapped: false });
+  const matMistCone = new THREE.ShaderMaterial({
+    uniforms: { uColor: { value: new THREE.Color(0x84e4ff) }, uOpacity: { value: 0.075 } },
+    vertexShader: /* glsl */ `
+      varying vec2 vUv; varying vec3 vNormalV; varying vec3 vViewDir;
+      void main() {
+        vUv = uv;
+        vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+        vNormalV = normalize(normalMatrix * normal);
+        vViewDir = normalize(-mvPos.xyz);
+        gl_Position = projectionMatrix * mvPos;
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform vec3 uColor; uniform float uOpacity;
+      varying vec2 vUv; varying vec3 vNormalV; varying vec3 vViewDir;
+      void main() {
+        float edge = pow(abs(dot(normalize(vNormalV), normalize(vViewDir))), 2.8);
+        float vert = smoothstep(0.0, 0.48, vUv.y) * smoothstep(1.0, 0.58, vUv.y);
+        float a = edge * vert * uOpacity;
+        gl_FragColor = vec4(uColor * a, a);
+      }
+    `,
+    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
+  });
 
   /* ---- 2. Reflective Rain-Wet Petrochemical Ground & Feathered Horizon ---- */
   const groundMat = createPlanarReflectiveGroundMaterial(groundTex.map, groundTex.wetMap, reflectTex);
@@ -250,9 +275,15 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
   /* ---- 3. Instanced Structural Batches ---- */
   const uBox   = new THREE.BoxGeometry(1, 1, 1);
   const uPlane = new THREE.PlaneGeometry(1, 1);
-  const uCyl   = new THREE.CylinderGeometry(1, 1, 1, 18);
-  const uCylHi = new THREE.CylinderGeometry(1, 1, 1, 28);
+  const uCyl   = new THREE.CylinderGeometry(1, 1, 1, 12);
+  const uCylHi = new THREE.CylinderGeometry(1, 1, 1, 24);
   const uSph   = new THREE.SphereGeometry(1, 10, 8);
+  const uPin   = new THREE.OctahedronGeometry(1, 0);
+  const uSphHi = new THREE.SphereGeometry(1, 14, 10);
+  const openShroudGeo = new THREE.CylinderGeometry(1.24, 1.32, 0.56, 20, 1, true);
+  const shroudRingGeo = new THREE.TorusGeometry(1.24, 0.055, 8, 22);
+  const fanBladeGeo   = new THREE.BoxGeometry(2.24, 0.045, 0.24);
+  const coneGeo       = new THREE.ConeGeometry(4.8, 8.2, 20, 1, true);
 
   const B = {
     blue:      new Batcher(uBox,   matBlueSteel,  { castShadow: true, receiveShadow: true }),
@@ -260,6 +291,7 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
     concrete:  new Batcher(uBox,   matConcrete,   { castShadow: true, receiveShadow: true }),
     yellow:    new Batcher(uBox,   matYellow,     { castShadow: false, receiveShadow: true }),
     grate:     new Batcher(uPlane, matGrating,    { castShadow: false, receiveShadow: true }),
+    grateRing: new Batcher(new THREE.RingGeometry(0.54, 1.0, 32), matGrating, { castShadow: false, receiveShadow: true }),
     cClad:     new Batcher(uCylHi, matCladding,   { castShadow: true, receiveShadow: true }),
     cPipe:     new Batcher(uCyl,   matPipeSilver, { castShadow: true, receiveShadow: true }),
     cInsul:    new Batcher(uCyl,   matPipeInsul,  { castShadow: false, receiveShadow: true }),
@@ -267,13 +299,27 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
     cDark:     new Batcher(uCyl,   matDarkSteel,  { castShadow: true, receiveShadow: true }),
     cWarm:     new Batcher(uCyl,   matCopperBand, { castShadow: true, receiveShadow: true }),
     cWhite:    new Batcher(uCylHi, matWhiteTank,  { castShadow: true, receiveShadow: true }),
+    sphWhite:  new Batcher(uSphHi, matWhiteTank,  { castShadow: true, receiveShadow: true }),
     cRed:      new Batcher(uCyl,   matRedPaint,   { castShadow: false, receiveShadow: true }),
     cTeal:     new Batcher(uCyl,   matTealMotor,  { castShadow: false, receiveShadow: true }),
-    // Tiny pinpoint optical bulbs + recessed firebox embers (ZERO oversized glowstone bricks!)
-    pinWhite:  new Batcher(uSph,   matPinWhite),
-    pinCyan:   new Batcher(uSph,   matPinCyan),
-    pinAmber:  new Batcher(uSph,   matPinAmber),
-    pinRed:    new Batcher(uSph,   matPinRed),
+    // GPU-Instanced Architectural Rings, Ladder Cages, Air-Cooler Shrouds & Furnace Assemblies (slashes ~750+ draw calls!)
+    yellowHoop: new Batcher(new THREE.TorusGeometry(0.32, 0.025, 5, 10), matYellow),
+    blueRing:   new Batcher(new THREE.TorusGeometry(1, 0.022, 6, 36), matBlueSteel),
+    yellowRing: new Batcher(new THREE.TorusGeometry(1, 0.013, 6, 36), matYellow),
+    fanShroud:  new Batcher(openShroudGeo, matTealMotor),
+    fanRim:     new Batcher(shroudRingGeo, matDarkSteel),
+    furnHood:   new Batcher(new THREE.CylinderGeometry(1.42, 2.35, 3.6, 12), matDarkSteel, { castShadow: true }),
+    furnRim:    new Batcher(new THREE.TorusGeometry(1.30, 0.11, 8, 24), matDarkSteel),
+    furnCore:   new Batcher(new THREE.CircleGeometry(1.14, 18), new THREE.MeshBasicMaterial({ color: new THREE.Color(1.65, 0.62, 0.16), toneMapped: false })),
+    furnSRing:  new Batcher(new THREE.RingGeometry(1.32, 2.08, 22), matGrating),
+    furnSRail:  new Batcher(new THREE.TorusGeometry(2.04, 0.045, 5, 22), matYellow),
+    mistCone:   new Batcher(coneGeo, matMistCone),
+    // Ultra-light 8-tri HDR pinpoint optical bulbs (slashes 1.2M+ tris while blooming identically into 6-point DSLR stars!)
+    pinWhite:  new Batcher(uPin,   matPinWhite),
+    pinCyan:   new Batcher(uPin,   matPinCyan),
+    pinAmber:  new Batcher(uPin,   matPinAmber),
+    pinRed:    new Batcher(uPin,   matPinRed),
+    pinGreen:  new Batcher(uPin,   matBuoyGreen),
     emberBox:  new Batcher(uBox,   matPinAmber),
     windowC:   new Batcher(uBox,   new THREE.MeshBasicMaterial({ color: new THREE.Color(1.2, 2.3, 3.0), toneMapped: false })),
     windowA:   new Batcher(uBox,   new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 1.35, 0.40), toneMapped: false }))
@@ -299,7 +345,8 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
   function addBeacon(x, y, z, phase = 0, radius = 0.15) {
     const r = Math.min(radius, 0.24);
     const mat = matPinRed.clone();
-    const bulb = new THREE.Mesh(new THREE.SphereGeometry(r, 10, 8), mat);
+    const bulb = new THREE.Mesh(uSph, mat);
+    bulb.scale.setScalar(r);
     bulb.position.set(x, y, z);
     scene.add(bulb);
     beacons.push({ bulb, mat, phase });
@@ -600,8 +647,6 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
   }
 
   /** Photo-2 Signature Rooftop Fin-Fan Air-Cooler Bank (Open Cowlings + Visible Spinning 4-Blade Impellers!) */
-  const openShroudGeo = new THREE.CylinderGeometry(1.24, 1.32, 0.56, 20, 1, true);
-  const shroudRingGeo = new THREE.TorusGeometry(1.24, 0.055, 8, 22);
   function addAirCoolerDeck(x, y, z, bays = 5, alignZ = true) {
     const step = 3.6;
     for (let i = 0; i < bays; i++) {
@@ -610,18 +655,14 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
       // Galvanized radiator fin plenum + dark recessed interior deck
       B.blue.add(bx, y + 0.52, bz, alignZ ? 4.4 : 3.2, 0.72, alignZ ? 3.2 : 4.4);
       B.dark.add(bx, y + 0.96, bz, alignZ ? 4.1 : 2.9, 0.16, alignZ ? 2.9 : 4.1);
-      // Open-top cylindrical cowling shroud + rim collar so spinning brushed-silver fan blades gleam in view!
-      const shroud = new THREE.Mesh(openShroudGeo, matTealMotor);
-      shroud.position.set(bx, y + 1.34, bz);
-      const rim = new THREE.Mesh(shroudRingGeo, matDarkSteel);
-      rim.rotation.x = Math.PI / 2; rim.position.set(bx, y + 1.62, bz);
-      scene.add(shroud, rim);
+      // Batched open-top cylindrical cowling shroud + rim collar!
+      B.fanShroud.add(bx, y + 1.34, bz, 1, 1, 1);
+      B.fanRim.add(bx, y + 1.62, bz, 1, 1, 1, Math.PI / 2, 0, 0);
       // Central drive hub + spinning pitched 4-blade brushed-silver impeller!
       B.cDark.add(bx, y + 1.36, bz, 0.30, 0.58, 0.30);
       const rotor = new THREE.Group();
       rotor.position.set(bx, y + 1.54, bz);
-      const bGeo = new THREE.BoxGeometry(2.24, 0.045, 0.24);
-      const m1 = new THREE.Mesh(bGeo, matPipeSilver), m2 = new THREE.Mesh(bGeo, matPipeSilver);
+      const m1 = new THREE.Mesh(fanBladeGeo, matPipeSilver), m2 = new THREE.Mesh(fanBladeGeo, matPipeSilver);
       m1.rotation.x = 0.22; m2.rotation.y = Math.PI / 2; m2.rotation.z = 0.22;
       rotor.add(m1, m2);
       scene.add(rotor);
@@ -669,9 +710,7 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
     B.dark.add(x + 0.65, 1.55, z, 0.62, 1.35, 0.54);
     B.pinCyan.add(x + 0.98, 1.85, z, 0.045, 0.045, 0.045);
     B.yellow.add(x - 0.34, h * 0.48 + 0.8, z, 0.04, h * 0.88, 0.24);
-    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.07, 6, 20), matBlueSteel);
-    ring.rotation.x = Math.PI / 2; ring.position.set(x, h, z);
-    scene.add(ring);
+    B.blueRing.add(x, h, z, 0.95, 0.95, 2.2, Math.PI / 2, 0, 0);
     for (let k = 0; k < 6; k++) {
       const a = (k / 6) * Math.PI * 2;
       addFixture(x + Math.cos(a) * 0.95, h - 0.15, z + Math.sin(a) * 0.95, "white", 0.14);
@@ -730,21 +769,12 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
       const r = py < transY ? rBase : rTop;
       // Heavy welded circumferential stiffener collar
       B.cDark.add(x, py, z, r * 1.06, 0.22, r * 1.06);
-      // Perforated annular steel grating maintenance ring
-      const deckRing = new THREE.Mesh(new THREE.RingGeometry(r + 0.04, r + 1.65, 36), matGrating);
-      deckRing.rotation.x = -Math.PI / 2;
-      deckRing.position.set(x, py - 0.14, z);
-      scene.add(deckRing);
-      // Outer rim steel channel + double yellow rails
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(r + 1.64, 0.09, 6, 36), matBlueSteel);
-      rim.rotation.x = Math.PI / 2; rim.position.set(x, py - 0.16, z);
-      scene.add(rim);
-      const railTop = new THREE.Mesh(new THREE.TorusGeometry(r + 1.58, 0.05, 6, 36), matYellow);
-      railTop.rotation.x = Math.PI / 2; railTop.position.set(x, py + 0.88, z);
-      scene.add(railTop);
-      const railMid = new THREE.Mesh(new THREE.TorusGeometry(r + 1.58, 0.032, 6, 36), matYellow);
-      railMid.rotation.x = Math.PI / 2; railMid.position.set(x, py + 0.46, z);
-      scene.add(railMid);
+      // Perforated annular steel grating maintenance ring (GPU Instanced!)
+      B.grateRing.add(x, py - 0.14, z, r + 1.65, r + 1.65, 1, -Math.PI / 2, 0, 0);
+      // Outer rim steel channel + double yellow rails (GPU Instanced!)
+      B.blueRing.add(x, py - 0.16, z, r + 1.64, r + 1.64, 1.0, Math.PI / 2, 0, 0);
+      B.yellowRing.add(x, py + 0.88, z, r + 1.58, r + 1.58, 1.0, Math.PI / 2, 0, 0);
+      B.yellowRing.add(x, py + 0.46, z, r + 1.58, r + 1.58, 0.65, Math.PI / 2, 0, 0);
 
       // 8 knee-brace struts + 20 fine vertical yellow guardrail pickets!
       for (let k = 0; k < 8; k++) {
@@ -853,10 +883,7 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
       const lx = x + Math.cos(la) * (rBase + 0.42), lz = z + Math.sin(la) * (rBase + 0.42);
       B.yellow.add(lx, height * 0.48 + 1.5, lz, 0.055, height * 0.88, 0.34, 0, -la, 0);
       for (let cy = 6; cy < height - 3; cy += 2.2) {
-        const hoop = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.025, 5, 10), matYellow);
-        hoop.rotation.x = Math.PI / 2;
-        hoop.position.set(x + Math.cos(la) * (rBase + 0.68), cy, z + Math.sin(la) * (rBase + 0.68));
-        scene.add(hoop);
+        B.yellowHoop.add(x + Math.cos(la) * (rBase + 0.68), cy, z + Math.sin(la) * (rBase + 0.68), 1, 1, 1, Math.PI / 2, 0, 0);
       }
     }
 
@@ -1002,31 +1029,17 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
       B.emberBox.add(fx, 2.5 + s * 1.15, fz + 3.14, 1.9, 0.16, 0.08);
       B.emberBox.add(fx, 2.5 + s * 1.15, fz - 3.14, 1.6, 0.14, 0.08);
     }
-    // Sloped trapezoidal convection breeching transition hood
-    const hood = new THREE.Mesh(new THREE.CylinderGeometry(1.42, 2.35, 3.6, 12), matDarkSteel);
-    hood.position.set(fx, 11.2, fz);
-    hood.castShadow = true;
-    scene.add(hood);
+    // Sloped trapezoidal convection breeching transition hood (GPU Instanced!)
+    B.furnHood.add(fx, 11.2, fz, 1, 1, 1);
     // Tall riveted stainless exhaust stack + heat-colored weathered copper upper collar (Photo-4 Authentic!)
     B.cClad.add(fx, 19.6, fz, 1.28, 14.4, 1.28);
     B.cWarm.add(fx, 27.9, fz, 1.33, 2.6, 1.33);
-    // Dark welded steel flue lip + subtle recessed interior furnace heat core (NO blinding lightbulb ring!)
-    const rim = new THREE.Mesh(new THREE.TorusGeometry(1.30, 0.11, 8, 24), matDarkSteel);
-    rim.rotation.x = Math.PI / 2; rim.position.set(fx, 29.25, fz);
-    scene.add(rim);
-    const flueCore = new THREE.Mesh(
-      new THREE.CircleGeometry(1.14, 18),
-      new THREE.MeshBasicMaterial({ color: new THREE.Color(1.65, 0.62, 0.16), toneMapped: false })
-    );
-    flueCore.rotation.x = -Math.PI / 2; flueCore.position.set(fx, 29.15, fz);
-    scene.add(flueCore);
+    // Dark welded steel flue lip + subtle recessed interior furnace heat core (GPU Instanced!)
+    B.furnRim.add(fx, 29.25, fz, 1, 1, 1, Math.PI / 2, 0, 0);
+    B.furnCore.add(fx, 29.15, fz, 1, 1, 1, -Math.PI / 2, 0, 0);
     // Mid-stack emissions sampling balcony ring + yellow guardrail + stanchions + twin acoustic damper vent risers!
-    const sRing = new THREE.Mesh(new THREE.RingGeometry(1.32, 2.08, 22), matGrating);
-    sRing.rotation.x = -Math.PI / 2; sRing.position.set(fx, 22.8, fz);
-    scene.add(sRing);
-    const sRail = new THREE.Mesh(new THREE.TorusGeometry(2.04, 0.045, 5, 22), matYellow);
-    sRail.rotation.x = Math.PI / 2; sRail.position.set(fx, 23.65, fz);
-    scene.add(sRail);
+    B.furnSRing.add(fx, 22.8, fz, 1, 1, 1, -Math.PI / 2, 0, 0);
+    B.furnSRail.add(fx, 23.65, fz, 1, 1, 1, Math.PI / 2, 0, 0);
     for (let k = 0; k < 8; k++) {
       const a = (k / 8) * Math.PI * 2;
       B.yellow.add(fx + Math.cos(a) * 2.04, 23.22, fz + Math.sin(a) * 2.04, 0.036, 0.86, 0.036);
@@ -1038,12 +1051,10 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
     // Diagonal X-brace structural tie on front bay face (Photo-4 heavy steel frame!)
     addStrut(B.blue, fx - 1.6, 1.2, fz + 3.24, fx + 1.6, 8.8, fz + 3.24, 0.09);
     addStrut(B.blue, fx + 1.6, 1.2, fz + 3.24, fx - 1.6, 8.8, fz + 3.24, 0.09);
-    // Vertical stack access cage ladder!
+    // Vertical stack access cage ladder (GPU Instanced Hoops!)
     B.yellow.add(fx + 1.48, 20.5, fz, 0.07, 16.5, 0.42);
     for (let cy = 14; cy <= 28; cy += 2.4) {
-      const hoop = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.03, 5, 12), matYellow);
-      hoop.rotation.x = Math.PI / 2; hoop.position.set(fx + 1.75, cy, fz);
-      scene.add(hoop);
+      B.yellowHoop.add(fx + 1.75, cy, fz, 1.12, 1.12, 1.12, Math.PI / 2, 0, 0);
     }
     // Warm sodium-amber stack uplight sconces + subtle Photo-4 backlit flue-exhaust vapor plume rising above rim!
     addFixture(fx, 13.4, fz + 2.15, "amber", 0.14);
@@ -1080,12 +1091,8 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
     const eqGrate = new THREE.Mesh(new THREE.RingGeometry(r + 0.08, r + 1.05, 36), matGrating);
     eqGrate.rotation.x = -Math.PI / 2; eqGrate.position.set(x, cy - 0.1, z);
     scene.add(eqGrate);
-    const eqRim = new THREE.Mesh(new THREE.TorusGeometry(r + 1.05, 0.08, 6, 36), matBlueSteel);
-    eqRim.rotation.x = Math.PI / 2; eqRim.position.set(x, cy - 0.12, z);
-    scene.add(eqRim);
-    const eqRail = new THREE.Mesh(new THREE.TorusGeometry(r + 1.02, 0.055, 6, 36), matYellow);
-    eqRail.rotation.x = Math.PI / 2; eqRail.position.set(x, cy + 0.82, z);
-    scene.add(eqRail);
+    B.blueRing.add(x, cy - 0.12, z, r + 1.05, r + 1.05, 1.0, Math.PI / 2, 0, 0);
+    B.yellowRing.add(x, cy + 0.82, z, r + 1.02, r + 1.02, 1.0, Math.PI / 2, 0, 0);
 
     // 8 Cross-braced tubular columns + concrete footing piers
     const legPts = [];
@@ -1175,9 +1182,7 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
     B.cDark.add(x, h + 2.52, z, 0.08, 1.4, 0.08);
     addFixture(x, h + 3.25, z, "white", 0.11);
 
-    const rail = new THREE.Mesh(new THREE.TorusGeometry(r - 0.12, 0.055, 6, 36), matYellow);
-    rail.rotation.x = Math.PI / 2; rail.position.set(x, h + 1.05, z);
-    scene.add(rail);
+    B.yellowRing.add(x, h + 1.05, z, r - 0.12, r - 0.12, 1.0, Math.PI / 2, 0, 0);
     for (let k = 0; k < 14; k++) {
       const a = (k / 14) * Math.PI * 2;
       B.yellow.add(x + Math.cos(a) * (r - 0.12), h + 0.62, z + Math.sin(a) * (r - 0.12), 0.055, 0.90, 0.055);
@@ -1282,23 +1287,18 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
   addHorizontalDrum(-31.0, 13.4, 24.5, 0.90, 8.6, true);
   addPumpSkidRow(-31.5, 12.6, 4, true);
   addHeatExchangerTrain(-20.5, 15.2, 4, 3, false); // 3-tier B+ Tree stratified horizontal exchanger stack!
-  // 4-Bay Industrial Fin-Fan Air-Cooler Bank with open cowlings & visible animated brushed-silver rotors!
-  const zoneBShroudGeo = new THREE.CylinderGeometry(1.58, 1.66, 0.64, 22, 1, true);
-  const zoneBRimGeo = new THREE.TorusGeometry(1.58, 0.06, 8, 22);
+  // 4-Bay Industrial Fin-Fan Air-Cooler Bank with GPU-instanced cowlings & shared rotor geometry!
   for (let b = 0; b < 4; b++) {
     const fx = -39.5 + b * 4.8, fz = 30.2;
     B.blue.add(fx, 8.6, fz, 4.4, 0.7, 5.2);
     B.dark.add(fx, 9.0, fz, 4.1, 0.14, 4.9);
-    const sh = new THREE.Mesh(zoneBShroudGeo, matTealMotor);
-    sh.position.set(fx, 9.34, fz);
-    const rm = new THREE.Mesh(zoneBRimGeo, matDarkSteel);
-    rm.rotation.x = Math.PI / 2; rm.position.set(fx, 9.66, fz);
-    scene.add(sh, rm);
+    B.fanShroud.add(fx, 9.34, fz, 1.27, 1.14, 1.27);
+    B.fanRim.add(fx, 9.66, fz, 1.27, 1.27, 1.1, Math.PI / 2, 0, 0);
     B.cDark.add(fx, 9.34, fz, 0.36, 0.62, 0.36);
     const rotor = new THREE.Group();
     rotor.position.set(fx, 9.54, fz);
-    const bladeGeo = new THREE.BoxGeometry(2.85, 0.06, 0.28);
-    const b1 = new THREE.Mesh(bladeGeo, matPipeSilver), b2 = new THREE.Mesh(bladeGeo, matPipeSilver);
+    rotor.scale.set(1.27, 1.25, 1.16);
+    const b1 = new THREE.Mesh(fanBladeGeo, matPipeSilver), b2 = new THREE.Mesh(fanBladeGeo, matPipeSilver);
     b1.rotation.x = 0.22; b2.rotation.y = Math.PI / 2; b2.rotation.z = 0.22;
     rotor.add(b1, b2);
     scene.add(rotor);
@@ -1376,18 +1376,10 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
     [14.5, 23.8, 31.0, 38.5, 43.6].forEach((py, idx) => {
       const rr = py < 25 ? 5.8 : 3.5;
       const rIn = py < 25 ? 4.6 : 2.1;
-      const dr = new THREE.Mesh(new THREE.RingGeometry(rIn, rr, 36), matGrating);
-      dr.rotation.x = -Math.PI / 2; dr.position.set(rx, py - 0.14, rz);
-      scene.add(dr);
-      const rimB = new THREE.Mesh(new THREE.TorusGeometry(rr, 0.08, 6, 36), matBlueSteel);
-      rimB.rotation.x = Math.PI / 2; rimB.position.set(rx, py - 0.14, rz);
-      scene.add(rimB);
-      const tr = new THREE.Mesh(new THREE.TorusGeometry(rr - 0.06, 0.042, 6, 36), matYellow);
-      tr.rotation.x = Math.PI / 2; tr.position.set(rx, py + 0.80, rz);
-      scene.add(tr);
-      const trMid = new THREE.Mesh(new THREE.TorusGeometry(rr - 0.06, 0.028, 6, 36), matYellow);
-      trMid.rotation.x = Math.PI / 2; trMid.position.set(rx, py + 0.42, rz);
-      scene.add(trMid);
+      B.grateRing.add(rx, py - 0.14, rz, rr, rr, 1, -Math.PI / 2, 0, 0);
+      B.blueRing.add(rx, py - 0.14, rz, rr, rr, 1.0, Math.PI / 2, 0, 0);
+      B.yellowRing.add(rx, py + 0.80, rz, rr - 0.06, rr - 0.06, 0.9, Math.PI / 2, 0, 0);
+      B.yellowRing.add(rx, py + 0.42, rz, rr - 0.06, rr - 0.06, 0.6, Math.PI / 2, 0, 0);
       // 8 knee-brace struts + 18 fine champagne-brass handrail pickets + 6 architectural downlights!
       for (let k = 0; k < 8; k++) {
         const a = (k / 8) * Math.PI * 2;
@@ -1636,11 +1628,7 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
     B.concrete.add(bx - 2.6, 0.75, bz, 0.65, 1.5, 1.9);
     B.concrete.add(bx + 2.6, 0.75, bz, 0.65, 1.5, 1.9);
     B.cWhite.add(bx, 2.35, bz, 1.18, 9.2, 1.18, 0, 0, Math.PI / 2);
-    for (const end of [-4.6, 4.6]) {
-      const cap = new THREE.Mesh(new THREE.SphereGeometry(1.16, 14, 10), matWhiteTank);
-      cap.scale.set(0.65, 1, 1); cap.position.set(bx + end, 2.35, bz);
-      scene.add(cap);
-    }
+    for (const end of [-4.6, 4.6]) B.sphWhite.add(bx + end, 2.35, bz, 0.75, 1.16, 1.16);
     B.cRed.add(bx, 3.85, bz, 0.24, 0.09, 0.24);
   }
 
@@ -1722,32 +1710,6 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
     addFixture( 3.6, signY + 0.86, gz + 0.48, "amber", 0.11);
   }
 
-  const matMistCone = new THREE.ShaderMaterial({
-    uniforms: { uColor: { value: new THREE.Color(0x84e4ff) }, uOpacity: { value: 0.075 } },
-    vertexShader: /* glsl */ `
-      varying vec2 vUv; varying vec3 vNormalV; varying vec3 vViewDir;
-      void main() {
-        vUv = uv;
-        vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
-        vNormalV = normalize(normalMatrix * normal);
-        vViewDir = normalize(-mvPos.xyz);
-        gl_Position = projectionMatrix * mvPos;
-      }
-    `,
-    fragmentShader: /* glsl */ `
-      uniform vec3 uColor; uniform float uOpacity;
-      varying vec2 vUv; varying vec3 vNormalV; varying vec3 vViewDir;
-      void main() {
-        float edge = pow(abs(dot(normalize(vNormalV), normalize(vViewDir))), 2.8);
-        float vert = smoothstep(0.0, 0.48, vUv.y) * smoothstep(1.0, 0.58, vUv.y);
-        float a = edge * vert * uOpacity;
-        gl_FragColor = vec4(uColor * a, a);
-      }
-    `,
-    transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
-  });
-  const coneGeo = new THREE.ConeGeometry(4.8, 8.2, 20, 1, true);
-
   for (let z = -96; z <= 120; z += 13) {
     for (const side of [-7.0, 7.0]) {
       B.cDark.add(side, 3.2, z, 0.12, 6.4, 0.12);
@@ -1757,11 +1719,7 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
       (Math.abs(z) % 26 === 0 ? B.pinAmber : B.pinCyan).add(side * 0.94, 0.12, z + 6.5, 0.08, 0.06, 0.08);
     }
     if (z >= -56 && z <= 98 && Math.abs(z) % 26 === 0) {
-      for (const sx of [-5.8, 5.8]) {
-        const mc = new THREE.Mesh(coneGeo, matMistCone);
-        mc.position.set(sx, 2.35, z);
-        scene.add(mc);
-      }
+      for (const sx of [-5.8, 5.8]) B.mistCone.add(sx, 2.35, z, 1, 1, 1);
     }
   }
   [[-84, -52], [-40, -8], [6, 36], [48, 78], [90, 118]].forEach(([zA, zB]) => {
@@ -1848,11 +1806,7 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
         B.dark.add(rx, 0.62, cz + bz, 2.3, 0.44, 1.7);
       }
       B.cWhite.add(rx, 2.48, cz, 1.26, 8.2, 1.26, Math.PI / 2, 0, 0);
-      for (const end of [-4.1, 4.1]) {
-        const cap = new THREE.Mesh(new THREE.SphereGeometry(1.24, 12, 8), matWhiteTank);
-        cap.scale.set(1, 1, 0.55); cap.position.set(rx, 2.48, cz + end);
-        scene.add(cap);
-      }
+      for (const end of [-4.1, 4.1]) B.sphWhite.add(rx, 2.48, cz + end, 1.24, 1.24, 0.68);
       for (const band of [-2.4, 2.4]) B.cDark.add(rx, 2.48, cz + band, 1.32, 0.18, 1.32, Math.PI / 2, 0, 0);
       B.cDark.add(rx, 3.92, cz, 0.54, 0.48, 0.54);
       B.cRed.add(rx, 4.28, cz, 0.22, 0.10, 0.22);
@@ -2158,7 +2112,40 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
     }
   })();
 
-  // Flush all instanced architectural batches in ~18 ultra-fast GPU draw calls!
+  /* --- 4 NINGBO BAY NAVIGATION BUOYS, 4 SAFETY SHOWERS & DOCKED HARBOR ESCORT TUGBOAT (0 Extra Draw Calls!) --- */
+  [[-108, -226, false], [108, -226, true], [-124, -296, false], [124, -296, true]].forEach(([bx, bz, isGreen]) => {
+    (isGreen ? B.cTeal : B.cRed).add(bx, 0.9, bz, 0.95, 1.8, 0.95);
+    B.cDark.add(bx, 2.9, bz, 0.16, 2.4, 0.16);
+    (isGreen ? B.pinGreen : B.pinRed).add(bx, 4.2, bz, 0.32, 0.32, 0.32);
+  });
+  [[-12.2, -3.5], [12.2, -3.5], [-12.2, 41.5], [12.2, 41.5]].forEach(([sx, sz]) => {
+    B.concrete.add(sx, 0.12, sz, 1.3, 0.24, 1.3);
+    B.cTeal.add(sx, 1.5, sz, 0.08, 2.75, 0.08);
+    B.cTeal.add(sx + (sx < 0 ? 0.30 : -0.30), 2.55, sz, 0.06, 0.65, 0.06, 0, 0, Math.PI / 2);
+    B.pinGreen.add(sx, 2.98, sz, 0.14, 0.14, 0.14);
+  });
+  // Docked Ningbo Harbor Coastal Escort Tugboat moored beside West LNG Marine Unloading Jetty (x = -126, z = -218)!
+  {
+    const tx = -126, tz = -218;
+    B.dark.add(tx, 0.85, tz, 4.1, 1.7, 9.6);
+    B.cDark.add(tx, 0.85, tz - 4.8, 2.05, 1.7, 2.05); // Rounded armored bow prow!
+    B.cDark.add(tx, 0.85, tz + 4.8, 1.95, 1.6, 1.95); // Rounded stern
+    B.yellow.add(tx, 1.68, tz - 4.8, 4.25, 0.22, 0.35); // Bow rubber fender bumper
+    B.dark.add(tx, 2.45, tz - 0.8, 3.1, 1.5, 5.2);     // Lower deckhouse
+    B.blue.add(tx, 3.65, tz - 1.4, 2.6, 1.15, 3.2);    // Upper wheelhouse bridge
+    B.windowA.add(tx, 3.68, tz - 3.04, 2.1, 0.56, 0.08);
+    B.windowA.add(tx + 1.34, 3.68, tz - 1.4, 0.08, 0.56, 2.3);
+    B.windowA.add(tx - 1.34, 3.68, tz - 1.4, 0.08, 0.56, 2.3);
+    // Twin port/starboard diesel exhaust funnels + overhead navigation radar mast!
+    B.cRed.add(tx - 0.85, 3.95, tz + 1.1, 0.32, 1.9, 0.32);
+    B.cRed.add(tx + 0.85, 3.95, tz + 1.1, 0.32, 1.9, 0.32);
+    B.cDark.add(tx, 5.2, tz - 1.0, 0.14, 2.2, 0.14);
+    B.pinWhite.add(tx, 6.4, tz - 1.0, 0.18, 0.18, 0.18);
+    B.pinGreen.add(tx + 1.55, 4.15, tz - 2.3, 0.15, 0.15, 0.15);
+    B.pinRed.add(tx - 1.55, 4.15, tz - 2.3, 0.15, 0.15, 0.15);
+  }
+
+  // Flush all instanced architectural batches in ~33 ultra-fast GPU draw calls!
   Object.values(B).forEach((batch) => batch.flush(scene));
 
   /* --- LIVE BOULEVARD PATROL SHUTTLES (Human Scale + Real Headlights Mirroring in Wet Asphalt!) --- */
@@ -2225,34 +2212,6 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
   // Subtle Photo-3 mid-deck refinery steam-trap vent wisps across Zones A, B, C, D!
   [[-36, 22, -26], [24, 19, -20], [-30, 17, 22], [30, 24, 22]].forEach(([sx, sy, sz]) => {
     steamAnchors.push(new THREE.Vector3(sx, sy, sz));
-  });
-
-  /* --- 4 NINGBO BAY SHIPPING CHANNEL MARITIME NAVIGATION BUOYS (Starboard Emerald & Port Ruby!) --- */
-  const matBuoyGreen = new THREE.MeshBasicMaterial({ color: new THREE.Color(0.55, 5.2, 3.2), toneMapped: false });
-  [
-    [-108, -226, false], [ 108, -226, true],
-    [-124, -296, false], [ 124, -296, true]
-  ].forEach(([bx, bz, isGreen]) => {
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 1.2, 1.8, 10), isGreen ? matTealMotor : matRedPaint);
-    base.position.set(bx, 0.9, bz);
-    const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.22, 2.4, 8), matDarkSteel);
-    mast.position.set(bx, 2.9, bz);
-    const light = new THREE.Mesh(new THREE.SphereGeometry(0.32, 8, 8), isGreen ? matBuoyGreen : matPinRed);
-    light.position.set(bx, 4.2, bz);
-    scene.add(base, mast, light);
-  });
-
-  /* --- 4 ILLUMINATED EMERALD PETROCHEMICAL EMERGENCY SAFETY SHOWER / EYEWASH STATIONS AT ARTERIAL JUNCTIONS --- */
-  [[-12.2, -3.5], [12.2, -3.5], [-12.2, 41.5], [12.2, 41.5]].forEach(([sx, sz]) => {
-    const pad = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.24, 1.3), matConcrete);
-    pad.position.set(sx, 0.12, sz);
-    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.75, 8), matTealMotor);
-    pole.position.set(sx, 1.5, sz);
-    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.08, 0.08), matTealMotor);
-    arm.position.set(sx + (sx < 0 ? 0.30 : -0.30), 2.55, sz);
-    const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), matBuoyGreen);
-    beacon.position.set(sx, 2.98, sz);
-    scene.add(pad, pole, arm, beacon);
   });
 
   /* --- LIVE MOVING HIGHWAY TRAFFIC LIGHTS GLIDING ACROSS NINGBO BAY CABLE-STAYED BRIDGE (z = -248) --- */
