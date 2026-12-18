@@ -716,5 +716,50 @@ export const WALKTHROUGHS = {
         code: `// Broadcast pub/sub invalidation for L1 Caffeine + L2 Redis\nlocalSkuCache.invalidate(skuId);\n// Result: 99.4% L1+L2 Hit Rate · Zero long-lived dirty cache!`
       }
     ]
+  },
+
+  rag_flow: {
+    id: "rag_flow",
+    name: "Hybrid RAG + Prompt Cache 管线",
+    colorHex: "#7ee8fa",
+    simKind: "mcp",
+    steps: [
+      {
+        zone: "redis",
+        badge: "STEP 01 / 04 · 语义向量二级缓存",
+        title: "C 区 Redis 炉阵：高频 Query Embedding 缓存免重复调用",
+        camPos: [74, 32, 22],
+        target: [30, 14, -22],
+        desc: "用户提问先经 SHA-256 标准化查 Redis 语义缓存，命中则直接复用 1536 维浮点向量，省去 120ms 外部 Embedding API 往返与费用。",
+        code: `String key = "emb:v3:" + sha256(normalizeQuery(q));\nfloat[] vec = redisEmbCache.get(key);\nif (vec == null) { vec = embedModel.embed(q); redisEmbCache.setEx(key, vec, 24h); }`
+      },
+      {
+        zone: "innodb",
+        badge: "STEP 02 / 04 · 元数据权限前置过滤",
+        title: "B 区存储中枢：多租户 ACL + 文档切块溯源联合召回",
+        camPos: [10, 24, 56],
+        target: [-30, 14, 22],
+        desc: "严禁先全库搜 TopK 再事后过滤权限（导致空召回或越权泄密）！必须将 tenant_id 与 dept_acl 下推至 BM25 + 向量检索前置过滤条件。",
+        code: `-- Pre-filtered Hybrid Recall (Tenant ACL Pushed Down!)\nSELECT doc_id, chunk_text FROM kb_chunks\nWHERE tenant_id = ? AND acl_role IN (?) -- Zero cross-tenant leak\nORDER BY embedding <=> ? LIMIT 30;`
+      },
+      {
+        zone: "juc",
+        badge: "STEP 03 / 04 · 并发双路 RRF 重排",
+        title: "A 区 JUC 主塔：CompletableFuture 并行召回 + RRF 融合",
+        camPos: [20, 29, 24],
+        target: [-28, 22, -24],
+        desc: "A 区独立 IO 线程池并行拉取 BM25 精准关键词（保订单号/专有名词）与稠密向量 Top-30，用倒数排名融合 RRF + Cross-Encoder 精排取 Top-5。",
+        code: `// Parallel BM25 + Vector Recall + Reciprocal Rank Fusion (k = 60)\ndouble rrfScore = 1.0 / (60 + rankBm25) + 1.0 / (60 + rankVector);\nList<Chunk> top5 = crossEncoder.rerank(query, fusedTop20, 5); // Recall@5 +28%`
+      },
+      {
+        zone: "agent",
+        badge: "STEP 04 / 04 · 静态前缀 Prompt Cache",
+        title: "D 区 MCP 主塔：固化 System Prefix 命中缓存降本 68%",
+        camPos: [0, 31, 58],
+        target: [28, 20, 22],
+        desc: "将不变的系统角色约束与工具 Schema 置于 Prompt 最前段以命中 LLM Prefix Cache，把精排 Top-5 证据块追加至尾部并强制输出引用编号，杜绝幻觉。",
+        code: `// [STATIC CACHED PREFIX] System Rules + MCP Tool Schemas (-68% input cost)\n// [DYNAMIC SUFFIX]       Verified Top-5 Chunks [ref#1..#5] + User Query\nreturn chatModel.stream(cachedPrefix, groundedContext); // TTFT 310ms`
+      }
+    ]
   }
 };

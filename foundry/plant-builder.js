@@ -2019,17 +2019,17 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
       }
     }
 
-    // Far-Northern Ningbo Coastal Port City Ribbon beyond Bay (z = -445..-485, low misty shoreline + pinpoint glow!)
-    for (let cx = -340; cx <= 340; cx += 24) {
-      const inBridgeBay = Math.abs(cx) < 92;
-      const bw = inBridgeBay ? (10 + rand() * 8) : (12 + rand() * 14);
-      const bh = inBridgeBay ? (2.6 + rand() * 2.4) : (4.0 + rand() * 6.2);
-      const bd = 8 + rand() * 6;
-      const cz = -446 - rand() * 38;
-      B.dark.add(cx, bh / 2, cz, bw, bh, bd);
-      (rand() < 0.5 ? B.pinAmber : B.pinWhite).add(cx + (rand() - 0.5) * bw * 0.6, bh + 0.4, cz + bd * 0.5, 0.28, 0.28, 0.28);
-      if (!inBridgeBay && bh > 6.5) {
-        (rand() < 0.45 ? B.windowA : B.windowC).add(cx, bh * 0.72, cz + bd / 2 + 0.2, bw * 0.62, 0.34, 0.15);
+    // Delicate Far-Northern Ningbo Bay Distant Harbor Lights & Misty Coastal Spires (z = -472..-538, ZERO boxy blocks!)
+    for (let cx = -340; cx <= 340; cx += 22) {
+      const inBridgeBay = Math.abs(cx) < 102;
+      const cz = -472 - rand() * 64;
+      if (!inBridgeBay && rand() < 0.65) {
+        const sh = 2.4 + rand() * 4.4;
+        B.cBlue.add(cx, sh / 2, cz, 1.3 + rand() * 1.4, sh, 1.3 + rand() * 1.4);
+      }
+      (rand() < 0.52 ? B.pinAmber : B.pinWhite).add(cx + (rand() - 0.5) * 6, 1.2 + rand() * 2.4, cz + 3, 0.24, 0.24, 0.24);
+      if (!inBridgeBay && rand() < 0.35) {
+        B.pinCyan.add(cx + 4, 2.2 + rand() * 3.0, cz + 2, 0.22, 0.22, 0.22);
       }
     }
   })();

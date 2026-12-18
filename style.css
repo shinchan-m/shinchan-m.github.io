@@ -2500,7 +2500,8 @@ html[data-theme="light"] .cmdk-backdrop {
   gap: 10px;
   flex-wrap: wrap;
 }
-.rb-btn {
+.rb-btn,
+.post-content a.rb-btn {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -2515,17 +2516,21 @@ html[data-theme="light"] .cmdk-backdrop {
   text-decoration: none;
   transition: background-color 200ms ease, border-color 200ms ease, transform 200ms ease;
 }
-.rb-btn:hover {
+.rb-btn:hover,
+.post-content a.rb-btn:hover {
   background: color-mix(in srgb, var(--accent) 24%, transparent);
   border-color: var(--accent);
   transform: translateY(-1px);
+  text-decoration: none;
 }
-.rb-btn.is-ghost {
+.rb-btn.is-ghost,
+.post-content a.rb-btn.is-ghost {
   border-color: var(--line);
   background: transparent;
   color: var(--text-muted);
 }
-.rb-btn.is-ghost:hover {
+.rb-btn.is-ghost:hover,
+.post-content a.rb-btn.is-ghost:hover {
   border-color: var(--line-strong);
   color: var(--text-strong);
   background: color-mix(in srgb, var(--text-strong) 5%, transparent);

@@ -764,9 +764,14 @@ function renderWorkstationBody() {
     wsBody.querySelectorAll("input[data-check-id]").forEach((cb) => {
       cb.addEventListener("change", () => {
         const id = cb.getAttribute("data-check-id");
+        const prevPct = getZoneMastery(selectedZoneId).pct;
         if (cb.checked) { store.checked[id] = true; bumpDaily("checks"); triggerZonePulse(selectedZoneId, "surge"); }
         else delete store.checked[id];
         saveStore(); syncMasteryUI(); renderWorkstationBody();
+        if (cb.checked && prevPct < 100 && getZoneMastery(selectedZoneId).pct === 100) {
+          Object.keys(ZONES).forEach((zid) => triggerZonePulse(zid, "surge"));
+          if (teleHint) teleHint.textContent = `🏆 恭喜攻克 ${ZONES[selectedZoneId].short} 100% 全部核心考点！`;
+        }
       });
     });
   } else if (activeTab === "drill") {
@@ -1133,6 +1138,7 @@ document.getElementById("btn-cinema-shot")?.addEventListener("click", () => capt
 document.getElementById("radar-shot-btn")?.addEventListener("click", () => { closeRadar(); capturePostcard(); });
 document.getElementById("radar-heatmap-btn")?.addEventListener("click", () => { setHeatmapMode(!heatmapMode); closeRadar(); flyTo(CAM_PRESETS.aerial.pos, CAM_PRESETS.aerial.target); });
 document.getElementById("radar-cache-walk")?.addEventListener("click", () => { closeRadar(); startWalkthrough("cache_flow"); });
+document.getElementById("radar-rag-walk")?.addEventListener("click", () => { closeRadar(); startWalkthrough("rag_flow"); });
 
 let examState = null, examTick = null;
 function closeMockExam() {
