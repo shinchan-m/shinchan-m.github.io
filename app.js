@@ -2065,6 +2065,26 @@
         (wrongN ? " · " + wrongN + " 错题" : "");
     }
 
+    var prefixMap = { juc: ["juc-", 6], innodb: ["db-", 6], redis: ["rd-", 6], agent: ["ai-", 6], infra: ["inf-", 6], system: ["sys-", 6] };
+    // Live-sync Homepage Capability Matrix (#skills) with real 3D Refinery zone mastery!
+    document.querySelectorAll(".skill-card[data-live-zones]").forEach(function (card) {
+      var zList = (card.getAttribute("data-live-zones") || "").split(",").filter(Boolean);
+      var zDoneSum = 0, zTotSum = 0;
+      zList.forEach(function (zid) {
+        var sp = prefixMap[zid];
+        if (!sp) return;
+        zTotSum += sp[1];
+        zDoneSum += Object.keys(checked).filter(function (k) { return k.indexOf(sp[0]) === 0 && checked[k]; }).length;
+      });
+      if (zTotSum > 0) {
+        var zPct = Math.round((zDoneSum / zTotSum) * 100);
+        var pctEl = card.querySelector(".skill-pct");
+        var fillEl = card.querySelector(".progress-fill");
+        if (pctEl) pctEl.textContent = "LIVE " + zPct + "%";
+        if (fillEl) { fillEl.style.width = zPct + "%"; fillEl.setAttribute("data-width", zPct + "%"); }
+      }
+    });
+
     var bridge = document.querySelector(".refinery-bridge");
     if (bridge) {
       var btn = bridge.querySelector(".rb-btn");
@@ -2072,7 +2092,6 @@
       var m = href.match(/zone=(juc|innodb|redis|agent|infra|system)/);
       if (m) {
         var zid = m[1];
-        var prefixMap = { juc: ["juc-", 6], innodb: ["db-", 6], redis: ["rd-", 6], agent: ["ai-", 6], infra: ["inf-", 6], system: ["sys-", 6] };
         var spec = prefixMap[zid];
         if (spec) {
           var zDone = Object.keys(checked).filter(function (k) { return k.indexOf(spec[0]) === 0 && checked[k]; }).length;

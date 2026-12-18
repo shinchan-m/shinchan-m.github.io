@@ -1378,6 +1378,9 @@ html[data-theme="light"] .lab-item {
 }
 
 .flow-step {
+  display: block;
+  text-decoration: none;
+  color: inherit;
   padding: 22px 20px;
   border: 1px solid var(--line);
   border-radius: 7px;
@@ -1447,6 +1450,8 @@ html[data-theme="light"] .lab-item {
 }
 
 .skill-card {
+  text-decoration: none;
+  color: inherit;
   padding: 20px 20px 18px;
   border: 1px solid var(--line);
   border-radius: 7px;
@@ -1454,8 +1459,9 @@ html[data-theme="light"] .lab-item {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  transition: border-color 260ms ease;
+  transition: border-color 260ms ease, transform 240ms var(--ease-silk);
 }
+a.skill-card:hover { transform: translateY(-2px); }
 .skill-card:hover {
   border-color: color-mix(in srgb, var(--card-tone, var(--accent)) 40%, var(--line-strong));
 }

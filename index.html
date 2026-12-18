@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261218v24">
+<link rel="stylesheet" href="style.css?v=20261218v25">
 </head>
 <body class="home-page">
 
@@ -477,31 +477,31 @@
       </div>
 
       <div class="roadmap-flow reveal">
-        <div class="flow-step" data-tone="gold">
-          <div class="flow-idx">01</div>
+        <a class="flow-step" data-tone="gold" href="foundry/index.html#zone=juc">
+          <div class="flow-idx">01 · ZONE A ↗</div>
           <div class="flow-name">Java 底层内核</div>
           <div class="flow-desc">集合源码 / JUC 并发 / JVM 调优</div>
-        </div>
-        <div class="flow-step" data-tone="emerald">
-          <div class="flow-idx">02</div>
-          <div class="flow-name">Spring 生态</div>
+        </a>
+        <a class="flow-step" data-tone="emerald" href="foundry/index.html#zone=system">
+          <div class="flow-idx">02 · ZONE F ↗</div>
+          <div class="flow-name">Spring 生态与架构</div>
           <div class="flow-desc">Boot 3.x / IoC &amp; AOP / 事务传播</div>
-        </div>
-        <div class="flow-step" data-tone="ruby">
-          <div class="flow-idx">03</div>
+        </a>
+        <a class="flow-step" data-tone="ruby" href="foundry/index.html#zone=innodb">
+          <div class="flow-idx">03 · ZONE B/C ↗</div>
           <div class="flow-name">存储与高并发</div>
           <div class="flow-desc">InnoDB MVCC / Redis 锁与限流</div>
-        </div>
-        <div class="flow-step" data-tone="sapphire">
-          <div class="flow-idx">04</div>
+        </a>
+        <a class="flow-step" data-tone="sapphire" href="foundry/index.html#zone=agent">
+          <div class="flow-idx">04 · ZONE D ↗</div>
           <div class="flow-name">AI Agent 工程</div>
           <div class="flow-desc">LangChain4j / MCP / 沙箱与计费</div>
-        </div>
-        <div class="flow-step" data-tone="cyan">
-          <div class="flow-idx">05</div>
+        </a>
+        <a class="flow-step" data-tone="cyan" href="foundry/index.html#zone=infra">
+          <div class="flow-idx">05 · ZONE E ↗</div>
           <div class="flow-name">云原生与自研</div>
           <div class="flow-desc">Docker / CI/CD / 轻量中间件</div>
-        </div>
+        </a>
       </div>
     </div>
   </section>
@@ -518,46 +518,46 @@
       </div>
 
       <div class="grid4 reveal">
-        <div class="skill-card" data-tone="gold">
-          <div class="skill-head"><span class="skill-name">Java 核心与 JUC</span><span class="skill-pct">65%</span></div>
+        <a class="skill-card" data-tone="gold" data-live-zones="juc" href="foundry/index.html#zone=juc">
+          <div class="skill-head"><span class="skill-name">Java 核心与 JUC</span><span class="skill-pct">50%</span></div>
           <div class="skill-desc">HashMap / ConcurrentHashMap 源码 · CAS · 锁升级 · JVM 内存模型</div>
-          <div class="progress-bar"><div class="progress-fill" data-width="65%" style="width:65%"></div></div>
-        </div>
+          <div class="progress-bar"><div class="progress-fill" data-width="50%" style="width:50%"></div></div>
+        </a>
         <div class="skill-card" data-tone="emerald">
           <div class="skill-head"><span class="skill-name">Spring 全家桶</span><span class="skill-pct">50%</span></div>
           <div class="skill-desc">Boot 3.x · MVC · MyBatis-Plus · Bean 生命周期与事务传播</div>
           <div class="progress-bar"><div class="progress-fill" data-width="50%" style="width:50%"></div></div>
         </div>
-        <div class="skill-card" data-tone="ruby">
-          <div class="skill-head"><span class="skill-name">MySQL &amp; Redis</span><span class="skill-pct">55%</span></div>
+        <a class="skill-card" data-tone="ruby" data-live-zones="innodb,redis" href="foundry/index.html#zone=innodb">
+          <div class="skill-head"><span class="skill-name">MySQL &amp; Redis</span><span class="skill-pct">33%</span></div>
           <div class="skill-desc">InnoDB B+ 树 / MVCC / 间隙锁 · Redis 缓存一致性 / Lua 滑动窗口</div>
-          <div class="progress-bar"><div class="progress-fill" data-width="55%" style="width:55%"></div></div>
-        </div>
-        <div class="skill-card" data-tone="sapphire">
-          <div class="skill-head"><span class="skill-name">AI Agent 工程</span><span class="skill-pct">45%</span></div>
+          <div class="progress-bar"><div class="progress-fill" data-width="33%" style="width:33%"></div></div>
+        </a>
+        <a class="skill-card" data-tone="sapphire" data-live-zones="agent" href="foundry/index.html#zone=agent">
+          <div class="skill-head"><span class="skill-name">AI Agent 工程</span><span class="skill-pct">33%</span></div>
           <div class="skill-desc">LangChain4j · MCP 协议 · SQL 只读沙箱 · Token 成本治理</div>
-          <div class="progress-bar"><div class="progress-fill" data-width="45%" style="width:45%"></div></div>
-        </div>
-        <div class="skill-card" data-tone="cyan">
-          <div class="skill-head"><span class="skill-name">Linux &amp; DevOps</span><span class="skill-pct">35%</span></div>
+          <div class="progress-bar"><div class="progress-fill" data-width="33%" style="width:33%"></div></div>
+        </a>
+        <a class="skill-card" data-tone="cyan" data-live-zones="infra" href="foundry/index.html#zone=infra">
+          <div class="skill-head"><span class="skill-name">Linux &amp; DevOps</span><span class="skill-pct">33%</span></div>
           <div class="skill-desc">Docker / WSL2 容器编排 · 镜像加速 · GitHub Actions CI</div>
-          <div class="progress-bar"><div class="progress-fill" data-width="35%" style="width:35%"></div></div>
-        </div>
-        <div class="skill-card" data-tone="bronze">
-          <div class="skill-head"><span class="skill-name">系统设计</span><span class="skill-pct">30%</span></div>
+          <div class="progress-bar"><div class="progress-fill" data-width="33%" style="width:33%"></div></div>
+        </a>
+        <a class="skill-card" data-tone="bronze" data-live-zones="system" href="foundry/index.html#zone=system">
+          <div class="skill-head"><span class="skill-name">系统设计</span><span class="skill-pct">17%</span></div>
           <div class="skill-desc">高并发限流 · 分布式锁与脑裂防护 · 异步解耦 · 可观测性</div>
-          <div class="progress-bar"><div class="progress-fill" data-width="30%" style="width:30%"></div></div>
-        </div>
+          <div class="progress-bar"><div class="progress-fill" data-width="17%" style="width:17%"></div></div>
+        </a>
         <div class="skill-card" data-tone="amethyst">
           <div class="skill-head"><span class="skill-name">算法与数据结构</span><span class="skill-pct">25%</span></div>
           <div class="skill-desc">树/图/DP 专题持续刷题 · 时间空间复杂度与工程取舍</div>
           <div class="progress-bar"><div class="progress-fill" data-width="25%" style="width:25%"></div></div>
         </div>
-        <div class="skill-card" data-tone="gold">
+        <a class="skill-card" data-tone="gold" href="foundry/index.html">
           <div class="skill-head"><span class="skill-name">原生前端与图形</span><span class="skill-pct">40%</span></div>
           <div class="skill-desc">零框架手写 3D CSS 封面流 · Three.js 3D 炼厂 · 物理弹道模拟</div>
           <div class="progress-bar"><div class="progress-fill" data-width="40%" style="width:40%"></div></div>
-        </div>
+        </a>
       </div>
     </div>
   </section>
@@ -628,6 +628,6 @@
   </div>
 </footer>
 
-<script src="app.js?v=20261218v21"></script>
+<script src="app.js?v=20261218v25"></script>
 </body>
 </html>

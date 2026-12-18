@@ -1441,9 +1441,11 @@ document.getElementById("radar-mock-btn")?.addEventListener("click", launchMockC
 /* Keyboard Shortcuts + DJI-Style Smooth WASD / QE Free-Fly Cinema Drone Controls */
 const flyKeys = new Set();
 const _flyFwd = new THREE.Vector3(), _flyRight = new THREE.Vector3();
-window.addEventListener("keyup", (e) => flyKeys.delete(e.key.toLowerCase()));
-window.addEventListener("blur", () => flyKeys.clear());
+let flyTurbo = false;
+window.addEventListener("keyup", (e) => { if (e.key === "Shift") flyTurbo = false; flyKeys.delete(e.key.toLowerCase()); });
+window.addEventListener("blur", () => { flyTurbo = false; flyKeys.clear(); });
 window.addEventListener("keydown", (e) => {
+  if (e.key === "Shift") { flyTurbo = true; return; }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openRadar(true); return; }
   if (e.target && (e.target.tagName === "TEXTAREA" || e.target.tagName === "INPUT")) {
     if (e.key === "Escape") { e.target.blur(); closeRadar(); }
@@ -1603,7 +1605,7 @@ function animate(now) {
     _flyFwd.y = 0;
     if (_flyFwd.lengthSq() > 0.0001) _flyFwd.normalize();
     _flyRight.crossVectors(_flyFwd, camera.up).normalize();
-    const step = 38 * dt;
+    const step = (flyTurbo ? 92 : 38) * dt;
     if (flyKeys.has("w")) desiredTarget.addScaledVector(_flyFwd, step);
     if (flyKeys.has("s")) desiredTarget.addScaledVector(_flyFwd, -step);
     if (flyKeys.has("d")) desiredTarget.addScaledVector(_flyRight, step);

@@ -1826,6 +1826,22 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
     addFixture(ex, 13.8, ez, "cyan", 0.13);
     addFixture(ex - 2.4, 3.8, ez + 2.7, "amber", 0.11);
   }
+  // Overhead 110kV High-Voltage Substation Busbar Feeder Bridges linking East Substation into Zones C & D!
+  for (const bz of [-22, -11, 14]) {
+    for (const dy of [12.4, 13.8]) {
+      B.cPipe.add(62, dy, bz, 0.08, 22, 0.08, 0, 0, Math.PI / 2);
+      B.cWhite.add(56, dy + 0.45, bz, 0.18, 0.9, 0.18);
+      B.cWhite.add(68, dy + 0.45, bz, 0.18, 0.9, 0.18);
+    }
+    B.blue.add(62, 7.2, bz, 0.34, 14.4, 0.34);
+  }
+  // Refinery Main Arterial South Gate Security Bollards & Twin Amber Beacon Gateposts (z = 114)!
+  for (const gx of [-9.4, 9.4]) {
+    B.concrete.add(gx, 0.45, 114, 1.5, 0.9, 1.5);
+    B.blue.add(gx, 3.2, 114, 0.42, 5.2, 0.42);
+    B.yellow.add(gx, 1.4, 114, 0.50, 0.22, 0.50);
+    addFixture(gx, 5.9, 114, "amber", 0.15);
+  }
 
   let radarDish = null;
   {
