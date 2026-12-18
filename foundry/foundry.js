@@ -903,6 +903,8 @@ function exportMarkdownReview(opts = {}) {
 }
 
 const ZONE_DOWNSTREAM = { juc: "innodb", innodb: "redis", redis: "agent", agent: "juc", infra: "system", system: "redis" };
+const ZONE_UPSTREAM   = { juc: "agent",  innodb: "juc",   redis: "innodb", agent: "redis", infra: "innodb", system: "infra" };
+const wsTopoEl = document.getElementById("ws-topo");
 function openWorkstation(zoneId, shouldFly = true) {
   const z = ZONES[zoneId];
   if (!z) return;
@@ -910,6 +912,13 @@ function openWorkstation(zoneId, shouldFly = true) {
   wsCode.textContent = z.zoneLabel; wsCode.style.color = z.accentHex;
   wsTitle.textContent = z.title; wsSub.textContent = z.subtitle;
   drawer.style.setProperty("--ws-accent", z.accentHex);
+  if (wsTopoEl) {
+    const up = ZONES[ZONE_UPSTREAM[zoneId]], dn = ZONES[ZONE_DOWNSTREAM[zoneId]];
+    wsTopoEl.innerHTML = `
+      ${up ? `<button type="button" class="ws-topo-btn" data-topo-zone="${up.id}" title="飞镜切至上游厂区">← 上游 <em>${up.short}</em></button>` : ""}
+      ${dn ? `<button type="button" class="ws-topo-btn" data-topo-zone="${dn.id}" title="沿 3D 光弧飞镜切至下游厂区">下游 <em>${dn.short}</em> →</button>` : ""}`;
+    wsTopoEl.querySelectorAll("[data-topo-zone]").forEach((b) => b.addEventListener("click", () => openWorkstation(b.getAttribute("data-topo-zone"), true)));
+  }
   wsLinks.innerHTML = `
     <a class="ws-cta" href="${z.monographUrl}">${z.monographTitle} <span>→</span></a>
     ${z.extraUrl ? `<a class="ws-cta is-sub" href="${z.extraUrl}">${z.extraTitle} <span>↗</span></a>` : ""}`;
@@ -1413,7 +1422,7 @@ window.addEventListener("keydown", (e) => {
     updateCinemaCaption(k);
     document.querySelectorAll(".cam-btn").forEach((b) => b.classList.toggle("is-active", b.getAttribute("data-cam") === k));
     setAutoOrbit(k === "aerial");
-  } else if (e.key === "/") { e.preventDefault(); openRadar(true); }
+  } else if (e.key === "/" || e.key === "?") { e.preventDefault(); openRadar(true); }
   else if (e.key === "p" || e.key === "P") { e.preventDefault(); capturePostcard(); }
   else if (e.key === "l" || e.key === "L") { cycleAtmosphereMood(); }
   else if (e.key === "m" || e.key === "M") { setHeatmapMode(!heatmapMode); }

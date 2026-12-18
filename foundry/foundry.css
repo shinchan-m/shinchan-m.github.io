@@ -977,6 +977,35 @@ body.is-cinema .cinema-caption { opacity: 1; transform: translateY(0); }
   letter-spacing: 0.08em;
   color: var(--text-muted);
 }
+.ws-topo {
+  margin-top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.ws-topo-btn {
+  flex: 1 1 0;
+  min-width: 0;
+  padding: 4px 8px;
+  border-radius: 4px;
+  border: 1px solid rgba(136, 208, 240, 0.16);
+  background: rgba(4, 15, 25, 0.65);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 9.8px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  transition: border-color 150ms ease, color 150ms ease, background-color 150ms ease;
+}
+.ws-topo-btn:hover {
+  border-color: var(--ws-accent);
+  color: var(--text-strong);
+  background: rgba(108, 230, 255, 0.12);
+}
+.ws-topo-btn em { font-style: normal; color: var(--ws-accent); font-weight: 600; }
 
 .ws-tabs {
   display: grid;

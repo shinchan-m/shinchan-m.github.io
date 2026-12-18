@@ -1230,6 +1230,22 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
       new THREE.Vector3(Math.max(22.5, Math.min(37.5, fx)), 18.4, -21.2)
     ]);
     scene.add(new THREE.Mesh(new THREE.TubeGeometry(feedCurve, 14, 0.24, 10, false), matPipeSilver));
+    // Photo-4 Signature Sweeping Insulated Steam Transfer-Header S-Elbows dropping from drums into foreground manifold!
+    const elbowCurve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(fx, 13.6, -18.5),
+      new THREE.Vector3(fx, 13.2, -15.8),
+      new THREE.Vector3(fx, 10.4, -14.8),
+      new THREE.Vector3(fx,  7.6, -13.6)
+    ]);
+    const elbowMesh = new THREE.Mesh(new THREE.TubeGeometry(elbowCurve, 18, 0.29, 10, false), matPipeInsul);
+    elbowMesh.castShadow = true;
+    scene.add(elbowMesh);
+    for (const u of [0.22, 0.54, 0.84]) {
+      const pt = elbowCurve.getPointAt(u), tan = elbowCurve.getTangentAt(u).normalize();
+      _qt.setFromUnitVectors(_up, tan);
+      _sc.set(0.42, 0.14, 0.42);
+      B.cDark.addMatrix(new THREE.Matrix4().compose(pt, _qt, _sc));
+    }
   }
   addPumpSkidRow(30.0, -12.6, 6, true);
   for (let i = 0; i < 5; i++) {
@@ -1973,6 +1989,14 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
         addStrut(B.cPipe, jx + ox, 11.4, -227.5, jx + ox, 8.2, -232.0, 0.18);
       }
       addFixture(jx, 8.6, -226, "amber", 0.22);
+    }
+    // Twin Ningbo Bay Shipping Channel Entrance Signal Towers flanking the open quay waterway!
+    for (const sx of [-106, 106]) {
+      B.concrete.add(sx, 1.4, -195.5, 4.2, 2.8, 4.2);
+      for (const ox of [-1.2, 1.2]) for (const oz of [-1.2, 1.2]) B.blue.add(sx + ox, 9.2, -195.5 + oz, 0.24, 13.2, 0.24);
+      B.dark.add(sx, 16.2, -195.5, 3.2, 1.8, 3.2);
+      addFixture(sx, 17.6, -195.5, sx > 0 ? "cyan" : "amber", 0.26);
+      addBeacon(sx, 18.4, -195.5, sx * 0.03, 0.24);
     }
 
     const bz = -248, deckY = 15.5;
