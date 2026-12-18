@@ -1431,7 +1431,7 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
     addHorizontalDrum(22.5, 13.6, 15.8, 0.92, 8.0, false);
     addPumpSkidRow(30.5, 12.4, 4, true);
     B.cDark.add(rx, 48.2, rz, 0.08, 4.0, 0.08);
-    addBeacon(rx, 50.3, rz, 1.9, 0.26);
+    addBeacon(rx, 50.3, rz, 1.9, 0.20);
     const catCurve = new THREE.CatmullRomCurve3([
       new THREE.Vector3(rx, 43.0, rz),
       new THREE.Vector3(rx + 6, 44.5, rz + 4),
@@ -1466,7 +1466,16 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
     }
     B.cDark.add(fx, fh / 2, fz, 0.42, fh + 2, 0.42);
     addFlareFlame(fx, fh + 1.0, fz, 0.4);
-    addBeacon(fx + 1.1, fh * 0.65, fz, 3.1, 0.22);
+    addBeacon(fx + 1.1, fh * 0.65, fz, 3.1, 0.20);
+    // Authentic Petrochemical Base Flare Knockout Drum + 3-Way High-Tensile Steel Guy-Wire Anchors!
+    addHorizontalDrum(fx + 5.6, 2.1, fz, 0.98, 7.2, false);
+    for (let g = 0; g < 3; g++) {
+      const a = 0.35 + (g / 3) * Math.PI * 2;
+      const ax = fx + Math.cos(a) * 14.5, az = fz + Math.sin(a) * 14.5;
+      B.concrete.add(ax, 0.45, az, 1.2, 0.9, 1.2);
+      addStrut(B.cPipe, fx + Math.cos(a) * 1.1, 48.0, fz + Math.sin(a) * 1.1, ax, 0.7, az, 0.042);
+      addStrut(B.cPipe, fx + Math.cos(a) * 1.4, 30.0, fz + Math.sin(a) * 1.4, ax, 0.7, az, 0.038);
+    }
   }
 
   /* --- ZONE E (-28, +62): Docker / Protocol Cone-Roof Tank Farm with Concrete Bund Dike Walls --- */

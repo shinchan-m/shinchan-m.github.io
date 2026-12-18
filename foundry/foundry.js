@@ -1466,6 +1466,7 @@ window.addEventListener("keydown", (e) => {
   } else if (e.key === "/" || e.key === "?") { e.preventDefault(); openRadar(true); }
   else if (e.key === "p" || e.key === "P") { e.preventDefault(); capturePostcard(); }
   else if (e.key === "l" || e.key === "L") { cycleAtmosphereMood(); }
+  else if (e.key === "t" || e.key === "T") { focusBtn?.click(); }
   else if (e.key === "m" || e.key === "M") { setHeatmapMode(!heatmapMode); }
   else if (e.key === "h" || e.key === "H") setCinemaMode(!document.body.classList.contains("is-cinema"));
   else if (e.key === "Escape") { setCinemaMode(false); closeRadar(); closeWorkstation(); stopWalkthrough(); closeMockExam(); }

@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261218v21">
+<link rel="stylesheet" href="style.css?v=20261218v24">
 </head>
 <body class="home-page">
 
@@ -310,6 +310,9 @@
           </div>
 
           <pre class="sim-log" id="sw-log">等待触发请求… 点击「发送请求」或「突发 3×」观察 ZREMRANGEBYSCORE + ZCARD + ZADD 实时原子判定。</pre>
+          <div class="sim-verdict">
+            <strong>单段 Lua 原子保障：</strong><code>ZREMRANGEBYSCORE</code> 清理过期窗口 → <code>ZCARD</code> 校验配额 → <code>ZADD</code> 写入唯一 <code>reqId</code> → <code>PEXPIRE</code> 兜底回收，全程单线程无竞态。
+          </div>
         </div>
 
         <!-- Simulator C: MySQL InnoDB MVCC ReadView Visibility & Undo-Chain Tracer -->
@@ -376,8 +379,8 @@
             <div class="metric-label">篇硬核技术专著</div>
           </div>
           <div class="metric-item">
-            <div class="metric-num">04</div>
-            <div class="metric-label">个互动 / 实证作品</div>
+            <div class="metric-num">06</div>
+            <div class="metric-label">个互动实验室与作品</div>
           </div>
           <div class="metric-item">
             <div class="metric-num">0 KB</div>
@@ -420,6 +423,16 @@
             <div class="lab-meta">02 · Multi-Model Arena · 10 LLM Bots</div>
             <h3 class="lab-name">AI 坦克动荡 · 五厂十雄</h3>
             <p class="lab-desc">10 位大模型 AI 同场混战的迷宫反弹坦克竞技场，支持连续 10+ 次物理折射弹道。可直接观战，也能按 WASD + 空格亲自下场对战。</p>
+            <div class="lab-live-sync">
+              <span class="lls-dot" aria-hidden="true"></span>
+              <span class="lls-text">DETERMINISTIC SEED · 10 AI BOTS</span>
+            </div>
+            <div class="lab-zone-chips" aria-label="AI 坦克技术特性">
+              <span>10+ 弹道折射</span>
+              <span>30s 红区逼战</span>
+              <span>WASD / 观战双模</span>
+              <span>纯 Canvas 零依赖</span>
+            </div>
           </div>
           <div class="lab-links">
             <a class="text-cta" href="tank/index.html?mode=play">亲自参战 ↗</a>
@@ -432,6 +445,16 @@
             <div class="lab-meta">03 · Reproducible Protocol Audit · Node.js</div>
             <h3 class="lab-name">Copilot Agent 离线实证库</h3>
             <p class="lab-desc">零第三方依赖的 Node.js 离线复现实验，对 3 个开源代理的 SignalR 协议、模型路由与工具解析做源码级证伪与固定提交归档。</p>
+            <div class="lab-live-sync">
+              <span class="lls-dot" aria-hidden="true"></span>
+              <span class="lls-text">4 OFFLINE LABS · PINNED COMMITS</span>
+            </div>
+            <div class="lab-zone-chips" aria-label="协议审计亮点">
+              <span>SignalR Chathub</span>
+              <span>3 开源代理源码审计</span>
+              <span>Tool Calling 证伪</span>
+              <span>Node.js 零依赖脚本</span>
+            </div>
           </div>
           <div class="lab-links">
             <a class="text-cta" href="posts/copilot-personal-agent-research.html">阅读研究报告 ↗</a>
