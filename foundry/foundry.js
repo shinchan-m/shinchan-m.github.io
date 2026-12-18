@@ -1299,6 +1299,8 @@ document.getElementById("radar-exam-btn")?.addEventListener("click", startMockEx
 
 /* Radar Modal + In-Plant Spotlight Search */
 const radarModal = document.getElementById("radar-modal");
+const radarVisualRow = document.getElementById("radar-visual-row");
+const radarSvgBox = document.getElementById("radar-svg-box");
 const radarGrid = document.getElementById("radar-grid");
 const radarRec = document.getElementById("radar-rec");
 const radarSearchInput = document.getElementById("radar-search");
@@ -1316,10 +1318,10 @@ for (const wf of Object.values(WALKTHROUGHS)) {
 function renderRadarSearch(query) {
   if (!radarResultsEl || !radarGrid) return;
   const q = (query || "").trim().toLowerCase();
-  if (!q) { radarResultsEl.classList.remove("is-show"); radarResultsEl.innerHTML = ""; radarGrid.style.display = ""; return; }
+  if (!q) { radarResultsEl.classList.remove("is-show"); radarResultsEl.innerHTML = ""; if (radarVisualRow) radarVisualRow.style.display = ""; return; }
   const tokens = q.split(/\s+/);
   const hits = SEARCH_CORPUS.filter((it) => tokens.every((tk) => it.hay.includes(tk))).slice(0, 8);
-  radarGrid.style.display = "none"; radarResultsEl.classList.add("is-show");
+  if (radarVisualRow) radarVisualRow.style.display = "none"; radarResultsEl.classList.add("is-show");
   if (!hits.length) { radarResultsEl.innerHTML = `<div class="rs-empty">未找到「${q}」，试试搜 MVCC / Lua / sizeCtl / Arthas</div>`; return; }
   radarResultsEl.innerHTML = hits.map((h, i) => `<button type="button" class="rs-item" data-rs-idx="${i}" style="--rc-accent:${h.accent}"><span class="rs-badge">${h.kind} · ${h.zoneShort}</span><span class="rs-title">${h.title}</span><span class="rs-sub">${h.sub.slice(0, 96)}${h.sub.length > 96 ? "…" : ""}</span></button>`).join("");
   radarResultsEl.querySelectorAll("[data-rs-idx]").forEach((btn) => {
@@ -1346,6 +1348,42 @@ function renderRadarModal() {
       <div class="rc-meta">考点 ${m.done}/${m.total} · 面试压测 ${dPass}/${dTotal}</div>
     </button>`).join("");
   radarGrid.querySelectorAll("[data-radar-zone]").forEach((btn) => btn.addEventListener("click", () => { closeRadar(); openWorkstation(btn.getAttribute("data-radar-zone"), true); }));
+
+  // Render Live 6-Axis Hexagonal Backend Competency SVG Radar Chart!
+  if (radarSvgBox) {
+    const seq = ["juc", "innodb", "redis", "agent", "infra", "system"];
+    const labels = { juc: "JUC", innodb: "INNODB", redis: "REDIS", agent: "AGENT", infra: "DOCKER", system: "SYS" };
+    const cx = 120, cy = 100, R = 62;
+    const pt = (idx, frac) => {
+      const a = -Math.PI / 2 + (idx / 6) * Math.PI * 2;
+      return [cx + Math.cos(a) * R * frac, cy + Math.sin(a) * R * frac];
+    };
+    const hexPath = (f) => seq.map((_, i) => pt(i, f).map((n) => n.toFixed(1)).join(",")).join(" ");
+    const dataPts = seq.map((id, i) => {
+      const m = getZoneMastery(id);
+      const frac = Math.max(0.14, m.pct / 100);
+      return { id, m, p: pt(i, frac), lp: pt(i, 1.28), accent: ZONES[id].accentHex };
+    });
+    const polyPts = dataPts.map((d) => d.p.map((n) => n.toFixed(1)).join(",")).join(" ");
+    const g = getGlobalMastery();
+    radarSvgBox.innerHTML = `
+      <svg class="radar-svg" viewBox="0 0 240 202" role="img" aria-label="六大后端能力雷达图">
+        <defs>
+          <linearGradient id="radFill" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#6ce6ff" stop-opacity="0.38"/>
+            <stop offset="100%" stop-color="#f5b841" stop-opacity="0.24"/>
+          </linearGradient>
+        </defs>
+        ${[0.33, 0.66, 1.0].map((f) => `<polygon points="${hexPath(f)}" fill="none" stroke="rgba(136,208,240,${f === 1 ? 0.26 : 0.13})" stroke-width="1"/>`).join("")}
+        ${seq.map((_, i) => { const p = pt(i, 1); return `<line x1="${cx}" y1="${cy}" x2="${p[0].toFixed(1)}" y2="${p[1].toFixed(1)}" stroke="rgba(136,208,240,0.13)" stroke-width="1"/>`; }).join("")}
+        <polygon points="${polyPts}" fill="url(#radFill)" stroke="#6ce6ff" stroke-width="1.75"/>
+        ${dataPts.map((d) => `
+          <circle cx="${d.p[0].toFixed(1)}" cy="${d.p[1].toFixed(1)}" r="3.6" fill="${d.accent}" stroke="#04101a" stroke-width="1.2"/>
+          <text class="r-lbl" data-radar-zone="${d.id}" x="${d.lp[0].toFixed(1)}" y="${(d.lp[1] + 3).toFixed(1)}" text-anchor="middle">${labels[d.id]} ${d.m.pct}%</text>`).join("")}
+      </svg>
+      <div class="radar-svg-foot">READINESS <strong>${g.pct}%</strong> · ${g.done}/${g.total}</div>`;
+    radarSvgBox.querySelectorAll("[data-radar-zone]").forEach((el) => el.addEventListener("click", () => { closeRadar(); openWorkstation(el.getAttribute("data-radar-zone"), true); }));
+  }
 
   const radarPathEl = document.getElementById("radar-path");
   if (radarPathEl) {

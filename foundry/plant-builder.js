@@ -2164,6 +2164,19 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
     scene.add(base, mast, light);
   });
 
+  /* --- 4 ILLUMINATED EMERALD PETROCHEMICAL EMERGENCY SAFETY SHOWER / EYEWASH STATIONS AT ARTERIAL JUNCTIONS --- */
+  [[-12.2, -3.5], [12.2, -3.5], [-12.2, 41.5], [12.2, 41.5]].forEach(([sx, sz]) => {
+    const pad = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.24, 1.3), matConcrete);
+    pad.position.set(sx, 0.12, sz);
+    const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 2.75, 8), matTealMotor);
+    pole.position.set(sx, 1.5, sz);
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.08, 0.08), matTealMotor);
+    arm.position.set(sx + (sx < 0 ? 0.30 : -0.30), 2.55, sz);
+    const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), matBuoyGreen);
+    beacon.position.set(sx, 2.98, sz);
+    scene.add(pad, pole, arm, beacon);
+  });
+
   /* --- LIVE MOVING HIGHWAY TRAFFIC LIGHTS GLIDING ACROSS NINGBO BAY CABLE-STAYED BRIDGE (z = -248) --- */
   const bridgeCars = [];
   const carHeadGeo = new THREE.SphereGeometry(0.28, 6, 6);

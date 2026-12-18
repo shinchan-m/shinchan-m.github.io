@@ -613,8 +613,10 @@ html, body {
 }
 .radar-modal.is-open { opacity: 1; pointer-events: auto; }
 .radar-dialog {
-  width: min(640px, 100%);
-  padding: 22px 24px;
+  width: min(820px, 100%);
+  max-height: calc(100vh - 36px);
+  overflow-y: auto;
+  padding: 20px 24px;
   border-radius: 8px;
   border: 1px solid var(--line-strong);
   border-top: 2px solid var(--cyan);
@@ -839,11 +841,41 @@ body.is-cinema .cinema-caption { opacity: 1; transform: translateY(0); }
 .wt-code .hl-str { color: #e8c78a; }
 .wt-code .hl-cmt { color: rgba(168, 198, 220, 0.52); font-style: italic; }
 .wt-code .hl-num { color: #ff9d6c; }
+.radar-visual-row {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: 238px 1fr;
+  gap: 12px;
+  align-items: stretch;
+}
+.radar-svg-box {
+  padding: 10px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: radial-gradient(circle at 50% 50%, rgba(108, 230, 255, 0.08), rgba(2, 9, 16, 0.82) 72%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.radar-svg { width: 100%; max-width: 230px; height: auto; overflow: visible; }
+.radar-svg .r-lbl { font-family: var(--font-mono); font-size: 9px; fill: var(--text-muted); cursor: pointer; transition: fill 150ms ease; }
+.radar-svg .r-lbl:hover { fill: var(--text-strong); }
+.radar-svg-foot {
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+}
+.radar-svg-foot strong { color: var(--cyan); font-weight: 600; }
 .radar-grid {
-  margin-top: 16px;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
+}
+@media (max-width: 780px) {
+  .radar-visual-row { grid-template-columns: 1fr; }
 }
 .radar-card {
   --rc-accent: var(--cyan);
@@ -884,12 +916,12 @@ body.is-cinema .cinema-caption { opacity: 1; transform: translateY(0); }
   padding-top: 12px;
   border-top: 1px solid var(--line);
   display: flex;
-  align-items: center;
-  justify-content: space-between;
+  flex-direction: column;
+  align-items: stretch;
   gap: 10px;
-  flex-wrap: wrap;
 }
-.notes-btns { display: flex; gap: 7px; }
+.notes-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+.notes-btns .mini-btn { white-space: nowrap; }
 
 /* ==========================================================
  * 3D Zone Hover Tooltip
