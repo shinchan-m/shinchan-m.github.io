@@ -1,7 +1,7 @@
 /**
  * MJC // KNOWLEDGE REFINERY v3.0 — Cinema-Grade WebGL2 Engine & Backend Learning Control Room
  * Real-Time Planar Wet-Asphalt Reflections · 2048 PCFSoft Shadows · Depth SSAO · 6-Point DSLR Star-Glare
- * 6-Zone Physical Knowledge Twin: 36 Flashcard Checkpoints · 30 Drills · 5-Q Mock Exam · 5 Code Walkthroughs
+ * 6-Zone Physical Knowledge Twin: 36 Flashcard Checkpoints · 30 Drills · 5-Q Mock Exam · 6 Code Walkthroughs
  */
 import * as THREE from "./vendor/three.module.min.js";
 import { ZONES, WALKTHROUGHS } from "./learning-data.js";
@@ -67,6 +67,22 @@ function bumpDaily(field) {
   store.daily[k][field] = (store.daily[k][field] || 0) + 1;
 }
 function getTodayStats() { return store.daily[todayKey()] || { checks: 0, drills: 0, pomodoros: 0 }; }
+function getLearningStreak() {
+  const dayActive = (offset) => {
+    const dtObj = new Date(Date.now() - offset * 86400000);
+    const dk = `${dtObj.getFullYear()}-${String(dtObj.getMonth() + 1).padStart(2, "0")}-${String(dtObj.getDate()).padStart(2, "0")}`;
+    const stD = store.daily?.[dk];
+    return !!stD && ((stD.checks || 0) + (stD.drills || 0) + (stD.pomodoros || 0)) > 0;
+  };
+  let start = dayActive(0) ? 0 : dayActive(1) ? 1 : -1;
+  if (start < 0) return 0;
+  let streak = 0;
+  for (let d = start; d < 60; d++) {
+    if (dayActive(d)) streak++;
+    else break;
+  }
+  return streak;
+}
 
 function getZoneMastery(zoneId) {
   const z = ZONES[zoneId];
@@ -874,7 +890,7 @@ function exportMarkdownReview(opts = {}) {
     "",
     `- **全局掌握度**：**${g.pct}%** (${g.done} / ${g.total} 核心考点)`,
     `- **面试压测通过**：**${g.drillsOk} / ${g.drillsTotal}**（当前待复测错题：${g.wrongCount} 道）`,
-    `- **累计专注番茄**：${store.pomodoros || 0} 个`,
+    `- **累计专注番茄**：${store.pomodoros || 0} 个 · **连续打卡**：${getLearningStreak()} 天`,
     ...(store.bestExam ? [`- **模拟面最高纪录**：**${store.bestExam.score} / 100**（${store.bestExam.grade} · ${store.bestExam.date}）`] : []),
     "",
     "## 一、六大厂区精通度总览",
@@ -934,11 +950,11 @@ function exportMarkdownReview(opts = {}) {
 const ZONE_DOWNSTREAM = { juc: "innodb", innodb: "redis", redis: "agent", agent: "juc", infra: "system", system: "redis" };
 const ZONE_UPSTREAM   = { juc: "agent",  innodb: "juc",   redis: "innodb", agent: "redis", infra: "innodb", system: "infra" };
 const wsTopoEl = document.getElementById("ws-topo");
-function openWorkstation(zoneId, shouldFly = true) {
+function openWorkstation(zoneId, shouldFly = true, initialDrillFilter = "all") {
   const z = ZONES[zoneId];
   if (!z) return;
   selectedZoneId = zoneId;
-  drillFilter = "all";
+  drillFilter = initialDrillFilter;
   wsCode.textContent = z.zoneLabel; wsCode.style.color = z.accentHex;
   wsTitle.textContent = z.title; wsSub.textContent = z.subtitle;
   drawer.style.setProperty("--ws-accent", z.accentHex);
@@ -1408,11 +1424,13 @@ function renderRadarModal() {
       const lbl = `${dtObj.getMonth() + 1}/${dtObj.getDate()}`;
       days7.push(`<span class="rs-day is-lv${lv}" title="${lbl}: +${stD.checks} 考点 / +${stD.drills} 压测 / ${stD.pomodoros} 番茄"><i></i><b>${d === 0 ? "今" : lbl}</b></span>`);
     }
+    const streakDays = getLearningStreak();
+    const streakBadge = streakDays > 0 ? `<em class="rs-streak-badge">🔥 连续 ${streakDays} 天</em>` : `<em class="rs-streak-badge is-idle">今日待打卡</em>`;
     radarRec.innerHTML = `
       <div class="radar-rec-top">今日进度：<strong>+${today.checks} 考点 / +${today.drills} 压测 / ${store.pomodoros || 0} 番茄</strong> · 薄弱区：<strong>${weakest.z.short} (${weakest.m.pct}%)</strong> <span class="rec-actions">${wrongBtn}<button type="button" class="mini-btn" id="radar-go-weak">直达攻克 →</button></span></div>
-      <div class="radar-streak" aria-label="近 7 天学习活跃度"><span class="rs-lbl">7-DAY ACTIVITY</span><div class="rs-bars">${days7.join("")}</div></div>`;
+      <div class="radar-streak" aria-label="近 7 天学习活跃度"><span class="rs-lbl">7-DAY ACTIVITY ${streakBadge}</span><div class="rs-bars">${days7.join("")}</div></div>`;
     document.getElementById("radar-go-weak")?.addEventListener("click", () => { closeRadar(); openWorkstation(weakest.z.id, true); });
-    document.getElementById("radar-go-wrong")?.addEventListener("click", () => { closeRadar(); activeTab = "drill"; openWorkstation(wrongKeys[0].split("-")[0], true); });
+    document.getElementById("radar-go-wrong")?.addEventListener("click", () => { closeRadar(); activeTab = "drill"; openWorkstation(wrongKeys[0].split("-")[0], true, "wrong"); });
   }
 }
 
@@ -1654,7 +1672,15 @@ function animate(now) {
     showreelTimer += dt;
     const pBar = document.getElementById("cc-progress");
     if (pBar) pBar.style.width = `${Math.min(100, (showreelTimer / 9.5) * 100).toFixed(1)}%`;
-    if (showreelTimer > 9.5) { showreelTimer = 0; showreelIdx = (showreelIdx + 1) % SHOWREEL_KEYS.length; const k = SHOWREEL_KEYS[showreelIdx]; flyTo(CAM_PRESETS[k].pos, CAM_PRESETS[k].target, CAM_PRESETS[k].fov); updateCinemaCaption(k); }
+    if (showreelTimer > 9.5) {
+      showreelTimer = 0;
+      const nextIdx = (showreelIdx + 1) % SHOWREEL_KEYS.length;
+      if (nextIdx === 0) cycleAtmosphereMood();
+      showreelIdx = nextIdx;
+      const k = SHOWREEL_KEYS[showreelIdx];
+      flyTo(CAM_PRESETS[k].pos, CAM_PRESETS[k].target, CAM_PRESETS[k].fov);
+      updateCinemaCaption(k);
+    }
   }
   if (document.body.classList.contains("is-cinema")) {
     const osd = document.getElementById("cc-osd");
@@ -1960,7 +1986,8 @@ window.__exportMarkdown = (opts) => exportMarkdownReview(opts);
 window.__buildResumeBullets = () => buildResumeBullets();
 window.__toggleHeatmap = (on) => { setHeatmapMode(on !== undefined ? on : !heatmapMode); return heatmapMode; };
 window.__foundryState = () => ({
-  selectedZoneId, activeWalkthrough, walkStepIdx, activeMood, ultraFidelity, autoOrbit, heatmapMode,
+  selectedZoneId, activeWalkthrough, walkStepIdx, activeMood, ultraFidelity, autoOrbit, heatmapMode, drillFilter,
+  streakDays: getLearningStreak(),
   fov: Number(camera.fov.toFixed(1)),
   walkArcActive: walkArcGroup.visible,
   walkRingActive: walkRing.visible,

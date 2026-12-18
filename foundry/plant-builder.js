@@ -1808,6 +1808,9 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
     const cx = -76, cz = -6 + i * 13.5;
     B.dark.add(cx, 6.2, cz, 12.5, 12.4, 11.2);
     B.blue.add(cx + 6.4, 6.2, cz, 0.35, 12.4, 11.4);
+    // Illuminated cooling-tower intake louvers & warm basin mist-reflection strip along East face
+    B.windowC.add(cx + 6.32, 2.4, cz, 0.08, 2.2, 8.6);
+    B.blue.add(cx + 6.44, 2.4, cz, 0.14, 0.14, 9.0);
     B.yellow.add(cx, 13.2, cz - 5.6, 12.5, 0.08, 0.08);
     B.yellow.add(cx, 13.2, cz + 5.6, 12.5, 0.08, 0.08);
     B.cDark.add(cx, 14.1, cz, 3.6, 3.4, 3.6);
@@ -1822,6 +1825,50 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
     scene.add(rotor);
     fanRotors.push(rotor);
     steamAnchors.push(new THREE.Vector3(cx, 16.5, cz));
+  }
+
+  /* --- WEST PETROCHEMICAL RAIL TANK-CAR LOADING SIDING SPUR (x = -67.5, z = 45.5..80.5) --- */
+  {
+    const rx = -67.5, zMin = 45.5, zMax = 80.5, rLen = zMax - zMin, zMid = (zMin + zMax) / 2;
+    // Gravel ballast apron + 36 sleepers + twin matte steel parallel railway rails
+    B.concrete.add(rx, 0.08, zMid, 3.6, 0.16, rLen + 1.2);
+    for (let sz = zMin + 0.5; sz <= zMax - 0.5; sz += 0.96) B.dark.add(rx, 0.16, sz, 2.35, 0.12, 0.24);
+    for (const ox of [-0.72, 0.72]) B.cDark.add(rx + ox, 0.26, zMid, 0.09, rLen, 0.09, Math.PI / 2, 0, 0);
+    // Heavy steel rail buffer stop block + twin amber warning lamps at north dead-end (z = 45.8)
+    B.yellow.add(rx, 0.92, zMin + 0.35, 2.2, 0.36, 0.26);
+    addStrut(B.blue, rx - 0.72, 0.25, zMin + 1.6, rx - 0.72, 1.05, zMin + 0.35, 0.11);
+    addStrut(B.blue, rx + 0.72, 0.25, zMin + 1.6, rx + 0.72, 1.05, zMin + 0.35, 0.11);
+    B.pinAmber.add(rx - 0.85, 1.26, zMin + 0.35, 0.09, 0.09, 0.09);
+    B.pinAmber.add(rx + 0.85, 1.26, zMin + 0.35, 0.09, 0.09, 0.09);
+    // 3 Coupled Pressurized Petrochemical Rail Tank Cars (silver-white barrels + bogies + top manway domes!)
+    [52.0, 62.5, 73.0].forEach((cz) => {
+      B.dark.add(rx, 0.98, cz, 2.25, 0.34, 9.1);
+      for (const bz of [-3.1, 3.1]) {
+        B.cDark.add(rx, 0.52, cz + bz, 0.42, 2.15, 0.42, 0, 0, Math.PI / 2);
+        B.dark.add(rx, 0.62, cz + bz, 2.3, 0.44, 1.7);
+      }
+      B.cWhite.add(rx, 2.48, cz, 1.26, 8.2, 1.26, Math.PI / 2, 0, 0);
+      for (const end of [-4.1, 4.1]) {
+        const cap = new THREE.Mesh(new THREE.SphereGeometry(1.24, 12, 8), matWhiteTank);
+        cap.scale.set(1, 1, 0.55); cap.position.set(rx, 2.48, cz + end);
+        scene.add(cap);
+      }
+      for (const band of [-2.4, 2.4]) B.cDark.add(rx, 2.48, cz + band, 1.32, 0.18, 1.32, Math.PI / 2, 0, 0);
+      B.cDark.add(rx, 3.92, cz, 0.54, 0.48, 0.54);
+      B.cRed.add(rx, 4.28, cz, 0.22, 0.10, 0.22);
+      B.pinAmber.add(rx + 1.15, 1.05, cz + 4.4, 0.08, 0.08, 0.08);
+    });
+    // Elevated Top-Loading Steel Rack Platform + 3 Overhead Hinged Loading Arms along East flank (x = -64.4)
+    const gx = rx + 3.1;
+    for (const gz of [49, 57, 65, 73, 77]) B.blue.add(gx, 2.4, gz, 0.28, 4.8, 0.28);
+    B.blue.add(gx, 4.35, 63.0, 2.0, 0.26, 28.4);
+    B.yellow.add(gx + 0.94, 5.25, 63.0, 0.05, 0.05, 28.4);
+    B.yellow.add(gx + 0.94, 4.82, 63.0, 0.04, 0.04, 28.4);
+    B.cPipe.add(gx - 0.55, 5.15, 63.0, 0.16, 28.0, 0.16, Math.PI / 2, 0, 0);
+    [52.0, 62.5, 73.0].forEach((cz) => {
+      addStrut(B.cPipe, gx - 0.55, 5.15, cz, rx + 0.15, 4.32, cz, 0.095);
+      addFixture(gx - 0.3, 5.55, cz, "white", 0.12);
+    });
   }
 
   for (let i = 0; i < 4; i++) {
@@ -1954,8 +2001,8 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
       const ang = (i / 240) * Math.PI * 2 + (rand() - 0.5) * 0.05;
       const ring = i % 4 === 0 ? 78 + rand() * 44 : i % 4 === 1 ? 122 + rand() * 62 : i % 4 === 2 ? 184 + rand() * 88 : 272 + rand() * 140;
       const tx = Math.cos(ang) * ring, tz = Math.sin(ang) * ring;
-      // Preserve clean Photo-1 central infinity sightline + unobstructed telephoto camera corridors!
-      if ((Math.abs(tx) < 68 && tz > 74) || (Math.abs(tx) < 22 && tz < -75) || tz < -205 || isNearCam(tx, tz, 46)) continue;
+      // Preserve clean Photo-1 central infinity sightline + unobstructed telephoto camera corridors + West Rail Siding!
+      if ((Math.abs(tx) < 68 && tz > 74) || (tx > -78 && tx < -56 && tz > 39 && tz < 86) || (Math.abs(tx) < 22 && tz < -75) || tz < -205 || isNearCam(tx, tz, 46)) continue;
 
       const h = 16 + rand() * 48, r = 1.1 + rand() * 2.0;
       B.cClad.add(tx, h / 2, tz, r, h, r);
@@ -1984,7 +2031,7 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
     for (let i = 0; i < 65; i++) {
       const ang = (i / 65) * Math.PI * 2 + 0.14, dist = 88 + rand() * 145;
       const bx = Math.cos(ang) * dist, bz = Math.sin(ang) * dist;
-      if ((Math.abs(bx) < 68 && bz > 72) || (Math.abs(bx) < 18 && bz < -90) || bz < -200 || isNearCam(bx, bz, 40)) continue;
+      if ((Math.abs(bx) < 68 && bz > 72) || (bx > -80 && bx < -55 && bz > 38 && bz < 88) || (Math.abs(bx) < 18 && bz < -90) || bz < -200 || isNearCam(bx, bz, 40)) continue;
       const bw = 11 + rand() * 16, bh = 5.5 + rand() * 8.0, bd = 8 + rand() * 12;
       B.dark.add(bx, bh / 2, bz, bw, bh, bd);
       // Steel roof parapet rim + central skylight monitor ridge + twin galvanized rooftop HVAC vents!
@@ -1999,7 +2046,7 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
     for (let i = 0; i < 36; i++) {
       const ang = (i / 36) * Math.PI * 2 + 0.22, dist = 94 + rand() * 110;
       const tx = Math.cos(ang) * dist, tz = Math.sin(ang) * dist;
-      if ((Math.abs(tx) < 68 && tz > 70) || (Math.abs(tx) < 22 && tz < -85) || tz < -198 || isNearCam(tx, tz, 32)) continue;
+      if ((Math.abs(tx) < 68 && tz > 70) || (tx > -80 && tx < -55 && tz > 38 && tz < 88) || (Math.abs(tx) < 22 && tz < -85) || tz < -198 || isNearCam(tx, tz, 32)) continue;
       const r = 4.2 + rand() * 3.0, h = 9.5 + rand() * 5.0;
       B.cWhite.add(tx, h / 2, tz, r, h, r);
       B.pinCyan.add(tx, h + 0.45, tz, 0.13, 0.13, 0.13);
@@ -2012,6 +2059,7 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
       const dist = isBelt ? 170 + rand() * 270 : 72 + rand() * 210;
       const lx = Math.cos(ang) * dist, lz = Math.sin(ang) * dist;
       if (Math.abs(lx) < 48 && lz > 86) continue;
+      if (lx > -78 && lx < -56 && lz > 40 && lz < 86) continue;
       if (Math.abs(lx) < 28 && lz < -68) continue;
       if (lz < -202 && lz > -360) continue;
       const isFarCoast = lz <= -360;

@@ -827,7 +827,21 @@ body.is-cinema .cinema-caption { opacity: 1; transform: translateY(0); }
   gap: 12px;
   width: 100%;
 }
-.rs-lbl { font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.14em; color: var(--text-muted); }
+.rs-lbl { display: inline-flex; align-items: center; gap: 8px; font-family: var(--font-mono); font-size: 9.5px; letter-spacing: 0.14em; color: var(--text-muted); }
+.rs-streak-badge {
+  font-style: normal;
+  padding: 1.5px 7px;
+  border-radius: 3px;
+  border: 1px solid rgba(245, 184, 65, 0.38);
+  background: rgba(245, 184, 65, 0.14);
+  color: #f8ca6b;
+  letter-spacing: 0.04em;
+}
+.rs-streak-badge.is-idle {
+  border-color: rgba(178, 218, 244, 0.18);
+  background: rgba(178, 218, 244, 0.06);
+  color: var(--text-muted);
+}
 .rs-bars { display: inline-flex; align-items: center; gap: 8px; }
 .rs-day { display: inline-flex; flex-direction: column; align-items: center; gap: 3px; }
 .rs-day i { display: block; width: 22px; height: 6px; border-radius: 2px; background: rgba(178, 218, 244, 0.14); }
