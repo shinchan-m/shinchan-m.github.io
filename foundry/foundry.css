@@ -1415,6 +1415,8 @@ body.is-cinema .cinema-caption { opacity: 1; transform: translateY(0); }
 .sim-mode-btn .dot.violet { background: #b8a6ff; box-shadow: 0 0 8px #b8a6ff; }
 
 .uq-btn {
+  position: relative;
+  overflow: hidden;
   border: 0;
   background: transparent;
   padding: 6px 9px;
@@ -1428,6 +1430,17 @@ body.is-cinema .cinema-caption { opacity: 1; transform: translateY(0); }
   align-items: center;
   gap: 5px;
   transition: color 160ms ease, background-color 160ms ease;
+}
+.uq-btn::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 1px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: linear-gradient(90deg, var(--uq-accent, var(--cyan)) 0%, var(--uq-accent, var(--cyan)) var(--uq-pct, 0%), rgba(136, 208, 240, 0.14) var(--uq-pct, 0%));
+  opacity: 0.80;
 }
 .uq-btn .uq-pct { font-size: 9.5px; color: var(--cyan); opacity: 0.78; }
 .uq-btn:hover,

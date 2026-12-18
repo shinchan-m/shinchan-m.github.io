@@ -720,6 +720,8 @@ function syncMasteryUI() {
     const m = getZoneMastery(id);
     const pctSpan = btn.querySelector(".uq-pct");
     if (pctSpan) pctSpan.textContent = `${m.pct}%`;
+    btn.style.setProperty("--uq-pct", `${m.pct}%`);
+    if (ZONES[id]?.accentHex) btn.style.setProperty("--uq-accent", ZONES[id].accentHex);
     btn.classList.toggle("is-active", id === selectedZoneId);
   });
 

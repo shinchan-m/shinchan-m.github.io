@@ -273,6 +273,7 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
     pinWhite:  new Batcher(uSph,   matPinWhite),
     pinCyan:   new Batcher(uSph,   matPinCyan),
     pinAmber:  new Batcher(uSph,   matPinAmber),
+    pinRed:    new Batcher(uSph,   matPinRed),
     emberBox:  new Batcher(uBox,   matPinAmber),
     windowC:   new Batcher(uBox,   new THREE.MeshBasicMaterial({ color: new THREE.Color(1.2, 2.3, 3.0), toneMapped: false })),
     windowA:   new Batcher(uBox,   new THREE.MeshBasicMaterial({ color: new THREE.Color(2.6, 1.35, 0.40), toneMapped: false }))
@@ -1884,6 +1885,35 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
     tipL.position.x = 1.4;
     radarDish.add(bar, tipL);
     scene.add(radarDish);
+  }
+  {
+    // East Cryogenic ISO Tanker-Truck Loading Gantry Bay (mirroring West SCADA HQ across z = 94 southern apron!)
+    const lx = 20, lz = 94;
+    B.concrete.add(lx, 0.16, lz, 14.4, 0.32, 10.6);
+    for (const ox of [-6.0, 0, 6.0]) {
+      for (const oz of [-4.2, 4.2]) B.blue.add(lx + ox, 3.25, lz + oz, 0.34, 6.2, 0.34);
+    }
+    B.blue.add(lx, 6.5, lz, 13.8, 0.52, 9.8);
+    B.yellow.add(lx, 7.15, lz - 4.7, 13.4, 0.06, 0.06);
+    B.yellow.add(lx, 7.15, lz + 4.7, 13.4, 0.06, 0.06);
+    // Overhead stainless cryogenic drop loading arms + warm/cool bay inspection floodlights
+    for (const ox of [-2.8, 2.8]) {
+      B.cPipe.add(lx + ox, 5.1, lz - 1.2, 0.12, 2.4, 0.12);
+      addStrut(B.cPipe, lx + ox, 4.1, lz - 1.2, lx + ox, 3.4, lz + 0.4, 0.09);
+      addFixture(lx + ox, 6.1, lz, "white", 0.13);
+      B.yellow.add(lx + ox, 0.45, lz - 4.5, 4.8, 0.35, 0.22);
+    }
+    // Parked White-and-Steel ISO Cryogenic LNG Tanker Truck inside Bay 1!
+    B.dark.add(lx - 2.6, 0.92, lz + 0.2, 2.2, 0.62, 7.6);
+    B.cWhite.add(lx - 2.6, 2.25, lz - 0.6, 1.08, 6.4, 1.08, Math.PI / 2, 0, 0);
+    B.cDark.add(lx - 2.6, 2.25, lz - 2.8, 1.16, 0.18, 1.16, Math.PI / 2, 0, 0);
+    B.cDark.add(lx - 2.6, 2.25, lz + 1.6, 1.16, 0.18, 1.16, Math.PI / 2, 0, 0);
+    B.dark.add(lx - 2.6, 1.95, lz + 3.45, 2.1, 1.95, 1.7);
+    B.windowC.add(lx - 2.6, 2.28, lz + 4.32, 1.72, 0.56, 0.08);
+    B.pinAmber.add(lx - 3.35, 2.95, lz + 3.8, 0.09, 0.09, 0.09);
+    B.pinAmber.add(lx - 1.85, 2.95, lz + 3.8, 0.09, 0.09, 0.09);
+    B.pinRed.add(lx - 3.3, 1.0, lz - 3.7, 0.10, 0.10, 0.10);
+    B.pinRed.add(lx - 1.9, 1.0, lz - 3.7, 0.10, 0.10, 0.10);
   }
 
   /* --- 360° ENDLESS PETROCHEMICAL SKYLINE + NINGBO BAY CABLE-STAYED BRIDGE --- */
