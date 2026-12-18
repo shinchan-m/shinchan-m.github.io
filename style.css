@@ -1370,6 +1370,31 @@ html[data-theme="light"] .lab-item {
   font-size: 13px;
   color: var(--text-dim);
 }
+.archive-filters {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.af-btn {
+  padding: 5px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: border-color 180ms ease, color 180ms ease, background-color 180ms ease;
+}
+.af-btn:hover { color: var(--text-strong); border-color: var(--line-strong); }
+.af-btn.is-active {
+  background: var(--text-strong);
+  border-color: var(--text-strong);
+  color: var(--bg);
+}
+.mono-row.is-hidden { display: none; }
 
 .roadmap-flow {
   display: grid;

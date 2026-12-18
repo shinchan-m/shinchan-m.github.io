@@ -1067,10 +1067,10 @@ const markersLayer = document.getElementById("zone-markers");
 const btnLabels = document.getElementById("btn-labels");
 let showLabels = true;
 const MARKER_ANCHORS = {
-  juc:    { code: "A · JAVA & JUC",   pos: new THREE.Vector3(-28, 65, -24) },
-  innodb: { code: "B · INNODB MVCC",  pos: new THREE.Vector3(-34, 44,  20) },
+  juc:    { code: "A · JAVA & JUC",   pos: new THREE.Vector3(-28, 52, -24) },
+  innodb: { code: "B · INNODB MVCC",  pos: new THREE.Vector3(-34, 42,  20) },
   redis:  { code: "C · REDIS LUA",    pos: new THREE.Vector3( 35, 34, -26) },
-  agent:  { code: "D · MCP & AGENT",  pos: new THREE.Vector3( 26, 52,  20) },
+  agent:  { code: "D · MCP & AGENT",  pos: new THREE.Vector3( 26, 46,  20) },
   infra:  { code: "E · DOCKER & NET", pos: new THREE.Vector3(-31, 18,  62) },
   system: { code: "F · SYS DESIGN",   pos: new THREE.Vector3( 31, 20,  62) }
 };
@@ -1469,6 +1469,12 @@ window.addEventListener("keydown", (e) => {
   else if (e.key === "p" || e.key === "P") { e.preventDefault(); capturePostcard(); }
   else if (e.key === "l" || e.key === "L") { cycleAtmosphereMood(); }
   else if (e.key === "t" || e.key === "T") { focusBtn?.click(); }
+  else if (e.key === "r" || e.key === "R") {
+    flyTo(CAM_PRESETS.aerial.pos, CAM_PRESETS.aerial.target, CAM_PRESETS.aerial.fov);
+    showreelIdx = 0; updateCinemaCaption("aerial");
+    document.querySelectorAll(".cam-btn").forEach((b) => b.classList.toggle("is-active", b.getAttribute("data-cam") === "aerial"));
+    setAutoOrbit(true);
+  }
   else if (e.key === "m" || e.key === "M") { setHeatmapMode(!heatmapMode); }
   else if (e.key === "h" || e.key === "H") setCinemaMode(!document.body.classList.contains("is-cinema"));
   else if (e.key === "Escape") { setCinemaMode(false); closeRadar(); closeWorkstation(); stopWalkthrough(); closeMockExam(); }

@@ -1688,6 +1688,13 @@ export function buildRefineryPlant(scene, reflectTex, clearCams) {
     [-46.5, 45.5,  0.4], [ 46.5, 45.5, -0.4],
     [ -8.6, 86.5,  0.0], [  8.6, 86.5,  0.0]
   ].forEach(([fx, fz, fy]) => addFireMonitor(fx, fz, fy));
+  // GB-7231 Crimson Pressurized Fire-Water Ring Main Pipelines connecting Zone E & F deluge monitors!
+  for (const sx of [-16.2, 16.2]) {
+    B.cRed.add(sx, 0.56, 62.5, 0.11, 32.0, 0.11, Math.PI / 2, 0, 0);
+    for (let pz = 48; pz <= 76; pz += 7) B.concrete.add(sx, 0.24, pz, 0.44, 0.48, 0.34);
+  }
+  B.cRed.add(-31.35, 0.56, 46.0, 0.11, 30.3, 0.11, 0, 0, Math.PI / 2);
+  B.cRed.add( 31.35, 0.56, 46.0, 0.11, 30.3, 0.11, 0, 0, Math.PI / 2);
 
   /* --- CENTRAL BOULEVARD GANTRY, STREETLAMPS, W-BEAM GUARDRAILS & FRESNEL MIST CONES --- */
   {

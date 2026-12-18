@@ -20,7 +20,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Noto+Serif+SC:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=20261218v25">
+<link rel="stylesheet" href="style.css?v=20261218v26">
 </head>
 <body class="home-page">
 
@@ -113,11 +113,17 @@
           <div class="eyebrow">01 · Technical Monographs</div>
           <h2>全部深度技术专著</h2>
         </div>
-        <span class="section-sub">共 9 篇原创源码与架构实录 · 按 ⌘K 快速检索任意技术关键词</span>
+        <div class="archive-filters" id="archive-filters" role="tablist" aria-label="按技术领域筛选专著">
+          <button type="button" class="af-btn is-active" data-cat="all">全部 (9)</button>
+          <button type="button" class="af-btn" data-cat="java">Java 核心 (2)</button>
+          <button type="button" class="af-btn" data-cat="storage">存储与高并发 (2)</button>
+          <button type="button" class="af-btn" data-cat="agent">AI Agent (3)</button>
+          <button type="button" class="af-btn" data-cat="ops">工程与 DevOps (2)</button>
+        </div>
       </div>
 
-      <div class="monograph-list reveal">
-        <a class="mono-row" data-tone="gold" href="posts/concurrenthashmap-jdk18-internals.html">
+      <div class="monograph-list reveal" id="monograph-list">
+        <a class="mono-row" data-tone="gold" data-cat="java" href="posts/concurrenthashmap-jdk18-internals.html">
           <span class="mono-idx">01</span>
           <span class="mono-domain">Java 核心</span>
           <div class="mono-main">
@@ -128,7 +134,7 @@
           <span class="mono-arrow">→</span>
         </a>
 
-        <a class="mono-row" data-tone="bronze" href="posts/mysql-innodb-mvcc-locks.html">
+        <a class="mono-row" data-tone="bronze" data-cat="storage" href="posts/mysql-innodb-mvcc-locks.html">
           <span class="mono-idx">02</span>
           <span class="mono-domain">存储引擎</span>
           <div class="mono-main">
@@ -139,7 +145,7 @@
           <span class="mono-arrow">→</span>
         </a>
 
-        <a class="mono-row" data-tone="ruby" href="posts/redis-high-concurrency-patterns.html">
+        <a class="mono-row" data-tone="ruby" data-cat="storage" href="posts/redis-high-concurrency-patterns.html">
           <span class="mono-idx">03</span>
           <span class="mono-domain">高并发缓存</span>
           <div class="mono-main">
@@ -150,7 +156,7 @@
           <span class="mono-arrow">→</span>
         </a>
 
-        <a class="mono-row" data-tone="sapphire" href="posts/mcp-protocol-langchain4j-architecture.html">
+        <a class="mono-row" data-tone="sapphire" data-cat="agent" href="posts/mcp-protocol-langchain4j-architecture.html">
           <span class="mono-idx">04</span>
           <span class="mono-domain">AI Agent</span>
           <div class="mono-main">
@@ -161,7 +167,7 @@
           <span class="mono-arrow">→</span>
         </a>
 
-        <a class="mono-row" data-tone="sapphire" href="posts/copilot-personal-agent-research.html">
+        <a class="mono-row" data-tone="sapphire" data-cat="agent" href="posts/copilot-personal-agent-research.html">
           <span class="mono-idx">05</span>
           <span class="mono-domain">协议研究</span>
           <div class="mono-main">
@@ -172,7 +178,7 @@
           <span class="mono-arrow">→</span>
         </a>
 
-        <a class="mono-row" data-tone="amethyst" href="posts/deepseek-qq-astrbot-napcat-guide.html">
+        <a class="mono-row" data-tone="amethyst" data-cat="ops" href="posts/deepseek-qq-astrbot-napcat-guide.html">
           <span class="mono-idx">06</span>
           <span class="mono-domain">工程手册</span>
           <div class="mono-main">
@@ -183,7 +189,7 @@
           <span class="mono-arrow">→</span>
         </a>
 
-        <a class="mono-row" data-tone="cyan" href="posts/windows-docker-linux-mysql.html">
+        <a class="mono-row" data-tone="cyan" data-cat="ops" href="posts/windows-docker-linux-mysql.html">
           <span class="mono-idx">07</span>
           <span class="mono-domain">DevOps</span>
           <div class="mono-main">
@@ -194,7 +200,7 @@
           <span class="mono-arrow">→</span>
         </a>
 
-        <a class="mono-row" data-tone="gold" href="posts/hashmap-source-analysis.html">
+        <a class="mono-row" data-tone="gold" data-cat="java" href="posts/hashmap-source-analysis.html">
           <span class="mono-idx">08</span>
           <span class="mono-domain">Java 核心</span>
           <div class="mono-main">
@@ -205,7 +211,7 @@
           <span class="mono-arrow">→</span>
         </a>
 
-        <a class="mono-row" data-tone="emerald" href="posts/ai-agent-differentiation.html">
+        <a class="mono-row" data-tone="emerald" data-cat="agent" href="posts/ai-agent-differentiation.html">
           <span class="mono-idx">09</span>
           <span class="mono-domain">AI Agent</span>
           <div class="mono-main">
@@ -628,6 +634,6 @@
   </div>
 </footer>
 
-<script src="app.js?v=20261218v25"></script>
+<script src="app.js?v=20261218v26"></script>
 </body>
 </html>

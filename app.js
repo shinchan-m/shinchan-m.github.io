@@ -2040,6 +2040,26 @@
   })();
 
   /* ==========================================================
+   * 8b. Monograph Archive Domain Filter Tabs (#archive-filters)
+   * ========================================================== */
+  (function initArchiveFilters() {
+    var bar = document.getElementById("archive-filters");
+    var list = document.getElementById("monograph-list");
+    if (!bar || !list) return;
+    var rows = Array.from(list.querySelectorAll(".mono-row"));
+    bar.querySelectorAll(".af-btn[data-cat]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var cat = btn.getAttribute("data-cat") || "all";
+        bar.querySelectorAll(".af-btn").forEach(function (b) { b.classList.toggle("is-active", b === btn); });
+        rows.forEach(function (r) {
+          var show = cat === "all" || r.getAttribute("data-cat") === cat;
+          r.classList.toggle("is-hidden", !show);
+        });
+      });
+    });
+  })();
+
+  /* ==========================================================
    * 9. Live Sync Homepage & All 9 Blog Monographs with 3D Refinery Store
    * ========================================================== */
   (function syncRefineryLiveProgress() {
